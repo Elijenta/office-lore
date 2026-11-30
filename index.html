@@ -6484,6 +6484,7 @@
   .ad-drawer>button.sint-go{background:#ff9b8c}
   @media (prefers-reduced-motion:reduce){.xm-sint,.xm-sint .body,.xm-sint img,.xm-sint .say{animation:none!important}.xm-sint{transform:translateX(50cqw)}}
 </style>
+<link rel="stylesheet" href="huisje/huisje.css?v=1">
 </head>
 <body>
 
@@ -6523,6 +6524,7 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
+<script src="huisje/huisje.js?v=1"></script>
 <script>
 /* =============================================================
    OFFICE LORE — APP FUNDAMENT
@@ -6613,6 +6615,12 @@ const OL_DEV = (() => {
     return d && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(d.url) && d.key ? d : null;
   } catch (e) { return null; }
 })();
+/* 🏠 Mijn Huisje (huisje/huisje.js): the five-room house that replaces Mijn Hoekje. With HUISJE_LIVE false it would only run on this
+   computer (the old Hoekje stays in the code until the house has proven itself). */
+const HUISJE_LIVE = true;
+const HUISJE_ON = HUISJE_LIVE || OL_LOCAL;
+const HOME_NAME = HUISJE_ON ? 'Mijn Huisje' : 'Mijn Hoekje', HOME_WORD = HUISJE_ON ? 'huisje' : 'hoekje';
+const huis = () => (HUISJE_ON && window.Huisje) || null;
 function olUseDev(url, key){ localStorage.setItem('ol_dev_supabase', JSON.stringify({ url, key })); location.reload(); }
 function olUseProd(){ localStorage.removeItem('ol_dev_supabase'); location.reload(); }
 const SUPABASE_URL = OL_DEV ? OL_DEV.url : 'https://pldhdsopdwmgvuvwdsta.supabase.co';
@@ -10982,6 +10990,7 @@ async function setRoomWin(part, id){
 }
 
 function renderRoomPage(data){
+  if (huis()) return huis().page();
   const viewedUserId = ROOM_STATE.viewedUserId || STATE.activeUser;
   const viewedUser = findUser(viewedUserId) || findUser(STATE.activeUser);
   const isOwnRoom = viewedUser.id === STATE.activeUser;
@@ -11148,8 +11157,8 @@ function announcePets(pet){
   if (!pets.length && !looks.length) return;
   const busy = document.getElementById('qb-toast') && document.getElementById('qb-toast').classList.contains('show');
   const html = pets.length
-    ? `<b>🐾 NEW PET</b><span>${escapeHtml(pets.join(' + '))}</span><small>Mijn Hoekje › Companion</small>`
-    : `<b>🧥 NEW PET LOOK</b><span>${escapeHtml(looks.join(' + '))}</span><small>Mijn Hoekje › Companion</small>`;
+    ? `<b>🐾 NEW PET</b><span>${escapeHtml(pets.join(' + '))}</span><small>${HOME_NAME} › Companion</small>`
+    : `<b>🧥 NEW PET LOOK</b><span>${escapeHtml(looks.join(' + '))}</span><small>${HOME_NAME} › Companion</small>`;
   setTimeout(() => showQuestToast(html), busy ? 4000 : 0);
 }
 
@@ -11263,7 +11272,7 @@ function openRoomDeskModal(tab){
 }
 function renderRoomDeskModalHtml(){
   const uid = STATE.activeUser, me = findUser(uid), room = getUserRoomProfile(uid);
-  const tab = ROOM_DESK_STATE.tab;
+  const tab = huis() ? 'title' : ROOM_DESK_STATE.tab;
   const worn = (room.loadout || {}).title || '';
   const cur = (APP_DATA.titles || []).find(t => t.id === worn);
   const deskId = getRoomFurnitureId(uid, 'desk');
@@ -11330,7 +11339,7 @@ function renderRoomDeskModalHtml(){
       <h3>🪪 Bureau</h3>
       ${tab === 'sofa' || tab === 'deco' ? '' : `<div class="rm2-deskprev">${deskArtHtml(deskId, me.displayName, cur ? '「' + escapeHtml(cur.text) + '」' : '— geen titel —')}</div>`}
       ${ROOM_DESK_STATE.error ? `<div class="ch-flash bad" role="alert">${escapeHtml(ROOM_DESK_STATE.error)}</div>` : ''}
-      <div class="rm2-tabs"><button type="button" class="${tab === 'title' ? 'on' : ''}" onclick="openRoomDeskModal('title')">🪪 Titel</button><button type="button" class="${tab === 'desk' ? 'on' : ''}" onclick="openRoomDeskModal('desk')">🪑 Bureau</button><button type="button" class="${tab === 'sofa' ? 'on' : ''}" onclick="openRoomDeskModal('sofa')">🛋️ Zetel</button><button type="button" class="${tab === 'deco' ? 'on' : ''}" onclick="openRoomDeskModal('deco')">🌿 Decor</button></div>
+      ${huis() ? '' : `<div class="rm2-tabs"><button type="button" class="${tab === 'title' ? 'on' : ''}" onclick="openRoomDeskModal('title')">🪪 Titel</button><button type="button" class="${tab === 'desk' ? 'on' : ''}" onclick="openRoomDeskModal('desk')">🪑 Bureau</button><button type="button" class="${tab === 'sofa' ? 'on' : ''}" onclick="openRoomDeskModal('sofa')">🛋️ Zetel</button><button type="button" class="${tab === 'deco' ? 'on' : ''}" onclick="openRoomDeskModal('deco')">🌿 Decor</button></div>`}
       ${body}
     </div>`;
 }
@@ -11353,7 +11362,7 @@ async function setRoomFurniture(slot, itemId){
 function announceFurniture(list){
   if (!list || !list.length) return;
   const busy = document.getElementById('qb-toast') && document.getElementById('qb-toast').classList.contains('show');
-  setTimeout(() => showQuestToast(`<b>🪑 NEW FURNITURE</b><span>${escapeHtml(list.map(f => f.name).join(' + '))}</span><small>Mijn Hoekje › Bureau</small>`), busy ? 4000 : 0);
+  setTimeout(() => showQuestToast(`<b>🪑 NEW FURNITURE</b><span>${escapeHtml(list.map(f => f.name).join(' + '))}</span><small>${HOME_NAME} › Bureau</small>`), busy ? 4000 : 0);
 }
 
 async function setRoomTitle(titleId){
@@ -12965,7 +12974,7 @@ async function claimChallenge(id){
   try {
     const { data, error } = await sb.rpc('claim_challenge', { p_assignment_id: id });
     if (error){ console.error('claim_challenge failed:', error); CHALLENGE_STATE.flash[id] = { error: error.message || 'Could not claim.' }; }
-    else if (data && (data.status === 'claimed' || data.status === 'consolation')){ CHALLENGE_STATE.flash[id] = { text: (data.status === 'consolation' ? 'Consolation: ' : '') + describeClaimResults(data.results) }; announceClaim(data.results); announceOutfits(data.outfits); announceTitles(data.titles); announcePets(data.pet); announceFrames(data.frames); announceWall(data.wall); announcePoemBgs(data.poem_bgs); announceFurniture(data.furniture); }
+    else if (data && (data.status === 'claimed' || data.status === 'consolation')){ CHALLENGE_STATE.flash[id] = { text: (data.status === 'consolation' ? 'Consolation: ' : '') + describeClaimResults(data.results) }; announceClaim(data.results); if (huis()) huis().announceFinds(); announceOutfits(data.outfits); announceTitles(data.titles); announcePets(data.pet); announceFrames(data.frames); announceWall(data.wall); announcePoemBgs(data.poem_bgs); announceFurniture(data.furniture); }
     else CHALLENGE_STATE.flash[id] = { text: 'Already claimed.' };
     await refreshAppData();
   } finally {
@@ -13730,14 +13739,14 @@ function announceTitles(list){
   if (!list || !list.length) return;
   const t = list.map(x => x.text).join(' + ');
   const busy = document.getElementById('qb-toast') && document.getElementById('qb-toast').classList.contains('show');
-  setTimeout(() => showQuestToast(`<b>🏷️ NEW TITLE</b><span>${escapeHtml(t)}</span><small>Mijn Hoekje › Bureau › Titel</small>`), busy ? 4000 : 0);
+  setTimeout(() => showQuestToast(`<b>🏷️ NEW TITLE</b><span>${escapeHtml(t)}</span><small>${HOME_NAME} › Bureau › Titel</small>`), busy ? 4000 : 0);
 }
 /* a special Personal Character outfit earned by this very claim */
 function announceOutfits(list){
   if (!list || !list.length) return;
   const t = list.map(o => o.name).join(' + ');
   const busy = document.getElementById('qb-toast') && document.getElementById('qb-toast').classList.contains('show');
-  setTimeout(() => showQuestToast(`<b>👗 NEW OUTFIT UNLOCKED</b><span>${escapeHtml(t)}</span><small>Mijn Hoekje › Kleerkast</small>`), busy ? 4000 : 0);
+  setTimeout(() => showQuestToast(`<b>👗 NEW OUTFIT UNLOCKED</b><span>${escapeHtml(t)}</span><small>${HOME_NAME} › Kleerkast</small>`), busy ? 4000 : 0);
 }
 /* a short, satisfying announcement for fragments: 3 / 5 → 4 / 5 */
 function showQuestToast(html){
@@ -14030,11 +14039,11 @@ async function openMysteryBox(id){
 function mysteryPrizeLines(p){
   if (p.type === 'cosmetic') return { icon: MYSTERY_CAT_ICON[p.category] || '🎩', name: p.name, sub: p.flavor || '', note: 'Added to your collection' };
   if (p.type === 'wall') return { icon: p.kind === 'neon' ? '🪧' : '🍺', name: p.kind === 'neon' ? `Neon sign: ${p.name}` : `Bierviltje: ${p.name}`, sub: 'It hangs on the Taproom wall for everybody.', note: 'Taproom › De Wand' };
-  if (p.type === 'furniture') return { icon: '🪑', name: `Furniture: ${p.name}`, sub: 'A new look for your room.', note: 'Mijn Hoekje › Bureau' };
+  if (p.type === 'furniture') return { icon: '🪑', name: `Furniture: ${p.name}`, sub: 'A new look for your room.', note: `${HOME_NAME} › Bureau` };
   if (p.type === 'poem_bg') return { icon: '📜', name: `Poem background: ${p.name}`, sub: 'A new look for your poems.', note: 'Poetry Wall › 🎨 Achtergrond' };
   if (p.type === 'frame') return { icon: '🖼️', name: `Frame: ${p.name}`, sub: 'A new frame for your nicknames.', note: 'Nicknames › 🖼️ Kader' };
-  if (p.type === 'pet') return { icon: '🐾', img: PET_IMAGES[p.kind === 'species' ? p.pet_id + '-standaard' : p.pet_id] || '', name: p.kind === 'species' ? p.name : `${p.species_name}: ${p.name}`, sub: p.kind === 'species' ? 'A new pet for your character.' : 'New clothes for your pet.', note: 'Mijn Hoekje › Companion' };
-  if (p.type === 'title') return { icon: '🏷️', name: `「${p.text}」`, sub: 'A new title for under your name.', note: 'Mijn Hoekje › Bureau › Titel' };
+  if (p.type === 'pet') return { icon: '🐾', img: PET_IMAGES[p.kind === 'species' ? p.pet_id + '-standaard' : p.pet_id] || '', name: p.kind === 'species' ? p.name : `${p.species_name}: ${p.name}`, sub: p.kind === 'species' ? 'A new pet for your character.' : 'New clothes for your pet.', note: `${HOME_NAME} › Companion` };
+  if (p.type === 'title') return { icon: '🏷️', name: `「${p.text}」`, sub: 'A new title for under your name.', note: `${HOME_NAME} › Bureau › Titel` };
   if (p.type === 'fragment') return { icon: '🧩', name: '1 Gauntlet Fragment', sub: p.lord ? 'Kept until your reign ends.' : (p.forged ? '⚔️ It completed a Royal Gauntlet!' : ''), note: '' };
   return { icon: '✨', name: `+${p.amount} Player XP`, sub: p.duplicate_bonus ? 'You already own everything here. A bonus instead.' : '', note: '' };
 }
@@ -14643,7 +14652,7 @@ const LEADERBOARD_DEFS = [
    Eén plek om secties toe te voegen/hernoemen. */
 const NAV_ITEMS = [
   { id: 'home',         label: 'Home',         emoji: '🏠' },
-  { id: 'room',         label: 'Mijn Hoekje',  emoji: '🛋️' },
+  { id: 'room',         label: HOME_NAME,  emoji: HUISJE_ON ? '🏡' : '🛋️' },
   { id: 'nicknames',    label: 'Nicknames',    emoji: '🏷️' },
   { id: 'lore',         label: 'Lore',         emoji: '📖' },
   { id: 'counters',     label: 'Counters',     emoji: '🔢' },
@@ -14662,7 +14671,7 @@ const NAV_GROUPS = [
   { id: 'challenges', label: 'Quest Board', short: 'Quests',    emoji: '⚔️', pages: ['challenges', 'leaderboards'], tabs: [['challenges', 'Quest Board'], ['leaderboards', 'Rankings']] },
   { id: 'beerclub',   label: 'Taproom',     short: 'Taproom',   emoji: '🍺', pages: ['beerclub', 'terrace'], tabs: [['beerclub', 'Taproom'], ['terrace', 'Terrace']] },
   { id: 'poetrywall', label: 'Poetry Wall', short: 'Poetry',    emoji: '✒️', pages: ['poetrywall'], broken: true },
-  { id: 'room',       label: 'Mijn Hoekje', short: 'Hoekje',    emoji: '🛋️', pages: ['room'] },
+  { id: 'room',       label: HOME_NAME, short: HUISJE_ON ? 'Huisje' : 'Hoekje',    emoji: HUISJE_ON ? '🏡' : '🛋️', pages: ['room'] },
 ];
 
 /* ---------- 5. PAGE MODULES ----------
@@ -14942,7 +14951,7 @@ const XM_STALL_LINES = {  // what somebody says at a stall (or at the big tree)
   jenever: ['Voor mij een gezouten karamel jeneverke!', 'Eerst een jeneverke? Dan een Abtje?', 'Doe mij maar een appeljenever 🍏', 'Eentje tegen de kou!', 'Chocoladejenever, mmm!'],
   bier: ['Iemand nog een winterbiertje? 🍺', 'Drie winterbiertjes aub!', 'Straf spul, dat kerstbier 😄'],
   balls: ['Die rode kerstbal is schoon! 🔴', 'Doe mij maar een hele doos!', 'Welke past in onze boom?'],
-  deco: ['Die notenkraker moet ik hebben!', 'Past dat kaboutertje in mijn Hoekje?', 'Ocharme, een sneeuwmannetje ⛄'],
+  deco: ['Die notenkraker moet ik hebben!', `Past dat kaboutertje in mijn ${HOME_WORD}?`, 'Ocharme, een sneeuwmannetje ⛄'],
   tree: ['Wat een prachtige boom! 🎄', 'Staat die ster nu scheef?', 'Liggen er al cadeautjes voor mij?'],
 };
 /* where somebody stands when visiting: [x, feet (cqw), width (cqw)], next to the stall so its sign stays readable */
@@ -15893,7 +15902,7 @@ async function xtSave(){
   } else {
     XMAS.broken = false;
     await loadXmas();
-    say(data && data.reward ? `🎄 Bewaard! +${data.reward} kerstballen voor de kerstmarkt.` : '🎄 Bewaard! Je boom staat in je Hoekje.');
+    say(data && data.reward ? `🎄 Bewaard! +${data.reward} kerstballen voor de kerstmarkt.` : `🎄 Bewaard! Je boom staat in je ${HOME_WORD}.`);
   }
   xtContest();
   if (STATE.activePage === 'room') renderPage();
@@ -16521,7 +16530,7 @@ function openXmasGames(){
       ${adGameUnlocked('chimney') ? `<button type="button" class="adv" onclick="openChimneyGame()"><span>🏠</span><b>Door de schoorsteen<small data-xs="chimney">${xsLine('chimney')}</small></b>${tag('chimney', 3)}</button>` : ''}
       ${adGameUnlocked('stack') ? `<button type="button" class="adv" onclick="openStackGame()"><span>📦</span><b>Pakjes stapelen<small data-xs="stack">${xsLine('stack')}</small></b>${tag('stack', 3)}</button>` : ''}
     </div>
-    <div class="xm-gamelist tree"><button type="button" onclick="openXmasTree()"><span>🎄</span><b>Versier je kerstboom<small>staat in je Hoekje · stemmen op de mooiste</small></b><em>5 🎁 eenmalig</em></button></div>
+    <div class="xm-gamelist tree"><button type="button" onclick="openXmasTree()"><span>🎄</span><b>Versier je kerstboom<small>staat in je ${HOME_WORD} · stemmen op de mooiste</small></b><em>5 🎁 eenmalig</em></button></div>
     <p class="ch-note" style="text-align:center">Spelen mag altijd. Kerstballen verzamel je bij maximaal ${XMAS.dailyGames} spellen per dag, 1 keer per spel.${xmasSeason() ? `<br><b>Vandaag: ${used} van ${XMAS.dailyGames} gebruikt.</b>` : ''}</p>
     <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button></div>`);
 }
@@ -16703,7 +16712,7 @@ const AD_TASKS = {
   compliment: ['Geef een compliment', 'Zeg vandaag iets liefs tegen een collega.', false],
   chocolate: ['Warme chocomelk', 'Drink een warme chocomelk, liefst met slagroom.', false],
   carol: ['Zing een kerstliedje', 'Zing of neurie een kerstliedje waar anderen het horen.', false],
-  visit: ['Ga op bezoek', 'Bezoek iemands hoekje en zeg wat je van de kerstboom vindt.', false, '🛋️ Op bezoek', () => adVisit(false)],
+  visit: ['Ga op bezoek', `Bezoek iemands ${HOME_WORD} en zeg wat je van de kerstboom vindt.`, false, '🛋️ Op bezoek', () => adVisit(false)],
   treat: ['Deel iets lekkers', 'Breng koekjes, chocolade of speculaas mee om te delen.', false],
   photo: ['Neem een kerstfoto', 'Maak een foto van de gekste kerstversiering die je tegenkomt.', false],
 };
@@ -16773,7 +16782,7 @@ function xmAdventHut(){
 const ADTAB = { open: false, page: null };
 function adRenderTab(){
   let box = document.getElementById('ad-tab');
-  if (!STATE.activeUser || !adSeason() || (ADS.edit && STATE.activePage === 'room')){ if (box) box.remove(); return; }
+  if (!STATE.activeUser || !adSeason() || (ADS.edit && STATE.activePage === 'room') || (huis() && huis().editing())){ if (box) box.remove(); return; }
   if (!box){ box = document.createElement('aside'); box.id = 'ad-tab'; box.className = 'ad-tab'; document.body.appendChild(box); }
   const d = adv(), waiting = adTodayWaiting();
   const [title, text, button] = !d ? ['Adventskalender', 'Van 1 tot en met 24 december: elke dag een deurtje met een verrassing.', '📅 Bekijken']
@@ -16853,11 +16862,11 @@ function adCardHtml(day){
   const reward = x.baubles && x.kind !== 'task' ? `<span class="ad-reward">+${x.baubles} 🎁 kerstballen</span>` : '';
   if (x.kind === 'welcome' || x.kind === 'item' || x.kind === 'letter'){
     art = x.kind === 'letter' && ADVENT_ART.sint ? `<div class="ad-sint"><img src="${ADVENT_ART.sint}" alt="Sinterklaas met het witte paard"><span>${adItemArt('letter', me)}</span></div>` : adItemArt(x.ref, me);
-    kicker = x.kind === 'welcome' ? 'Welkom in december!' : x.kind === 'letter' ? 'Sinterklaas is langs geweest!' : x.shared ? 'Voor je hoekje' : 'Alleen voor jou ✨';
+    kicker = x.kind === 'welcome' ? 'Welkom in december!' : x.kind === 'letter' ? 'Sinterklaas is langs geweest!' : x.shared ? `Voor je ${HOME_WORD}` : 'Alleen voor jou ✨';
     title = (AD_ITEMS[x.ref] || ['', 'Iets moois'])[1];
-    text = x.kind === 'letter' ? 'Zit nu in de doos in je hoekje. En psst: de Sint loopt over de kerstmarkt met een cadeau voor jou. Tik op hem!' : 'Zit nu in de doos in je hoekje. Zet het waar je wil.';
+    text = x.kind === 'letter' ? `Zit nu in de doos in je ${HOME_WORD}. En psst: de Sint loopt over de kerstmarkt met een cadeau voor jou. Tik op hem!` : `Zit nu in de doos in je ${HOME_WORD}. Zet het waar je wil.`;
     actions = (x.kind === 'letter' && sintHere() ? `<button type="button" onclick="adGo(() => goToPage('home'))">🎅 Naar de Sint</button>` : '') +
-      `<button type="button" onclick="adGo(() => { ADS.sel = null; goToRoom('${me}'); setTimeout(() => { const box = document.getElementById('ad-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 300); })">📦 Naar mijn doos</button>`;
+      `<button type="button" onclick="adGo(adToBox)">📦 Naar mijn doos</button>`;
   } else if (x.kind === 'baubles'){
     art = '<span class="ad-emoji">🎁</span>'; kicker = 'Meevaller!'; title = 'Een zakje kerstballen'; text = 'Ze tellen mee voor de markt en voor jezelf.';
   } else if (x.kind === 'joke'){
@@ -16883,8 +16892,8 @@ function adCardHtml(day){
   }
   const bonus = AD_EXTRAS[day];
   const extra = bonus && adOwned(me).includes(bonus[0]) ? `<div class="ad-extra">${adItemArt(bonus[0], me)}
-      <p><b>${bonus[1]}</b><br>${bonus[0] === 'frame' ? 'Ze zit in de doos in je hoekje. Hang ze aan de muur.' : 'Het zit in de doos in je hoekje.'}</p>
-      <button type="button" onclick="adGo(() => { ADS.sel = null; goToRoom('${me}'); setTimeout(() => { const box = document.getElementById('ad-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 300); })">📦 Naar mijn doos</button></div>` : '';
+      <p><b>${bonus[1]}</b><br>${bonus[0] === 'frame' ? `Ze zit in de doos in je ${HOME_WORD}. Hang ze aan de muur.` : `Het zit in de doos in je ${HOME_WORD}.`}</p>
+      <button type="button" onclick="adGo(adToBox)">📦 Naar mijn doos</button></div>` : '';
   return `<div class="ad-veil" onclick="if(event.target===this) adClose()"><div class="ad-card" role="dialog" aria-label="${day} december">
     <span class="ad-date">${day} december · ${kicker}</span>
     <div class="ad-art">${art}</div>
@@ -17132,17 +17141,19 @@ async function openSint(){
       <img class="sint" src="${ADVENT_ART.sint}" alt="">
       <h3>${data.again ? 'Zalig Sinterklaasfeest!' : `Voor u, ${escapeHtml(me.displayName || '')}!`}</h3>
       <div class="gift">${adItemArt(data.ref, STATE.activeUser)}</div>
-      <p><b>${escapeHtml(name)}</b><br>${data.again ? 'Uw cadeau hebt ge al gekregen.' : 'Het zit in de doos in uw hoekje. Zet het waar ge wilt.'}</p>
+      <p><b>${escapeHtml(name)}</b><br>${data.again ? 'Uw cadeau hebt ge al gekregen.' : `Het zit in de doos in uw ${HOME_WORD}. Zet het waar ge wilt.`}</p>
       ${letterHtml()}
       <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Dank u, Sint!</button>
         <button type="button" class="btn btn-primary" onclick="sintToBox()">📦 Naar mijn doos</button></div></div>`);
     XADV.at = 0; loadAdvent();
   } finally { sintBusy = false; }
 }
-function sintToBox(){
-  closeModal(); ADS.sel = null; goToRoom(STATE.activeUser);
-  setTimeout(() => { const box = document.getElementById('ad-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 400);
+function adToBox(){
+  if (huis()) return huis().openBox();
+  ADS.sel = null; goToRoom(STATE.activeUser);
+  setTimeout(() => { const box = document.getElementById('ad-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 350);
 }
+function sintToBox(){ closeModal(); adToBox(); }
 
 /* ---------- 📬 your own mailbox next to the Huisje: the Sint's personal note, for a week, there and at the present itself (0106) ----------
    The text only ever comes from the database, for the person it is meant for. It is never kept on the device. */
@@ -17164,7 +17175,7 @@ function mailRead(){
 /* as long as it is unopened: a bouncing note on every page, until you open it */
 function mailAlert(){
   let box = document.getElementById('mail-alert');
-  if (!mailUnread() || (ADS.edit && STATE.activePage === 'room')){ if (box) box.remove(); return; }
+  if (!mailUnread() || (ADS.edit && STATE.activePage === 'room') || (huis() && huis().editing())){ if (box) box.remove(); return; }
   if (box) return;
   box = document.createElement('button');
   box.id = 'mail-alert'; box.type = 'button'; box.className = 'mail-alert'; box.onclick = openMailbox;
@@ -17182,7 +17193,7 @@ function loadMail(){
       if (error) console.warn('get_my_mail failed (migration 0106 run?):', error.message);
       Object.assign(MAIL, { user, at: Date.now(), letter: (data && data.letter) || null, until: (data && data.until) || null });
     } catch (e){ Object.assign(MAIL, { user, at: Date.now(), letter: null, until: null }); }
-  })().then(() => { MAIL.busy = null; mailAlert(); renderNav(); if (STATE.activePage === 'room' && (had !== !!myLetter() || !!document.querySelector('.rm2-mail.new') !== mailUnread())) renderPage(); });
+  })().then(() => { MAIL.busy = null; mailAlert(); renderNav(); if (STATE.activePage === 'room' && (had !== !!myLetter() || !!document.querySelector('.rm2-mail.new, .hs-mailbox.new') !== mailUnread())) renderPage(); });
   return MAIL.busy;
 }
 function letterHtml(){
@@ -17438,8 +17449,8 @@ const MODULES = {
   },
 
   room: {
-    title: 'Mijn Hoekje',
-    subtitle: 'Jouw persoonlijke hoekje van Tripel Tales.',
+    title: HOME_NAME,
+    subtitle: `Jouw persoonlijke ${HOME_WORD} van Tripel Tales.`,
     emoji: '🚪',
     render(data){
       return renderRoomPage(data);
@@ -17935,6 +17946,7 @@ const ROOM_STATE = { viewedUserId: null };
 function goToRoom(userId){
   STATE.activePage = 'room';
   ROOM_STATE.viewedUserId = userId || STATE.activeUser;
+  if (huis()) huis().enter(ROOM_STATE.viewedUserId);
   renderNav();
   renderPage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -23808,7 +23820,7 @@ async function loadXmasExtras(){
   if (fresh.length){
     await refreshAppData();
     fresh.forEach((id, i) => { const set = (APP_DATA.outfitSets || []).find(o => o.id === id);
-      setTimeout(() => showQuestToast(`<b>🎁 NIEUWE KERSTOUTFIT</b><span>${escapeHtml(set ? set.name : id)}</span><small>Kleerkast in je Hoekje</small>`), 600 + i * 2600); });
+      setTimeout(() => showQuestToast(`<b>🎁 NIEUWE KERSTOUTFIT</b><span>${escapeHtml(set ? set.name : id)}</span><small>Kleerkast in je ${HOME_WORD}</small>`), 600 + i * 2600); });
   }
   if ((fresh.length || before !== JSON.stringify(XPX.data)) && ['poetrywall', 'challenges'].includes(STATE.activePage)) renderPage();
 }
@@ -26175,6 +26187,7 @@ function renderPage(){
     root.innerHTML = emptyState('Deze pagina bestaat nog niet.');
     return;
   }
+  if (huis() && STATE.activePage !== 'room') huis().leave();
   if (ADTAB.page !== STATE.activePage){ ADTAB.page = STATE.activePage; ADTAB.open = false; }
   if (mailWindow() && !MAIL.busy && (MAIL.user !== STATE.activeUser || Date.now() - MAIL.at > 60000)) setTimeout(loadMail, 0);
   setTimeout(mailAlert, 0);
