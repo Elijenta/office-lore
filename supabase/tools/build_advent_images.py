@@ -1,7 +1,7 @@
 """Cuts the advent drawings into separate things and embeds them (WebP) in index.html, between the ADVENT_ART markers.
   python3 build_advent_images.py          (needs numpy + scipy + Pillow)
 Sources in character-images/theme/advent/: advent-stuff2.png (what everybody gets), advent-stuff1.png (the 12 personal
-things) and advent-hut.png (the hut on the market). The things are found as separate shapes and named by reading order."""
+things), advent-bed.png and advent-hut.png (the hut on the market). The things are found as separate shapes and named by reading order."""
 import base64, io, os, re, sys
 import numpy as np
 from PIL import Image
@@ -58,9 +58,13 @@ for name, file in [('gift_atti', 'cadeau-Atti.png'), ('gift_elien', 'cadeau-Elie
     if os.path.exists(path):
         gift = Image.open(path).convert('RGBA')
         items[name] = gift.crop(gift.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
+bed_path = os.path.join(SRC, 'advent-bed.png')   # everybody gets it with the door of 10 December (0104)
+if os.path.exists(bed_path):
+    bed = Image.open(bed_path).convert('RGBA')
+    items['bed'] = bed.crop(bed.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
 lines = []
 for name, im in items.items():
-    data, (w, h) = uri(im, 240)
+    data, (w, h) = uri(im, 520 if name == 'bed' else 240)
     lines.append(f"    {name}: {{ r: {h / w:.3f}, src: '{data}' }},")
 hut = Image.open(os.path.join(SRC, 'advent-hut.png')).convert('RGBA')
 hut = hut.crop(hut.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
