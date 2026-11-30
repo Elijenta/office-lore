@@ -6467,6 +6467,19 @@
   .sint-letter{margin:10px auto;max-width:420px;padding:16px 18px;border:3px solid #2b2320;border-radius:6px;background:repeating-linear-gradient(180deg,#fffaf0 0 27px,#ecd9b4 27px 28px);box-shadow:0 0 0 4px #fff1c9,0 6px 14px rgba(0,0,0,.25);text-align:left;color:#3a2713}
   .sint-letter p{margin:0;font:700 21px/28px Caveat,cursive}.sint-letter span{display:block;text-align:right;font:700 20px/28px Caveat,cursive;color:#a2262f}
   .sint-letter-note{display:block;margin-bottom:6px;font:600 12px Fredoka,sans-serif;color:#6b5c4d}
+  .rm2-mail.new{z-index:30}.rm2-mail.new>svg{animation:mail-shake 1.8s ease-in-out infinite;filter:drop-shadow(0 0 1.4cqw #ffe27a) drop-shadow(0 0 .6cqw #ffb71f)}
+  @keyframes mail-shake{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(-11deg)}70%{transform:rotate(10deg)}78%{transform:rotate(-7deg)}86%{transform:rotate(5deg)}}
+  .mail-say{position:absolute;right:0;bottom:104%;white-space:nowrap;padding:.6cqw 1.4cqw;border:.35cqw solid #2b2320;border-radius:1.4cqw;background:#ffd36e;color:#2b2320;font:700 1.7cqw/1.25 Fredoka,sans-serif;text-align:center;box-shadow:0 .4cqw 0 #2b2320;animation:mail-bob 1.1s ease-in-out infinite}
+  @keyframes mail-bob{50%{transform:translateY(-.8cqw)}}
+  @container (max-width:640px){.mail-say{font-size:3.2cqw;border-width:.6cqw}}
+  .mail-alert{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:11px 18px;border:3px solid #2b2320;border-radius:18px;background:#fff1c9;color:#2b2320;box-shadow:0 4px 0 #2b2320,0 0 0 6px rgba(255,211,110,.55);font-family:Fredoka,sans-serif;text-align:left;cursor:pointer;transform:translateX(-50%);animation:mail-pop 1.6s ease-in-out infinite}
+  .mail-alert>span{font-size:34px;line-height:1}.mail-alert b{font-size:15px}.mail-alert small{display:block;font-weight:600;font-size:12px;color:#a2262f}
+  @keyframes mail-pop{50%{transform:translateX(-50%) translateY(-7px)}}
+  .nav-seal.mail{background:#ffd36e;color:#2b2320;animation:mail-bob 1.1s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){.mail-alert,.mail-say,.rm2-mail.new>svg,.nav-seal.mail{animation:none!important}}
+  .ad-stuff.noted{pointer-events:auto;cursor:pointer}.ad-stuff.noted:after{content:"💌";position:absolute;right:-18%;top:-16%;font-size:2.4cqw;filter:drop-shadow(0 0 .6cqw #ffe27a)}
+  @container (max-width:640px){.ad-stuff.noted:after{font-size:4.4cqw}}
+  .ad-box button.ad-note{display:block;margin:0 0 8px;padding:6px 13px;border:3px solid #2b2320;border-radius:99px;background:#fff1c9;color:#2b2320;font-weight:700;font-size:13px}
   .sint-card{text-align:center}.sint-card img.sint{width:150px;height:auto}.sint-card h3{margin:6px 0}.sint-card .gift{display:flex;justify-content:center;margin:6px 0}.sint-card .gift img,.sint-card .gift svg{width:170px;height:auto;max-height:170px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,214,110,.9));animation:ad-pop .6s cubic-bezier(.3,1.6,.5,1)}
   .ad-drawer>button.sint-go{background:#ff9b8c}
   @media (prefers-reduced-motion:reduce){.xm-sint,.xm-sint .body,.xm-sint img,.xm-sint .say{animation:none!important}.xm-sint{transform:translateX(50cqw)}}
@@ -16971,7 +16984,8 @@ function adStuffLayer(uid){
     const at = (dev, unit) => { const b = boxes[dev][p.a] || boxes[dev].floor;
       return [(b[0] + p.x * b[2]).toFixed(2), (b[1] + p.y * b[3]).toFixed(2), (AD_SIZE[ref] * unit * (p.s || 1)).toFixed(2)]; };
     const d = at('desktop', 7), m = at('mobile', 12);
-    return `<div class="ad-stuff ${p.a === 'wall' || p.a === 'window' ? 'back' : ''} ${editing && ADS.sel === ref ? 'sel' : ''}" data-ref="${ref}" title="${escapeHtml((AD_ITEMS[ref] || ['', ''])[1])}"
+    const note = !editing && uid === STATE.activeUser && ref.startsWith('gift_') && !!myLetter();
+    return `<div class="ad-stuff ${p.a === 'wall' || p.a === 'window' ? 'back' : ''} ${editing && ADS.sel === ref ? 'sel' : ''} ${note ? 'noted' : ''}" data-ref="${ref}" ${note ? 'onclick="openGiftLetter()" role="button" tabindex="0"' : ''} title="${note ? 'Tik om het briefje te lezen' : escapeHtml((AD_ITEMS[ref] || ['', ''])[1])}"
       style="--x:${d[0]}cqw;--y:${d[1]}cqw;--w:${d[2]}cqw;--mx:${m[0]}cqw;--my:${m[1]}cqw;--mw:${m[2]}cqw"><span style="transform:scaleX(${p.f || 1})">${adItemArt(ref, uid)}</span></div>`;
   }).join('');
 }
@@ -16987,6 +17001,7 @@ function adBoxHtml(uid){
     ${sel ? `<div class="ad-tools"><em>${escapeHtml((AD_ITEMS[sel] || ['', sel])[1])}</em>
       <button type="button" onclick="adAct('small')">➖ Kleiner</button><button type="button" onclick="adAct('big')">➕ Groter</button>
       <button type="button" onclick="adAct('flip')">⇋ Spiegelen</button><button type="button" onclick="adAct('back')">📦 Terug in de doos</button></div>` : ''}
+    ${!ADS.edit && myLetter() && owned.some(ref => ref.startsWith('gift_')) ? '<button type="button" class="ad-note" onclick="openGiftLetter()">💌 Lees het briefje bij mijn cadeau</button>' : ''}
     <div class="ad-box-row">${inBox.map(ref => `<button type="button" class="ad-thing" onclick="adPlace('${ref}')" title="${escapeHtml((AD_ITEMS[ref] || ['', ''])[1])} in je kamer zetten" aria-label="${escapeHtml((AD_ITEMS[ref] || ['', ''])[1])} plaatsen">${adItemArt(ref, uid)}</button>`).join('')
       || `<span class="ad-none">${owned.length ? 'Alles staat in je kamer.' : 'Open deurtjes in de adventskalender en je doos vult zich.'}</span>`}</div>
     ${ADS.edit ? '<p class="ad-help">Sleep een voorwerp waar je wil. Tik erop om het groter of kleiner te maken.</p>' : inBox.length ? '<p class="ad-help">Tik op een voorwerp om het in je kamer te zetten.</p>' : ''}
@@ -17112,6 +17127,7 @@ async function openSint(){
     }
     const me = findUser(STATE.activeUser) || {}, name = (AD_ITEMS[data.ref] || ['', 'Een cadeau'])[1];
     MAIL.at = 0; await loadMail();
+    mailRead();
     openModal(`<div class="sint-card">
       <img class="sint" src="${ADVENT_ART.sint}" alt="">
       <h3>${data.again ? 'Zalig Sinterklaasfeest!' : `Voor u, ${escapeHtml(me.displayName || '')}!`}</h3>
@@ -17128,23 +17144,45 @@ function sintToBox(){
   setTimeout(() => { const box = document.getElementById('ad-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 400);
 }
 
-/* ---------- 📬 your own mailbox next to the Huisje: the Sint's personal note stays there for a week (0106) ----------
+/* ---------- 📬 your own mailbox next to the Huisje: the Sint's personal note, for a week, there and at the present itself (0106) ----------
    The text only ever comes from the database, for the person it is meant for. It is never kept on the device. */
 const MAIL = { user: null, at: 0, busy: null, letter: null, until: null };
 const mailWindow = () => { const d = brusselsToday(); return (d >= '2026-12-06' && d <= '2026-12-14') || (/[?&]sint=1/.test(location.search) && location.hostname === 'localhost'); };
 const myLetter = () => MAIL.user === STATE.activeUser && MAIL.letter && new Date(MAIL.until) > new Date() ? MAIL.letter : null;
+const mailKey = () => `${MAIL.user}|${MAIL.until}`;
+function mailUnread(){
+  if (!myLetter()) return false;
+  try { return localStorage.getItem('officeLoreMailRead') !== mailKey(); } catch (e){ return MAIL.read !== mailKey(); }
+}
+function mailRead(){
+  if (!myLetter()) return;
+  MAIL.read = mailKey();
+  try { localStorage.setItem('officeLoreMailRead', MAIL.read); } catch (e){}
+  mailAlert(); renderNav();
+  if (STATE.activePage === 'room') renderPage();
+}
+/* as long as it is unopened: a bouncing note on every page, until you open it */
+function mailAlert(){
+  let box = document.getElementById('mail-alert');
+  if (!mailUnread() || (ADS.edit && STATE.activePage === 'room')){ if (box) box.remove(); return; }
+  if (box) return;
+  box = document.createElement('button');
+  box.id = 'mail-alert'; box.type = 'button'; box.className = 'mail-alert'; box.onclick = openMailbox;
+  box.innerHTML = '<span aria-hidden="true">💌</span><b>Er zit post in je brievenbus!<small>Tik hier om ze te openen</small></b>';
+  document.body.appendChild(box);
+}
 function loadMail(){
   if (MAIL.busy) return MAIL.busy;
   const user = STATE.activeUser;
   if (!user) return Promise.resolve();
+  const had = !!myLetter();
   MAIL.busy = (async () => {
-    const had = !!myLetter();
     try {
       const { data, error } = await sb.rpc('get_my_mail');
       if (error) console.warn('get_my_mail failed (migration 0106 run?):', error.message);
       Object.assign(MAIL, { user, at: Date.now(), letter: (data && data.letter) || null, until: (data && data.until) || null });
     } catch (e){ Object.assign(MAIL, { user, at: Date.now(), letter: null, until: null }); }
-  })().then(() => { MAIL.busy = null; if (STATE.activePage === 'room' && !!document.querySelector('.rm2-mail.has') !== !!myLetter()) renderPage(); });
+  })().then(() => { MAIL.busy = null; mailAlert(); renderNav(); if (STATE.activePage === 'room' && (had !== !!myLetter() || !!document.querySelector('.rm2-mail.new') !== mailUnread())) renderPage(); });
   return MAIL.busy;
 }
 function letterHtml(){
@@ -17152,7 +17190,7 @@ function letterHtml(){
   if (!text) return '';
   const until = new Date(MAIL.until).toLocaleString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' });
   return `<div class="sint-letter"><p>${escapeHtml(text)}</p><span>— De Sint</span></div>
-    <small class="sint-letter-note">🔒 Alleen gij kunt dit lezen. Het blijft in uw brievenbus tot ${until}.</small>`;
+    <small class="sint-letter-note">🔒 Alleen gij kunt dit lezen. Tot ${until} vindt ge het in uw brievenbus en bij uw cadeau.</small>`;
 }
 function roomMailbox(uid, isOwnRoom, f){
   if (isOwnRoom && mailWindow() && !MAIL.busy && (MAIL.user !== uid || Date.now() - MAIL.at > 60000)) setTimeout(loadMail, 0);
@@ -17162,11 +17200,23 @@ function roomMailbox(uid, isOwnRoom, f){
     <path d="M12 30Q18 16 40 16T68 30Q56 24 40 24T12 30Z" fill="#fff"/><rect x="21" y="40" width="38" height="7" rx="3" fill="#2b2320"/>
     ${has ? '<g class="letter"><rect x="25" y="29" width="30" height="16" rx="2" fill="#fff6dc" stroke="#2b2320" stroke-width="2.5"/><path d="M26 31l14 9 14-9" fill="none" stroke="#2b2320" stroke-width="2"/></g>' : ''}
     <g class="flag" ${has ? '' : 'transform="rotate(90 68 62)"'}><rect x="66" y="34" width="5" height="28" fill="#e8b023" stroke="#2b2320" stroke-width="2"/><path d="M71 34h8v14h-8z" fill="#ffd24a" stroke="#2b2320" stroke-width="2"/></g></svg>`;
-  return f('rm2-mail ' + (has ? 'has' : ''), 'mailbox', isOwnRoom ? 'Brievenbus' : '', art + (has ? '<span class="xt-badge todo">Post!</span>' : ''), isOwnRoom ? 'openMailbox()' : '');
+  const fresh = has && mailUnread();
+  return f('rm2-mail ' + (has ? 'has' : '') + (fresh ? ' new' : ''), 'mailbox', isOwnRoom ? 'Brievenbus' : '', art + (fresh ? '<span class="mail-say">💌 Je hebt post!<br>Tik mij open</span>' : ''), isOwnRoom ? 'openMailbox()' : '');
 }
 async function openMailbox(){
   await loadMail();
+  mailRead();
   openModal(`<div class="sint-card"><h3>📬 Mijn brievenbus</h3>${letterHtml() || '<p>Geen post vandaag.</p>'}
+    <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button></div></div>`);
+}
+/* your present from the Sint keeps its note: tap it in your room, or use the button under your box */
+const myGift = () => adOwned(STATE.activeUser).find(ref => ref.startsWith('gift_'));
+async function openGiftLetter(){
+  await loadMail();
+  const ref = myGift();
+  if (!ref || !myLetter()){ showQuestToast('<b>🎅 Nog even</b><span>Het briefje is nu niet te openen. Probeer het zo nog eens.</span>'); return; }
+  mailRead();
+  openModal(`<div class="sint-card"><h3>${escapeHtml((AD_ITEMS[ref] || ['', 'Mijn cadeau'])[1])}</h3><div class="gift">${adItemArt(ref, STATE.activeUser)}</div>${letterHtml()}
     <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button></div></div>`);
 }
 
@@ -26095,9 +26145,10 @@ function renderNav(){
   mount.innerHTML = NAV_GROUPS.map((g, i) => {
     const seal = g.id === 'challenges' && quests > 0 ? `<span class="nav-seal" title="${quests} to claim">${quests}</span>` : '';
     const dot = g.id === 'beerclub' && terracePending > 0 ? '<span class="nav-dot" title="Terrace: your vote is needed"></span>' : '';
+    const post = g.pages.includes('room') && mailUnread() ? '<span class="nav-seal mail" title="Er zit post in je brievenbus">✉</span>' : '';
     return `<div class="nav-hang nw${i + 1}"><span class="nav-rope l"></span><span class="nav-rope r"></span>
       <button type="button" class="nav-plank ${group && group.id === g.id ? 'on' : ''} ${g.broken ? 'broken' : ''}" data-page="${g.pages[0]}" ${group && group.id === g.id ? 'aria-current="page"' : ''}>
-        <span class="nav-tok" aria-hidden="true">${g.emoji}</span><span class="nav-lbl">${g.label}</span><span class="nav-short">${g.short}</span>${seal}${dot}
+        <span class="nav-tok" aria-hidden="true">${g.emoji}</span><span class="nav-lbl">${g.label}</span><span class="nav-short">${g.short}</span>${seal}${dot}${post}
       </button>${g.broken ? '<span class="nav-splinter"></span>' : ''}</div>`;
   }).join('');
   sub.innerHTML = group && group.tabs ? group.tabs.map(([page, label]) =>
@@ -26125,6 +26176,8 @@ function renderPage(){
     return;
   }
   if (ADTAB.page !== STATE.activePage){ ADTAB.page = STATE.activePage; ADTAB.open = false; }
+  if (mailWindow() && !MAIL.busy && (MAIL.user !== STATE.activeUser || Date.now() - MAIL.at > 60000)) setTimeout(loadMail, 0);
+  setTimeout(mailAlert, 0);
   setTimeout(adRenderTab, 0);
   saveNavState(); // onthoudt de huidige pagina (+ Beer Club-subtab) voor de volgende keer
   root.innerHTML = `
