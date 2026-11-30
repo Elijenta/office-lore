@@ -153,7 +153,8 @@ const TREE = { id: 'boom', name: 'Kerstboom', w: 34, at: [82, 94] };
 const SOFA = { id: 'sofa', name: 'Zetel', w: 45, at: [49.5, 77] };
 const SOFA_W = [36, 45, 44, 45, 50, 49, 48, 46, 47];
 const RUG = { id: 'rug', name: 'Tapijt' };
-const furnOf = id => id === 'boom' ? TREE : id === 'sofa' ? SOFA : id === 'rug' ? RUG : KITCHEN.find(k => k.id === id);
+const MYBED = { id: 'slaapbed', name: 'Bed', at: [71, 94] };        // which bed it is: home.bed ('bed' is the advent thing)
+const furnOf = id => id === 'boom' ? TREE : id === 'sofa' ? SOFA : id === 'rug' ? RUG : id === 'slaapbed' ? MYBED : KITCHEN.find(k => k.id === id);
 const RUGS = [[0, 'Geen tapijt', 1], [1, '🎄 Kersttapijt', 1], [2, 'Gebreid tapijt', 1], [3, 'Perzisch tapijt', 1],   // 1-3 standaard
   [4, 'Schapenvacht', 6], [5, 'Jutetapijt', 19], [6, 'Hop en gerst', 30],                                         // 4-6 hogere levels
   [7, 'Bloementapijt', 1, true], [8, 'Ruitjesmat', 1, true], [9, 'Maan en sterren', 1, true]];                    // 7-9 uit questbuit
@@ -304,7 +305,7 @@ function freshHome(uid){
   const set = lvl >= 2 ? ['k-tafel', 'k-stoel'] : ['a-tafel1', 'a-stoel1'];
   put('eetkamer', set[0]); put('eetkamer', set[1], 46, 90); put('eetkamer', set[1], 70, 90, -1);
   ['k-hang', 'k-oven', 'k-fornuis', 'k-aanrecht', 'k-spoel', 'k-koelkast', 'k-zit'].forEach(id => put('keuken', id));
-  put('slaapkamer', 'w-robe1'); put('slaapkamer', 'n-kast1'); put('slaapkamer', 'q-plank1', 79, 34);
+  put('slaapkamer', 'slaapbed'); put('slaapkamer', 'w-robe1'); put('slaapkamer', 'n-kast1'); put('slaapkamer', 'q-plank1', 79, 34);
   put('bureau', 'c-kast1'); home.rooms.bureau.items.push(place('desk', 50.5, 99)); put('bureau', 'u-bstoel3'); put('bureau', 'p-rek1'); put('bureau', 'g-bord1');
   for (const r in ROOMS) home.rooms[r].items.push(place('rug', RUG_AT[r][0], 98.5));
   for (const [ref, p] of Object.entries(l.stuff || {})){                       // the advent things, where they stood
@@ -343,6 +344,8 @@ function cleanHome(raw, uid){
         .map(i => ({ id: i.id, x: num(i.x, 0, 100, 50), y: num(i.y, 0, 100, 80), s: num(i.s, .4, 3, 1), f: i.f === -1 ? -1 : 1 })),
     };
   }
+  const sleep = home.rooms.slaapkamer.items;                      // a house saved before the bed could move: it stands where it always stood
+  if (home.bed && !sleep.some(i => i.id === 'slaapbed')) sleep.unshift(place('slaapbed', MYBED.at[0], MYBED.at[1]));
   return home;
 }
 function homeOf(uid){
@@ -447,7 +450,6 @@ function fixtures(uid, home, room, o){
     const [l, top, fw, fh] = HAARD_FIRE[home.haard - 1];
     out += `<div class="hs-glow"></div><div class="hs-haard"><img src="${ART('haard' + home.haard)}" alt="${HAARDEN[home.haard - 1][1]}" draggable="false"><svg viewBox="52 88 98 104" preserveAspectRatio="xMidYMax meet" style="left:${l + fw * .08}%;top:${top + fh * .08}%;width:${fw * .84}%;height:${fh * .92}%">${fireArt()}</svg></div>`;
   }
-  if (room === 'slaapkamer' && home.bed && bedOk(uid, home.bed)) out += `<div class="hs-bed" style="width:${BEDS[home.bed - 1][3]}%"><img src="${ART('bed' + home.bed)}" alt="${BEDS[home.bed - 1][1]}" draggable="false"></div>`;
   if (room === 'bureau'){
     const u = findUser(uid) || {}, level = getPlayerLevelInfo(computePlayerXp(uid).total);
     const temp = getTemporaryTitles(uid).map(x => x.icon).join('');
@@ -500,6 +502,11 @@ function itemHtml(uid, home, room, it, i, o){
   }
   if (it.id === 'rug'){ const n = home.rooms[room].rug; return n && visibleRug(uid, n) ? box('hs-furn hs-rug', width(RUG_AT[room][1]) + 'z-index:4;', flip(img(ART('rug' + n), RUGS[n][1])), '', RUGS[n][1]) : ''; }
   if (it.id === 'sofa') return box('hs-furn', width(SOFA_W[home.sofa - 1]) + z(it.y), flip(img(sofaSrc(home.sofa), 'Zetel')), '', 'Zetel');
+  if (it.id === 'slaapbed'){                                       // a little behind what stands at the same height (the nightstand)
+    if (!home.bed || !bedOk(uid, home.bed)) return '';
+    const name = BEDS[home.bed - 1][1];
+    return box('hs-furn', width(BEDS[home.bed - 1][3]) + z(it.y - 6), flip(img(ART('bed' + home.bed), name)), '', name);
+  }
   if (it.id === 'desk'){
     return box('hs-furn hs-desk', width(47) + z(it.y), deskArtHtml(deskId(uid, home), '', '') + (mine ? btn('🪪 Titel', 'hs-desktag') : ''), mine ? tap(o, 'desk', 'Bureau: kies je titel') : '', 'Bureau');
   }
@@ -748,7 +755,7 @@ function catBody(home, room){
     return { attr: act('rug', n), on: r.rug === n && (!n || has('rug')), art: n ? pv(ART('rug' + n)) : none, name, lock: rugLock(uid, n) }; }), title)).join('');
   if (tab === 'zetel') return help('Kies je zetel en sleep hem waar je wil.') + tiles(SOFAS.map(([n, name, lv]) => ({ attr: act('sofa', n), on: home.sofa === n && has('sofa'), art: pv(sofaSrc(n)), name, lock: levelLock(uid, lv) })));
   if (tab === 'haard') return tiles([{ attr: act('haard', 0), on: !home.haard, art: none, name: 'Geen haard', lock: '' }, ...HAARDEN.map(([n, name, lv]) => ({ attr: act('haard', n), on: home.haard === n, art: pv(ART('haard' + n)), name, lock: levelLock(uid, lv) }))]);
-  if (tab === 'bed') return tiles([{ attr: act('bed', 0), on: !home.bed, art: none, name: 'Geen bed', lock: '' },
+  if (tab === 'bed') return help('Kies je bed en sleep het waar je wil.') + tiles([{ attr: act('bed', 0), on: !home.bed, art: none, name: 'Geen bed', lock: '' },
     ...BEDS.filter(b => b[0] !== 4 || adOwned(uid).includes('bed')).map(([n, name, lv]) => ({ attr: act('bed', n), on: home.bed === n, art: pv(ART('bed' + n)), name, lock: n === 4 ? '' : levelLock(uid, lv) }))]);
   if (tab === 'boom') return `${has('boom') ? '' : `<p style="margin:0 0 10px"><button type="button" class="hs-pill" ${act('boomback', 1)}>🎄 Boom terugzetten</button></p>`}
     <p class="hs-help">Je lichtjes, ballen en piek kies je bij je boom. De anderen kunnen je er hun ster voor geven.</p><p><button type="button" class="hs-pill hs-xmas" ${act('treeopen', 1)}>🎄 Versier je boom</button></p>`;
@@ -856,7 +863,7 @@ function onlyHere(home, room, id){ for (const r in home.rooms) if (r !== room) h
 function putFurniture(home, room, id){
   const k = furnOf(id), items = home.rooms[room].items;
   let i = items.findIndex(x => x.id === k.id);
-  const same = x => furnOf(x.id) && kindOf(x.id) === kindOf(k.id) && !['boom', 'sofa', 'rug'].includes(x.id);
+  const same = x => furnOf(x.id) && kindOf(x.id) === kindOf(k.id) && !['boom', 'sofa', 'rug', 'slaapbed'].includes(x.id);
   if (k.max){                                              // chairs and the like: a few, in any mix
     if (items.filter(same).length < k.max) i = -1; else toast(`Er staan er al ${k.max}: zet er eerst een weg`);
   } else if (i < 0){                                       // the same sort of thing swaps places
@@ -891,7 +898,11 @@ function edit(name, v, el){
   else if (name === 'rug'){ r.rug = n; H.sel = n ? ensure(home, room, 'rug', RUG_AT[room][0], 98.5) : null; }
   else if (name === 'sofa'){ home.sofa = n; H.sel = ensure(home, room, 'sofa', SOFA.at[0], SOFA.at[1]); }
   else if (name === 'haard') home.haard = n;
-  else if (name === 'bed') home.bed = n;
+  else if (name === 'bed'){
+    home.bed = n;
+    if (n) H.sel = ensure(home, room, 'slaapbed', MYBED.at[0], MYBED.at[1]);
+    else { r.items = r.items.filter(i => i.id !== 'slaapbed'); H.sel = null; }
+  }
   else if (name === 'boomback'){ onlyHere(home, room, 'boom'); H.sel = ensure(home, room, 'boom', TREE.at[0], TREE.at[1]); }
   else if (name === 'desk'){ home.desk = v; onlyHere(home, room, 'desk'); H.sel = ensure(home, room, 'desk', 50.5, 99); }
   else if (name === 'deco'){ home.deco = v; onlyHere(home, room, 'deco'); H.sel = ensure(home, room, 'deco', 33, 96); }
@@ -920,6 +931,7 @@ function edit(name, v, el){
     if (v === 'back'){
       const thing = isThing(it.id);
       if (it.id === 'rug') r.rug = 0;
+      if (it.id === 'slaapbed') home.bed = 0;
       r.items.splice(H.sel, 1); H.sel = null;
       toast(thing ? 'Terug in de doos.' : 'Weggehaald. Je kunt het altijd opnieuw kiezen.');
     }

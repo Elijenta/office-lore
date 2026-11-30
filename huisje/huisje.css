@@ -66,12 +66,11 @@
 .hs-btn.hs-above{bottom:97%}.hs-btn.hs-under{bottom:auto;top:97%}
 .hs-pin{position:absolute;width:19%;height:auto;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 .5cqw .3cqw rgba(30,12,0,.45))}.hs-pin.hs-next{opacity:.8}
 
-/* fixed things: hearth, bed, nameplate, chest, box */
+/* fixed things: hearth, nameplate, chest, box */
 .hs-haard{position:absolute;left:1.5%;bottom:23%;width:30%;z-index:5}.hs-haard>img{display:block;width:100%;height:auto}.hs-haard>svg{position:absolute;display:block;overflow:visible}
 .hs-haard .flame{transform-origin:50% 100%;animation:hs-flick .7s ease-in-out infinite alternate}.hs-haard .flame.b{animation-duration:.5s;animation-delay:-.2s}.hs-haard .flame.c{animation-duration:.9s;animation-delay:-.4s}
 @keyframes hs-flick{from{transform:scale(1,.88) skewX(-3deg)}to{transform:scale(.94,1.1) skewX(3deg)}}
 .hs-glow{position:absolute;left:-4%;top:52%;width:40%;height:40%;z-index:6;border-radius:50%;background:radial-gradient(ellipse,rgba(255,150,50,.5),transparent 68%);animation:hs-twinkle 1.6s ease-in-out infinite;pointer-events:none}
-.hs-bed{position:absolute;left:71%;bottom:6%;transform:translateX(-50%);z-index:8}.hs-bed img{display:block;width:100%;height:auto}
 .hs-plate{position:absolute;left:45%;top:13%;width:22%;z-index:6;padding:1cqw;border:.5cqw solid #2b2320;border-radius:1.2cqw;background:#fff6dc;text-align:center;line-height:1.2}
 .hs-plate b{display:block;font-size:2.4cqw}.hs-plate em{display:block;font:italic 600 1.6cqw Georgia,serif;color:#7a4a22}.hs-plate span{display:block;font-size:1.5cqw;font-weight:600}
 .hs-plate i{display:block;height:1cqw;margin-top:.5cqw;border:.25cqw solid #2b2320;border-radius:99px;background:#fff;overflow:hidden}.hs-plate u{display:block;height:100%;background:#6fdc8c}
