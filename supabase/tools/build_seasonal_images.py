@@ -15,26 +15,30 @@ FILES = {
   'kerst1-f': 'fxm1', 'kerst1-m': 'mxm1', 'kerst2-f': 'fxm2', 'kerst2-m': 'mxm2',
   'kerst3-F': 'fxm3', 'kerst3-m': 'mxm3', 'kerst4-f': 'fxm4', 'kerst4-m': 'mxm4',
   'kerst-quest/kq-f1': 'fkq1', 'kerst-quest/kq-m1': 'mkq1', 'kerst-quest/kq-f2': 'fkq2', 'kerst-quest/kq-m2': 'mkq2',
+  # the pyjama behind the last door of the advent calendar (0100): skipped as long as the drawings are not there
+  'advent-f': 'fad1', 'advent-m': 'mad1',
 }
 BLOND = {'halloween-pirate-f': 'fhw1', 'halloween-vampire-f': 'fhw2', 'halloween-zombienurse-f': 'fhw3',
-         'kerst1-f': 'fxm1', 'kerst2-f': 'fxm2', 'kerst3-F': 'fxm3', 'kerst4-f': 'fxm4', 'kerst-quest/kq-f1': 'fkq1', 'kerst-quest/kq-f2': 'fkq2'}     # blond hair versions (made by make_blond_variants.py) of the female outfits
+         'kerst1-f': 'fxm1', 'kerst2-f': 'fxm2', 'kerst3-F': 'fxm3', 'kerst4-f': 'fxm4', 'kerst-quest/kq-f1': 'fkq1', 'kerst-quest/kq-f2': 'fkq2', 'advent-f': 'fad1'}     # blond hair versions (made by make_blond_variants.py) of the female outfits
 BLOND_SRC = os.path.join(ROOT, 'character-images', 'outfit-blond')
 imgs, dims, blond_imgs = [], [], []
 def data_uri(name, im):                       # the Christmas pictures go in as WebP: a fifth of the size, index.html is already big
     buf = io.BytesIO()
-    if name.startswith('kerst'):
+    if name.startswith(('kerst', 'advent')):
         im.save(buf, 'WEBP', quality=90, method=6); kind = 'webp'
     else:
         im.save(buf, 'PNG', optimize=True); kind = 'png'
     return f"data:image/{kind};base64,{base64.b64encode(buf.getvalue()).decode()}"
 for name, code in FILES.items():
+    if name.startswith('advent') and not os.path.exists(os.path.join(SRC, name + '.png')):
+        print('not drawn yet, skipped:', name); continue
     im = Image.open(os.path.join(SRC, name + '.png')).convert('RGBA')
     bb = im.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox()
     if bb: im = im.crop(bb)
     h = 458; w = round(im.width * h / im.height)
     im = im.resize((w, h), Image.LANCZOS)
     imgs.append(f"  {code}: '{data_uri(name, im)}',")
-    if name in BLOND:
+    if name in BLOND and (not name.startswith('advent') or os.path.exists(os.path.join(BLOND_SRC, name + '-blond.png'))):
         bim = Image.open(os.path.join(BLOND_SRC, name + '-blond.png')).convert('RGBA')
         assert bim.size == Image.open(os.path.join(SRC, name + '.png')).size, 'blond image has another size'
         if bb: bim = bim.crop(bb)

@@ -35,7 +35,11 @@ select * from (values
   (96, 'showdown poems',          to_regprocedure('public.get_group_poems(integer)') is not null),
   (97, 'kerstmarkt',              to_regclass('public.xmas_baubles') is not null),
   (98, 'kerstspelletjes en boom',  to_regprocedure('public.save_xmas_room(jsonb)') is not null),
-  (99, 'kerstgedicht, winterbier', to_regprocedure('public.get_xmas_extras()') is not null)
+  (99, 'kerstgedicht, winterbier', to_regprocedure('public.get_xmas_extras()') is not null),
+  (100, 'adventskalender',         to_regprocedure('public.get_advent()') is not null),
+  (101, 'adventsspellen + scores',  to_regprocedure('public.submit_xmas_score(text,numeric)') is not null),
+  (102, 'kleine bierfoto''s',        to_regprocedure('public.shrink_beer_photo(uuid,text)') is not null),
+  (103, 'sinterklaas',              to_regprocedure('public.claim_sint_gift()') is not null)
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)

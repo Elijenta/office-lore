@@ -1,7 +1,7 @@
 """Cuts the Christmas market sheets in character-images/theme/ into separate pictures and embeds them
 into index.html as WebP data URIs:
   bg-characters.png -> const XMAS_PEOPLE_IMAGES (market visitors)
-  bg-marktjes.png   -> const XMAS_STALL_IMAGES  (market stalls, by name: see STALL_ORDER)
+  bg-marktjes.png + bg-marktjes2.png -> const XMAS_STALL_IMAGES  (market stalls, by name: see STALL_ORDER / STALL2_ORDER)
   bg-kerstbomen.png -> const XMAS_TREE_IMAGES   (Christmas trees, by name: see TREE_ORDER)
   bg-kerstman.png, bg-sneeuwman.png -> const XMAS_EXTRA_IMAGES (one drawing per sheet)
 Re-run after changing a sheet:  python3 build_xmas_images.py
@@ -15,6 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 THEME = os.path.join(ROOT, 'character-images', 'theme')
 HTML = os.path.join(ROOT, 'index.html')
 STALL_ORDER = ['jenever', 'wafel', 'gluh', 'bier', 'deco', 'choco', 'balls']
+STALL2_ORDER = ['smout', 'braad', 'raclette', 'kaars']
 TREE_ORDER = ['classic', 'snowlit', 'slim', 'pine', 'gold', 'candy', 'snow', 'basket']
 
 
@@ -56,10 +57,14 @@ put('XMAS_PEOPLE', 'const XMAS_PEOPLE_IMAGES = [\n' + ',\n'.join(people) + '\n];
 
 
 
-def embed_named(marker, const, sheet, order, width=None, height=None):
+def embed_named(marker, const, sheet, order, width=None, height=None, more=()):
     """named pictures, all scaled to the same width or height; r = height / width"""
-    figs = cut_sheet(sheet)
-    assert len(figs) == len(order), f'{sheet}: expected {len(order)} pictures, found {len(figs)}'
+    figs = []
+    for s, names in [(sheet, order), *more]:                 # extra sheets are added to the same list
+        found = cut_sheet(s)
+        assert len(found) == len(names), f'{s}: expected {len(names)} pictures, found {len(found)}'
+        figs += found
+    order = list(order) + [n for _, names in more for n in names]
     out = []
     for key, fig in zip(order, figs):
         size = (width, round(fig.height * width / fig.width)) if width else (round(fig.width * height / fig.height), height)
@@ -69,7 +74,7 @@ def embed_named(marker, const, sheet, order, width=None, height=None):
     print('embedded', len(out), sheet, sum(map(len, out)) // 1024, 'KB')
 
 
-embed_named('XMAS_STALLS', 'XMAS_STALL_IMAGES', 'bg-marktjes.png', STALL_ORDER, width=380)
+embed_named('XMAS_STALLS', 'XMAS_STALL_IMAGES', 'bg-marktjes.png', STALL_ORDER, width=380, more=[('bg-marktjes2.png', STALL2_ORDER)])
 embed_named('XMAS_TREES', 'XMAS_TREE_IMAGES', 'bg-kerstbomen.png', TREE_ORDER, height=440)
 
 extras = []

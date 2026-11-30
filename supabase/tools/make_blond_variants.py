@@ -38,7 +38,7 @@ for name in FILES:
         ys, xs = np.where(lab == i)
         if len(ys) > 3000 and ys.max() < 0.54 * H: keep |= lab == i       # the big brown regions in the upper half (the hair); belts, boots and trim are lower or smaller
         elif 'nurse' in name and len(ys) > 150 and ys.max() < 0.62 * H and (xs.mean() < 0.32 * a.shape[1] or xs.mean() > 0.68 * a.shape[1] or ys.mean() < 0.12 * H): keep |= lab == i     # long wavy hair: the strands cut off by outlines (behind the cap, down to the hips)
-        elif name in ('kerst1-f', 'kerst2-f') and len(ys) > 700 and ys.mean() < 0.66 * H and ys.max() < 0.72 * H: keep |= lab == i     # Christmas dress and elf: the long hair falls apart in pieces next to the arms
+        elif name in ('kerst1-f', 'kerst2-f', 'advent-f') and len(ys) > 700 and ys.mean() < 0.66 * H and ys.max() < 0.72 * H: keep |= lab == i     # Christmas dress and elf: the long hair falls apart in pieces next to the arms
     # soften: also take thin anti-aliased fringes next to the hair
     grown = ndi.binary_dilation(keep, iterations=2) & (a[..., 3] > .5) & (h >= 0) & (h <= 45) & (s > .15) & (v > .1) & (v < .7)
     mask = keep | grown
