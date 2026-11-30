@@ -24,7 +24,7 @@ on conflict (id) do update set name = excluded.name, tag = excluded.tag, rarity 
 ## Level desks (desk1 to desk5)
 
 `desk/desk1.png` to `desk/desk5.png` are not drops: your desk follows your Player level, automatically (no database row needed).
-The levels live in `DESK_LEVELS` in `index.html` (desk1 from level 1, desk2 from 4, desk3 from 8, desk4 from 14, desk5 from 22; there are 30 levels, see `PLAYER_LEVELS`).
+The levels live in `DESK_LEVELS` in `index.html` (desk1 from level 1, desk2 from 4, desk3 from 8, desk4 from 14, desk5 from 22; there are 40 levels, see `PLAYER_LEVELS`).
 Replace a picture, then run `python3 supabase/tools/build_furniture_images.py` again.
 
 ## Level sofas (sofa1 to sofa6)

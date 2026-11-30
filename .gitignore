@@ -1,1 +1,3 @@
 .DS_Store
+# personal letters: only on this computer and in the database
+supabase/prive/

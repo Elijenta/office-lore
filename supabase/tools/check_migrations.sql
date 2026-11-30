@@ -40,7 +40,9 @@ select * from (values
   (101, 'adventsspellen + scores',  to_regprocedure('public.submit_xmas_score(text,numeric)') is not null),
   (102, 'kleine bierfoto''s',        to_regprocedure('public.shrink_beer_photo(uuid,text)') is not null),
   (103, 'sinterklaas',              to_regprocedure('public.claim_sint_gift()') is not null),
-  (104, 'kerstbed',                 coalesce(pg_get_functiondef(to_regprocedure('public.get_advent()')) like '%het kerstbed%', false))
+  (104, 'kerstbed',                 coalesce(pg_get_functiondef(to_regprocedure('public.get_advent()')) like '%het kerstbed%', false)),
+  (105, 'groepsfoto',               coalesce(pg_get_functiondef(to_regprocedure('public.get_advent()')) like '%de groepsfoto%', false)),
+  (106, 'brievenbus',               to_regprocedure('public.get_my_mail()') is not null)
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)

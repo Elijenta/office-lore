@@ -62,9 +62,15 @@ bed_path = os.path.join(SRC, 'advent-bed.png')   # everybody gets it with the do
 if os.path.exists(bed_path):
     bed = Image.open(bed_path).convert('RGBA')
     items['bed'] = bed.crop(bed.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
+frame_path = os.path.join(ROOT, 'furniture-images', 'algemeen', 'kader1.png')   # the group picture everybody gets with door 1 (0105)
+if os.path.exists(frame_path):
+    pic = np.array(Image.open(frame_path).convert('RGBA'))
+    pic[..., 3] = np.where(ndi.binary_dilation(pic[..., 3] > 232, iterations=2), pic[..., 3], 0)   # without the glow around the frame
+    frame = Image.fromarray(pic)
+    items['frame'] = frame.crop(frame.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
 lines = []
 for name, im in items.items():
-    data, (w, h) = uri(im, 520 if name == 'bed' else 240)
+    data, (w, h) = uri(im, {'bed': 520, 'frame': 640}.get(name, 240))
     lines.append(f"    {name}: {{ r: {h / w:.3f}, src: '{data}' }},")
 hut = Image.open(os.path.join(SRC, 'advent-hut.png')).convert('RGBA')
 hut = hut.crop(hut.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
