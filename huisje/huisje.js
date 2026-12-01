@@ -68,6 +68,7 @@ const KITCHEN = [   // id, naam, level, breedte in %, startplaats [x, onderkant]
   { id: 'n-kast2', name: 'Eiken kastje', level: 4, w: 14, at: [93, 92], max: 2 },
   { id: 'n-kast3', name: 'Berken kastje', level: 8, w: 14, at: [93, 92], max: 2 },
   { id: 'n-kast4', name: 'Rotan kastje', level: 12, w: 14, at: [93, 92], max: 2 },
+  { id: 'n-kast5', name: 'Donker lederen kastje', level: 1, w: 14, at: [93, 92], max: 2 },
   { id: 'r-rek1', name: 'Eiken boekenrek', level: 1, w: 20, at: [66, 76], max: 2 },
   { id: 'r-rek2', name: 'Crème boekenrek', level: 1, w: 19, at: [66, 76], max: 2 },
   { id: 'r-rek3', name: 'Vakkenrek', level: 1, w: 20, at: [66, 76], max: 2 },
