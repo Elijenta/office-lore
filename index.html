@@ -2948,6 +2948,9 @@
   .gd-rank{ display:flex; align-items:center; gap: 8px; font-size: 14px; } .gd-rank small{ margin-left:auto; opacity:.7; font-weight: 800; }
   .gd-result{ background: linear-gradient(135deg, #eef1ff, #dfe6ff); }
   .gd-q{ margin: 10px 0; } .gd-q-text{ font-weight: 900; margin-bottom: 4px; }
+  .gd-dil{ display:grid; gap: 8px; margin-top: 10px; } .gd-dil-q{ padding: 8px; border: 2px solid var(--ink, #2b2320); border-radius: 12px; background: var(--card); color: var(--ink, #2b2320); }
+  .gd-dil-q small{ font-weight: 600; opacity: .7; } .gd-dil-o{ display:flex; justify-content: space-between; align-items:center; gap: 8px; margin-top: 6px; padding: 6px 10px; border: 2px solid var(--ink, #2b2320); border-radius: 10px; background: #fff; }
+  .gd-dil-o.me{ background: #ffe9a8; } .gd-dil-o small{ font-weight: 800; opacity: 1; text-align: right; }
   .gd-opt{ display:flex; gap: 8px; align-items:center; padding: 8px 10px; border: 2px solid var(--ink, #2b2320); border-radius: 10px; margin-bottom: 5px; cursor:pointer; background: var(--card); }
   .gd-opt input{ accent-color: #8f1d2a; width: 18px; height: 18px; }
   .gd-quiz-clock{ font-weight: 900; font-size: 18px; text-align: right; }
@@ -6524,7 +6527,7 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
-<script src="huisje/huisje.js?v=4"></script>
+<script src="huisje/huisje.js?v=11"></script>
 <script>
 /* =============================================================
    OFFICE LORE — APP FUNDAMENT
@@ -10737,25 +10740,87 @@ function deskArtHtml(deskId, name, titleText){
 const ROOM_WALLS = [
   { id: 'classic', type: 'behang', minLevel: 1, name: 'Klassiek behang' },
   { id: 'creme', type: 'verf', minLevel: 1, name: 'Crèmewit', color: '#f1e4c8' },
+  // more paint, free for everybody
+  { id: 'wit', type: 'verf', minLevel: 1, name: 'Zuiver wit', color: '#f6f4ee' },
+  { id: 'zand', type: 'verf', minLevel: 1, name: 'Zandbeige', color: '#dcc7a3' },
+  { id: 'taupe', type: 'verf', minLevel: 1, name: 'Taupe', color: '#b6a290' },
+  { id: 'mokka', type: 'verf', minLevel: 1, name: 'Mokka', color: '#8b6a54' },
+  { id: 'grijs', type: 'verf', minLevel: 1, name: 'Lichtgrijs', color: '#c9c8c4' },
+  { id: 'boter', type: 'verf', minLevel: 1, name: 'Botergeel', color: '#f6dd8a' },
+  { id: 'perzik', type: 'verf', minLevel: 1, name: 'Perzik', color: '#f4ba96' },
+  { id: 'kaneel', type: 'verf', minLevel: 1, name: 'Kaneel', color: '#aa6239' },
+  { id: 'zalm', type: 'verf', minLevel: 1, name: 'Zalmroze', color: '#ec9a8c' },
+  { id: 'kers', type: 'verf', minLevel: 1, name: 'Kersenrood', color: '#ad323c' },
+  { id: 'framboos', type: 'verf', minLevel: 1, name: 'Framboos', color: '#b84a72' },
+  { id: 'oudroze', type: 'verf', minLevel: 1, name: 'Oudroze', color: '#cd8d92' },
+  { id: 'lila', type: 'verf', minLevel: 1, name: 'Lila', color: '#c8b3de' },
+  { id: 'aubergine', type: 'verf', minLevel: 1, name: 'Aubergine', color: '#573253' },
+  { id: 'denim', type: 'verf', minLevel: 1, name: 'Denimblauw', color: '#5a7da8' },
+  { id: 'petrol', type: 'verf', minLevel: 1, name: 'Petrol', color: '#2b6573' },
+  { id: 'turkoois', type: 'verf', minLevel: 1, name: 'Turkoois', color: '#4fb3ae' },
+  { id: 'mint', type: 'verf', minLevel: 1, name: 'Muntgroen', color: '#b6ddc5' },
+  { id: 'olijf', type: 'verf', minLevel: 1, name: 'Olijfgroen', color: '#848f52' },
+  { id: 'smaragd', type: 'verf', minLevel: 1, name: 'Smaragdgroen', color: '#1f6e5a' },
+  { id: 'ivoor', type: 'verf', minLevel: 1, name: 'Ivoor', color: '#f3ead7' },
+  { id: 'linnen', type: 'verf', minLevel: 1, name: 'Linnen', color: '#e6dccb' },
+  { id: 'kiezel', type: 'verf', minLevel: 1, name: 'Kiezelgrijs', color: '#a9a69f' },
+  { id: 'steen', type: 'verf', minLevel: 1, name: 'Steengrijs', color: '#8a8984' },
+  { id: 'leisteen', type: 'verf', minLevel: 1, name: 'Leisteen', color: '#5d6168' },
+  { id: 'houtskool', type: 'verf', minLevel: 1, name: 'Houtskool', color: '#3b3b3f' },
+  { id: 'citroen', type: 'verf', minLevel: 1, name: 'Citroengeel', color: '#f4e36b' },
+  { id: 'mosterd', type: 'verf', minLevel: 1, name: 'Mosterd', color: '#c9982c' },
+  { id: 'abrikoos', type: 'verf', minLevel: 1, name: 'Abrikoos', color: '#f6b979' },
+  { id: 'mandarijn', type: 'verf', minLevel: 1, name: 'Mandarijn', color: '#ee8a3a' },
+  { id: 'roest', type: 'verf', minLevel: 1, name: 'Roest', color: '#a4502f' },
+  { id: 'karamel', type: 'verf', minLevel: 1, name: 'Karamel', color: '#b9824d' },
+  { id: 'noot', type: 'verf', minLevel: 1, name: 'Notenbruin', color: '#6e4a35' },
+  { id: 'chocolade', type: 'verf', minLevel: 1, name: 'Chocolade', color: '#4a3228' },
+  { id: 'tomaat', type: 'verf', minLevel: 1, name: 'Tomaat', color: '#d1493b' },
+  { id: 'koraal', type: 'verf', minLevel: 1, name: 'Koraal', color: '#f08072' },
+  { id: 'flamingo', type: 'verf', minLevel: 1, name: 'Flamingo', color: '#f4a0b5' },
+  { id: 'fuchsia', type: 'verf', minLevel: 1, name: 'Fuchsia', color: '#c63b86' },
+  { id: 'mauve', type: 'verf', minLevel: 1, name: 'Mauve', color: '#a98aa0' },
+  { id: 'pruim', type: 'verf', minLevel: 1, name: 'Pruim', color: '#6d3a62' },
+  { id: 'druif', type: 'verf', minLevel: 1, name: 'Druif', color: '#7a5aa6' },
+  { id: 'iris', type: 'verf', minLevel: 1, name: 'Irisblauw', color: '#6a73c4' },
+  { id: 'babyblauw', type: 'verf', minLevel: 1, name: 'Babyblauw', color: '#cfe3f2' },
+  { id: 'ijsblauw', type: 'verf', minLevel: 1, name: 'IJsblauw', color: '#bfe0e6' },
+  { id: 'kobalt', type: 'verf', minLevel: 1, name: 'Kobaltblauw', color: '#2f5fb0' },
+  { id: 'marine', type: 'verf', minLevel: 1, name: 'Marineblauw', color: '#1f3150' },
+  { id: 'staalblauw', type: 'verf', minLevel: 1, name: 'Staalblauw', color: '#6f8aa3' },
+  { id: 'jade', type: 'verf', minLevel: 1, name: 'Jadegroen', color: '#5fa88a' },
+  { id: 'pistache', type: 'verf', minLevel: 1, name: 'Pistache', color: '#c8dca0' },
+  { id: 'limoen', type: 'verf', minLevel: 1, name: 'Limoengroen', color: '#a8c93f' },
+  { id: 'mos', type: 'verf', minLevel: 1, name: 'Mosgroen', color: '#6b7b3a' },
+  { id: 'eucalyptus', type: 'verf', minLevel: 1, name: 'Eucalyptus', color: '#8fae9e' },
+  { id: 'dennengroen', type: 'verf', minLevel: 1, name: 'Dennengroen', color: '#24493a' },
   { id: 'salie', type: 'verf', minLevel: 2, name: 'Saliegroen', color: '#a9bf9c' },
   { id: 'hemel', type: 'verf', minLevel: 3, name: 'Hemelblauw', color: '#a9d0e8' },
   { id: 'poeder', type: 'verf', minLevel: 4, name: 'Poederroze', color: '#edc1c1' },
+  { id: 'varens', type: 'behang', minLevel: 1, name: 'Varens en bessen', color: '#958a45', size: [26, 26], img: 'huisje/art/behang-varens.webp?v=1' },
+  { id: 'veldbloemen', type: 'behang', minLevel: 1, name: 'Veldbloemetjes', color: '#eed2a5', size: [22, 22], img: 'huisje/art/behang-veldbloemen.webp?v=1' },
+  { id: 'saliestruikjes', type: 'behang', minLevel: 1, name: 'Saliegroene twijgjes', color: '#abb394', size: [20, 20], img: 'huisje/art/behang-saliestruikjes.webp?v=1' },
+  { id: 'cremestreepjes', type: 'behang', minLevel: 1, name: 'Crèmestreepjes', color: '#f3dfbf', size: [12, 12], img: 'huisje/art/behang-cremestreepjes.webp?v=1' },
   { id: 'streep', type: 'behang', minLevel: 5, name: 'Streepjes', color: '#f3e6cf', size: [6, 6], box: '0 0 20 20', art: '<rect width="9" height="20" fill="#9fc0c9"/><rect x="12" width="1.5" height="20" fill="#9fc0c9"/>' },
   { id: 'oker', type: 'verf', minLevel: 6, name: 'Okergeel', color: '#d9a441' },
+  { id: 'zachtdamast', type: 'behang', minLevel: 6, name: 'Zacht damast', color: '#c3b09a', size: [22, 22], img: 'huisje/art/behang-zachtdamast.webp?v=1' },
   { id: 'stippen', type: 'behang', minLevel: 7, name: 'Stippen', color: '#2e8c8c', size: [6.5, 6.5], box: '0 0 20 20', art: '<circle cx="5" cy="5" r="2.6" fill="#fff3d6"/><circle cx="15" cy="15" r="2.6" fill="#fff3d6"/>' },
   { id: 'terra', type: 'verf', minLevel: 8, name: 'Terracotta', color: '#c06c4c' },
   { id: 'ruit', type: 'behang', minLevel: 9, name: 'Ruitjes', color: '#f6ecd9', size: [5.5, 5.5], box: '0 0 20 20', art: '<rect width="10" height="20" fill="#c9262c" opacity=".35"/><rect width="20" height="10" fill="#c9262c" opacity=".35"/>' },
   { id: 'bos', type: 'verf', minLevel: 10, name: 'Bosgroen', color: '#35654a' },
+  { id: 'ruitjesblauw', type: 'behang', minLevel: 10, name: 'Blauwe diamantjes', color: '#b8cde3', size: [14, 14], img: 'huisje/art/behang-ruitjesblauw.webp?v=1' },
   { id: 'bloem', type: 'behang', minLevel: 11, name: 'Bloemetjes', color: '#fbe3e0', size: [9, 9], box: '0 0 40 40', art: '<g fill="#e0679a"><circle cx="10" cy="6" r="3.4"/><circle cx="14" cy="10" r="3.4"/><circle cx="10" cy="14" r="3.4"/><circle cx="6" cy="10" r="3.4"/></g><circle cx="10" cy="10" r="2.6" fill="#ffd24a"/><g fill="#7d9fe0"><circle cx="30" cy="26" r="3"/><circle cx="34" cy="30" r="3"/><circle cx="30" cy="34" r="3"/><circle cx="26" cy="30" r="3"/></g><circle cx="30" cy="30" r="2.2" fill="#fff"/><path d="M22 8q5 0 6 5q-5 1-6-5M8 28q0-5 5-6q1 5-5 6" fill="#6fae6a"/>' },
   { id: 'nacht', type: 'verf', minLevel: 12, name: 'Nachtblauw', color: '#28365f' },
   { id: 'hop', type: 'behang', minLevel: 13, name: 'Hopranken', color: '#efe0b6', size: [10, 10], box: '0 0 40 40', art: '<path d="M8 0q8 10 0 20t0 20" fill="none" stroke="#5c8a3a" stroke-width="1.4"/><g fill="#8db84a" stroke="#4d7a2c" stroke-width=".8"><path d="M24 8q8 2 6 12q-3 8-6 8q-3 0-6-8q-2-10 6-12z"/><path d="M19 14q5 4 10 0M18 20q6 4 12 0" fill="none"/></g><path d="M10 12q9-4 9 4q-7 3-9-4M7 30q-7-1-5 6q6 1 5-6" fill="#5c8a3a"/>' },
   { id: 'wijn', type: 'verf', minLevel: 14, name: 'Bordeaux', color: '#7a2a38' },
   { id: 'baksteen', type: 'behang', minLevel: 15, name: 'Baksteen', color: '#d8c9b4', size: [9, 4.5], box: '0 0 40 20', art: '<g fill="#a8503a"><rect x="1" y="1" width="18" height="8"/><rect x="21" y="1" width="18" height="8"/><rect x="11" y="11" width="18" height="8"/><rect x="-9" y="11" width="18" height="8"/><rect x="31" y="11" width="18" height="8"/></g>' },
+  { id: 'gouden-waaiers', type: 'behang', minLevel: 16, name: 'Gouden waaiers', color: '#27391a', size: [22, 22], img: 'huisje/art/behang-gouden-waaiers.webp?v=1' },
   { id: 'sterren', type: 'behang', minLevel: 17, name: 'Sterrenhemel', color: '#1d2750', size: [12, 12], box: '0 0 50 50', art: '<g fill="#ffe08a"><path d="M12 5l2 5 5 .5-4 3.5 1.5 5-4.5-3-4.5 3 1.5-5-4-3.5 5-.5z"/><path d="M38 30l1.3 3.4 3.5.3-2.7 2.4.9 3.4-3-1.9-3 1.9.9-3.4-2.7-2.4 3.5-.3z"/><circle cx="34" cy="10" r="1.2"/><circle cx="10" cy="38" r="1"/><circle cx="25" cy="24" r=".8"/><circle cx="46" cy="46" r="1.1"/></g>' },
   { id: 'lavendel', type: 'verf', minLevel: 18, name: 'Lavendel', color: '#a996cc' },
   { id: 'artdeco', type: 'behang', minLevel: 19, name: 'Art deco', color: '#1f4a4f', size: [9, 4.5], box: '0 0 40 20', art: '<g fill="none" stroke="#d9b15a" stroke-width="1.1"><circle cx="20" cy="20" r="19"/><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="7"/><circle cx="0" cy="10" r="9"/><circle cx="40" cy="10" r="9"/></g>' },
   { id: 'hout', type: 'behang', minLevel: 21, name: 'Houten chalet', color: '#a86e40', size: [14, 14], box: '0 0 60 60', art: '<g stroke="#6b4423" stroke-width="1.6" fill="none"><path d="M0 0H60M0 15H60M0 30H60M0 45H60"/><path d="M18 0V15M44 15V30M10 30V45M36 45V60"/></g><g stroke="#8a5530" stroke-width=".8" fill="none"><path d="M3 6q12-3 24 1M32 22q10-3 22 1M16 37q14-2 26 0M2 52q10 3 22 0"/><ellipse cx="50" cy="8" rx="4" ry="2"/></g>' },
   { id: 'antraciet', type: 'verf', minLevel: 23, name: 'Antraciet', color: '#34343c' },
+  { id: 'aquarelwolken', type: 'behang', minLevel: 22, name: 'Aquarelwolken', color: '#e0cfc8', size: [45, 45], img: 'huisje/art/behang-aquarelwolken.webp?v=1' },
   { id: 'dennen', type: 'behang', minLevel: 25, name: 'Dennenbos', color: '#cfe0dc', size: [12, 12], box: '0 0 50 50', art: '<g fill="#2f6b4a"><path d="M14 4L22 18H18L25 30H3L10 18H6z"/><path d="M37 24L44 36H40L47 47H27L34 36H30z" fill="#45855f"/></g><path d="M12 30h4v5h-4zM35 47h4v3h-4z" fill="#6b4423"/>' },
   { id: 'damast', type: 'behang', minLevel: 27, name: 'Koninklijk damast', color: '#5c1830', size: [10, 13], box: '0 0 40 52', art: '<g fill="#d9a441" opacity=".8"><path id="m" d="M20 4q3 7 9 9q-5 2-4 7q-3-2-5 2q-2-4-5-2q1-5-4-7q6-2 9-9z"/><circle cx="20" cy="26" r="2"/><path d="M0 30q3 7 9 9q-5 2-4 7q-3-2-5 2zM40 30q-3 7-9 9q5 2 4 7q3-2 5 2z"/></g>' },
   { id: 'goud', type: 'behang', minLevel: 30, name: 'Gouden zaal', color: '#d9a62e', size: [8, 8], box: '0 0 32 32', art: '<path d="M16 0L32 16L16 32L0 16z" fill="#f4cf5c"/><path d="M16 6L26 16L16 26L6 16z" fill="none" stroke="#a8740f" stroke-width="1.4"/><circle cx="16" cy="16" r="2.6" fill="#fff1b8"/><circle cx="0" cy="0" r="3" fill="#fff1b8"/><circle cx="32" cy="32" r="3" fill="#fff1b8"/>' },
@@ -10769,6 +10834,7 @@ function roomWall(userId){
 function roomWallCss(w, unit, scale){
   if (!w || w.id === 'classic') return '';
   const glow = 'radial-gradient(ellipse 40% 70% at 32% 0, rgba(255,240,190,.45), transparent 70%)';
+  if (w.img) return `background-color:${w.color};background-image:${glow}, url('${w.img}');background-size:100% 100%, ${(w.size[0] * (scale || 1)).toFixed(1)}${unit} ${(w.size[1] * (scale || 1)).toFixed(1)}${unit};background-repeat:no-repeat, repeat`;
   if (!w.art) return `background:${glow}, linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.14)), ${w.color}`;
   const [, , vw, vh] = w.box.split(' ');
   const tile = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${vw * 4}" height="${vh * 4}" viewBox="${w.box}">${w.art}</svg>`).replace(/'/g, '%27')}')`;
@@ -13035,7 +13101,37 @@ const CHAOS_KIND_META = {
   five:         { icon: '🧠', label: 'Five Second',    cta: '⏱️ Take the challenge' },
   photographer: { icon: '📷', label: 'The Photographer', cta: '📷 Take the shot' },
   tiny:         { icon: '🧭', label: 'Tiny Quest',     cta: '🧭 Go on the quest' },
+  court:        { icon: '⚖️', label: 'The Abt’s Court', cta: '⚖️ Pass sentence' },
+  brew:         { icon: '🍺', label: 'Invent a Beer',  cta: '🍺 Brew it' },
+  rhyme:        { icon: '🎤', label: 'Rhyme Duel',     cta: '🎤 Write your rhyme' },
+  swap:         { icon: '🎬', label: 'One Letter Off', cta: '🎬 Change a letter' },
+  quote:        { icon: '🗣️', label: 'Fake Quote',     cta: '🗣️ Invent the quote' },
+  words:        { icon: '📜', label: 'Three Words Poem', cta: '📜 Write the poem' },
+  sentence:     { icon: '✍️', label: 'Finish the Sentence', cta: '✍️ Finish it' },
+  aboutme:      { icon: '🙋', label: 'About Me',       cta: '🙋 Answer' },
+  dilemma:      { icon: '🤔', label: 'Dilemma Maker',  cta: '🤔 Make a dilemma' },
 };
+function chaosWordsHint(){
+  const a = chaosAssignment(CHAOS_STATE.assignmentId), el = document.getElementById('chaos-text'), out = document.getElementById('chaos-words-hint');
+  if (!a || !el || !out) return;
+  const t = el.value.toLowerCase(), missing = (a.payload.words || []).filter(w => !t.includes(w.toLowerCase()));
+  out.textContent = `${el.value.length} / 400${missing.length ? ' · still missing: ' + missing.join(', ') : ' · all three words are in ✅'}`;
+}
+/* "One Letter Off": exactly one letter swapped, added or removed (the server checks it again) */
+function oneLetterApart(a, b){
+  const clean = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+  a = clean(a); b = clean(b);
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < Math.min(a.length, b.length) && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+}
+function chaosSwapHint(){
+  const a = chaosAssignment(CHAOS_STATE.assignmentId), el = document.getElementById('chaos-t'), out = document.getElementById('chaos-swap-hint');
+  if (!a || !el || !out) return;
+  const v = el.value.trim();
+  out.textContent = !v ? '' : oneLetterApart(a.payload.text, v) ? '✅ Exactly one letter. Funny?' : '❌ Not exactly one letter yet.';
+}
 const CHAOS_REACTIONS = ['😂', '🔥', '👑', '🤯', '❤️'];
 const CHAOS_STATE = { assignmentId: null, media: null, strokes: 0, busy: false, five: null, feed: [], feedLoaded: false, feedBusy: false, feedBroken: false, mediaCache: {}, mediaLoading: {}, guessBusy: {} };
 let chaosTimer = null;
@@ -13197,6 +13293,47 @@ function renderChaosModal(){
     <p class="chaos-prompt">${escapeHtml(text)}</p>
     <textarea id="chaos-text" class="input" rows="4" maxlength="280" placeholder="By royal order, …" oninput="document.getElementById('chaos-count').textContent=this.value.length"></textarea>
     <div class="chaos-count"><span id="chaos-count">0</span> / 280, at least 15 characters and 5 words</div>`;
+  else if (kind === 'court') body = `
+    <p class="chaos-prompt">⚖️ ${escapeHtml(text)}</p>
+    <p class="chaos-safe">The Abt Lord is waiting. Pass a sentence that fits the crime.</p>
+    <textarea id="chaos-text" class="input" rows="3" maxlength="200" placeholder="I hereby sentence the accused to …"></textarea>
+    <div class="chaos-count">10 to 200 characters, at least 3 words</div>`;
+  else if (kind === 'brew') body = `
+    <p class="chaos-prompt">Invent a beer for the nickname <b>${escapeHtml(text)}</b></p>
+    <input type="text" id="chaos-b1" class="input" maxlength="40" placeholder="Name of the beer" autocomplete="off">
+    <input type="text" id="chaos-b2" class="input" maxlength="140" placeholder="How does it taste?" autocomplete="off">`;
+  else if (kind === 'rhyme') body = `
+    <p class="chaos-prompt">Two rhyming lines about <b>${escapeHtml(text)}</b></p>
+    <input type="text" id="chaos-r1" class="input" maxlength="80" placeholder="First line" autocomplete="off">
+    <input type="text" id="chaos-r2" class="input" maxlength="80" placeholder="Second line (end on a word that rhymes)" autocomplete="off">`;
+  else if (kind === 'swap') body = `
+    <p class="chaos-prompt">Change exactly one letter of <b>${escapeHtml(text)}</b></p>
+    <p class="chaos-safe">Swap one letter for another, or add or remove one. Make the new title funny or weird. Example: Jaws → Paws.</p>
+    <input type="text" id="chaos-t" class="input" maxlength="60" placeholder="The new title" autocomplete="off" oninput="chaosSwapHint()">
+    <div class="chaos-count" id="chaos-swap-hint"></div>
+    <input type="text" id="chaos-note" class="input" maxlength="100" placeholder="Optional: what is it about?" autocomplete="off">`;
+  else if (kind === 'quote') body = `
+    <p class="chaos-prompt">What would the owner of <b>${escapeHtml(text)}</b> absolutely say?</p>
+    <textarea id="chaos-text" class="input" rows="3" maxlength="160" placeholder="“…”"></textarea>
+    <div class="chaos-count">10 to 160 characters, at least 3 words. Keep it friendly.</div>`;
+  else if (kind === 'words') body = `
+    <p class="chaos-prompt">Write a short poem that uses all three words:<br>${(a.payload.words || []).map(w => `<b>${escapeHtml(w)}</b>`).join(' · ')}</p>
+    <textarea id="chaos-text" class="input" rows="5" maxlength="400" placeholder="Roses are red…" oninput="chaosWordsHint()"></textarea>
+    <div class="chaos-count" id="chaos-words-hint">0 / 400 · at least 30 characters and 8 words</div>`;
+  else if (kind === 'sentence') body = `
+    <p class="chaos-prompt">${escapeHtml(text)}</p>
+    <textarea id="chaos-text" class="input" rows="3" maxlength="200" placeholder="Finish the sentence…"></textarea>
+    <div class="chaos-count">10 to 200 characters, at least 3 words. The funniest ending wins the feed.</div>`;
+  else if (kind === 'aboutme') body = `
+    <p class="chaos-prompt">${escapeHtml(text)}</p>
+    <p class="chaos-safe">Pick your own answer. The others try to guess which one you chose.</p>
+    ${(a.payload.options || []).map(o => `<label class="chaos-stmt"><input type="radio" name="chaos-pick" value="${escapeHtml(o)}"><span>${escapeHtml(o)}</span></label>`).join('')}`;
+  else if (kind === 'dilemma') body = `
+    <p class="chaos-prompt">Invent a dilemma for the others</p>
+    <p class="chaos-safe">Two choices, for example “Never drink Abt 12 again” or “A poem from Atti every day”. Pick the one you would take yourself: the others guess it. It may come back in Would You Rather.</p>
+    <label class="chaos-stmt"><input type="radio" name="chaos-pick" value="0"><input type="text" id="chaos-da" class="input" maxlength="80" placeholder="Choice A" autocomplete="off"></label>
+    <label class="chaos-stmt"><input type="radio" name="chaos-pick" value="1"><input type="text" id="chaos-db" class="input" maxlength="80" placeholder="Choice B" autocomplete="off"></label>
+    <div class="chaos-count">The round button is the one you would pick.</div>`;
   else if (kind === 'safari') body = photo('Hunt it down.');
   else if (kind === 'photographer') body = photo('Composition counts: angle, light, framing.');
   else if (kind === 'tiny') body = photo('Small find, big pride.');
@@ -13262,6 +13399,37 @@ async function submitChaos(){
   if (kind === 'decree'){
     content = { text: val('chaos-text') };
     if (content.text.length < 15 || content.text.split(/\s+/).length < 5) return setChaosError('A decree needs at least 15 characters and 5 words.');
+  } else if (kind === 'court' || kind === 'quote'){
+    content = { text: val('chaos-text') };
+    if (content.text.length < 10 || content.text.split(/\s+/).length < 3) return setChaosError('Write a bit more: at least 10 characters and 3 words.');
+  } else if (kind === 'words'){
+    content = { text: val('chaos-text') };
+    const low = content.text.toLowerCase(), missing = (a.payload.words || []).filter(w => !low.includes(w.toLowerCase()));
+    if (missing.length) return setChaosError('Use all three words. Still missing: ' + missing.join(', '));
+    if (content.text.length < 30 || content.text.split(/\s+/).length < 8) return setChaosError('A poem needs at least 30 characters and 8 words.');
+  } else if (kind === 'sentence'){
+    content = { text: val('chaos-text') };
+    if (content.text.length < 10 || content.text.split(/\s+/).length < 3) return setChaosError('Finish it with at least 10 characters and 3 words.');
+  } else if (kind === 'aboutme'){
+    const sel = document.querySelector('input[name="chaos-pick"]:checked');
+    if (!sel) return setChaosError('Pick your answer first.');
+    content = { pick: sel.value };
+  } else if (kind === 'dilemma'){
+    const sel = document.querySelector('input[name="chaos-pick"]:checked');
+    content = { a: val('chaos-da'), b: val('chaos-db'), pick: sel ? sel.value : '' };
+    if (content.a.length < 4 || content.b.length < 4) return setChaosError('Each choice needs at least 4 characters.');
+    if (content.a.toLowerCase() === content.b.toLowerCase()) return setChaosError('The two choices must be different.');
+    if (!sel) return setChaosError('Choose which one you would pick yourself.');
+  } else if (kind === 'brew'){
+    content = { name: val('chaos-b1'), taste: val('chaos-b2') };
+    if (content.name.length < 2) return setChaosError('The beer needs a name.');
+    if (content.taste.length < 8) return setChaosError('Describe the taste (at least 8 characters).');
+  } else if (kind === 'rhyme'){
+    content = { line1: val('chaos-r1'), line2: val('chaos-r2') };
+    if (content.line1.length < 8 || content.line2.length < 8) return setChaosError('Each line needs at least 8 characters.');
+  } else if (kind === 'swap'){
+    content = { title: val('chaos-t'), note: val('chaos-note') };
+    if (!oneLetterApart(a.payload.text, content.title)) return setChaosError('Change exactly one letter: swap one, add one or remove one.');
   } else if (['safari', 'photographer', 'tiny'].includes(kind)){
     if (!CHAOS_STATE.media) return setChaosError('Add a photo first.');
     media = CHAOS_STATE.media; content = { note: val('chaos-note') };
@@ -13373,7 +13541,13 @@ function renderChaosCard(s){
     const isMine = my && my.guess && my.guess.option === o;
     return `<button type="button" class="cf-opt ${isAns ? 'right' : ''} ${isMine && !isAns ? 'wrong' : ''}" ${mine || my ? 'disabled' : ''} data-opt="${escapeHtml(o)}" onclick="guessChaos('${s.id}', {option: this.dataset.opt})">${escapeHtml(o)}</button>`;
   }).join('');
-  if (s.kind === 'decree') body = `<blockquote class="cf-decree">${escapeHtml(c.text || '')}</blockquote>`;
+  const whoName = author ? escapeHtml(author.displayName) : '?';
+  if (s.kind === 'aboutme') body = `<div class="cf-q">Which would ${whoName} answer?</div><div class="cf-opts">${opts()}</div>`;
+  else if (s.kind === 'dilemma') body = `<div class="cf-q">Which would ${whoName} pick?</div><div class="cf-opts">${opts()}</div>`;
+  else if (s.kind === 'decree' || s.kind === 'court' || s.kind === 'quote' || s.kind === 'words' || s.kind === 'sentence') body = `<blockquote class="cf-decree">${escapeHtml(c.text || '')}</blockquote>`;
+  else if (s.kind === 'brew') body = `<blockquote class="cf-decree"><b>🍺 ${escapeHtml(c.name || '')}</b><br>${escapeHtml(c.taste || '')}</blockquote>`;
+  else if (s.kind === 'rhyme') body = `<blockquote class="cf-decree">${escapeHtml(c.line1 || '')}<br>${escapeHtml(c.line2 || '')}</blockquote>`;
+  else if (s.kind === 'swap') body = `<blockquote class="cf-decree"><b>🎬 ${escapeHtml(c.title || '')}</b>${c.note ? `<br><small>${escapeHtml(c.note)}</small>` : ''}</blockquote>`;
   else if (['safari', 'photographer', 'tiny'].includes(s.kind)) body = media + (c.note ? `<div class="cf-note">${escapeHtml(c.note)}</div>` : '');
   else if (s.kind === 'draw') body = media + `<div class="cf-q">Which nickname is this?</div><div class="cf-opts">${opts()}</div>`;
   else if (s.kind === 'emoji') body = `<div class="cf-emoji">${escapeHtml(c.emoji || '')}</div><div class="cf-q">Which nickname is this?</div><div class="cf-opts">${opts()}</div>`;
@@ -13413,7 +13587,23 @@ const GROUP_KIND_META = {
   emoji:    { icon: '😀', title: 'Emoji Showdown', cta: '😀 Pick your emoji', voting: true },
   chaos:    { icon: '🎭', title: 'Daily Chaos', cta: '🎭 Join the chaos', voting: true },
   quiz:     { icon: '🧠', title: 'Daily Lore Quiz', cta: '🧠 Start the quiz', voting: false },
+  dilemma:  { icon: '🤔', title: 'Would You Rather', cta: '🤔 Pick your side', voting: false },
 };
+/* Would You Rather: who chose what, and who thinks alike (you only see it after you chose yourself) */
+function gdDilemmaResult(r){
+  const qs = r.questions || [], entries = r.entries || [], me = STATE.activeUser;
+  if (!qs.length || !entries.length) return '';
+  const mineE = entries.find(e => e.user_id === me), names = ids => ids.map(id => { const u = findUser(id); return u ? escapeHtml(u.displayName) : '?'; }).join(', ');
+  const rows = qs.map((q, i) => `<div class="gd-dil-q"><b>${i + 1}.${q.by ? ` <small>by ${escapeHtml(q.by)}</small>` : ''}</b>
+    ${[q.a, q.b].map((t, side) => { const who = entries.filter(e => ((e.content || {}).picks || [])[i] === side).map(e => e.user_id);
+      return `<div class="gd-dil-o ${mineE && ((mineE.content || {}).picks || [])[i] === side ? 'me' : ''}"><span>${escapeHtml(t)}</span><small>${who.length ? names(who) : '—'}</small></div>`; }).join('')}</div>`).join('');
+  const alike = mineE ? entries.filter(e => e.user_id !== me).map(e => {
+    const same = qs.filter((_, i) => ((e.content || {}).picks || [])[i] === ((mineE.content || {}).picks || [])[i]).length;
+    return `<span class="gd-person in">${names([e.user_id])}: ${same} of ${qs.length} the same</span>`; }).join('') : '';
+  return `<div class="gd-dil">${rows}${alike ? `<div class="gd-people">${alike}</div>` : ''}</div>`;
+}
+/* since 0110 the group Chaos round is always a decree (older rounds could still ask for a photo) */
+const groupMeta = r => r.kind === 'chaos' && (r.prompt || {}).sub === 'draw' ? { icon: '🎨', title: 'Draw Showdown', cta: '🎨 Start drawing', voting: true } : r.kind === 'chaos' && (r.prompt || {}).sub === 'decree' ? { icon: '👑', title: 'Decree Showdown', cta: '👑 Write your decree', voting: true } : GROUP_KIND_META[r.kind];
 const GROUP_STATE = { data: null, loaded: false, busy: false, broken: false, flash: {}, mediaCache: {}, mediaLoading: {}, claiming: {}, voting: {}, quizTimer: null };
 
 async function loadGroupDaily(){
@@ -13480,7 +13670,7 @@ function renderGroupDailyCard(compact){
   }
   const r = GROUP_STATE.data && GROUP_STATE.data.current;
   if (!r) return `<section class="gd-card"><div class="gd-top">🌟 TODAY'S GROUP CHALLENGE</div><div class="gd-prompt">The shared challenge is on its way…</div></section>`;
-  const meta = GROUP_KIND_META[r.kind] || { icon: '🌟', title: 'Group Challenge', cta: 'Join', voting: false };
+  const meta = groupMeta(r) || { icon: '🌟', title: 'Group Challenge', cta: 'Join', voting: false };
   const a = gdAssignment(r);
   const mine = r.my_entry;
   const open = r.status === 'open' && Date.parse(r.ends_at) > Date.now();
@@ -13519,10 +13709,11 @@ function renderGroupDailyCard(compact){
       <div class="gd-title">${meta.icon} ${escapeHtml(a ? a.title : meta.title)}</div>
       <div class="gd-prompt">${escapeHtml(prompt)}</div>
       ${gdParticipants(r)}
-      <div class="gd-rewards"><div><small>Everyone who joins</small>${gdRewardLine(r.reward.participation)}</div><div><small>🏆 The winner</small>${gdRewardLine(r.reward.winner)}</div></div>
+      <div class="gd-rewards"><div><small>Everyone who joins</small>${gdRewardLine(r.reward.participation)}</div>${r.kind === 'dilemma' ? '' : `<div><small>🏆 The winner</small>${gdRewardLine(r.reward.winner)}</div>`}</div>
       ${action}${claimBtn}
       ${flash ? (flash.error ? `<div class="ch-flash bad">${escapeHtml(flash.error)}</div>` : `<div class="ch-flash">🎉 ${escapeHtml(flash.text)}</div>`) : ''}
       ${vote}
+      ${r.kind === 'dilemma' ? (mine ? gdDilemmaResult(r) : '<div class="ch-note">Pick your side to see how the others chose.</div>') : ''}
       ${!open && r.status === 'open' ? '<div class="ch-note">This challenge just ended. The result is coming…</div>' : ''}
     </section>`;
 }
@@ -13531,7 +13722,7 @@ function renderGroupDailyCard(compact){
 function renderGroupPrevious(){
   const r = GROUP_STATE.data && GROUP_STATE.data.previous;
   if (!r || GROUP_STATE.broken) return '';
-  const meta = GROUP_KIND_META[r.kind] || { icon: '🌟', title: 'Group Challenge' };
+  const meta = groupMeta(r) || { icon: '🌟', title: 'Group Challenge' };
   const a = gdAssignment(r);
   const me = STATE.activeUser;
   const won = (r.winners || []).includes(me);
@@ -13542,13 +13733,14 @@ function renderGroupPrevious(){
   return `
     <section class="gd-card gd-result">
       <div class="gd-top"><span>${meta.icon} LAST CHALLENGE · ${escapeHtml(a ? a.title : meta.title)}</span></div>
-      <div class="gd-winner">${names ? `🏆 ${names}` : '🤷 No winner'}</div>
-      ${!names && r.no_winner_reason ? `<div class="ch-note">${escapeHtml(r.no_winner_reason)}</div>` : ''}
+      <div class="gd-winner">${r.kind === 'dilemma' ? '🤔 Who thinks alike' : names ? `🏆 ${names}` : '🤷 No winner'}</div>
+      ${!names && r.no_winner_reason && r.kind !== 'dilemma' ? `<div class="ch-note">${escapeHtml(r.no_winner_reason)}</div>` : ''}
       ${won && !r.winner_claimed ? `<button type="button" class="btn btn-primary ch-claim" ${claiming ? 'disabled' : ''} onclick="claimGroupWinner('${r.id}')">${claiming ? 'Claiming…' : '👑 Claim your winner reward'}</button>` : ''}
       ${won && r.winner_claimed ? '<div class="gd-in">✓ Winner reward claimed</div>' : ''}
       ${claimParticipation ? `<button type="button" class="btn btn-secondary ch-claim" onclick="claimChallenge('${r.assignment_id}')">🎁 Claim participation reward</button>` : ''}
       ${flash ? (flash.error ? `<div class="ch-flash bad">${escapeHtml(flash.error)}</div>` : `<div class="ch-flash">🎉 ${escapeHtml(flash.text)}</div>`) : ''}
-      <div class="gd-ranking">${(r.entries || []).map((e, i) => {
+      ${r.kind === 'dilemma' ? gdDilemmaResult(r) : ''}
+      <div class="gd-ranking">${r.kind === 'dilemma' ? '' : (r.entries || []).map((e, i) => {
         const u = findUser(e.user_id);
         return `<div class="gd-entry ${e.winner ? 'winner' : ''}">
           <div class="gd-rank">${e.winner ? '👑' : i + 1}<b>${u ? escapeHtml(u.displayName) : '?'}</b>${r.kind === 'quiz' ? `<small>${e.score}/5 · ${(e.duration_ms / 1000).toFixed(1)}s</small>` : `<small>${e.votes} vote${e.votes === 1 ? '' : 's'}</small>`}</div>
@@ -13582,24 +13774,44 @@ async function voteGroup(roundId, entryId){
 function openGroupEntry(){
   const r = GROUP_STATE.data && GROUP_STATE.data.current;
   if (!r || r.status !== 'open' || r.my_entry) return;
-  CHAOS_STATE.media = null;
+  CHAOS_STATE.media = null; CHAOS_STATE.strokes = 0;
   const text = (r.prompt && r.prompt.text) || '';
   let body = '';
   if (r.kind === 'nickname') body = `<p class="chaos-prompt">${escapeHtml(text)}</p><input type="text" id="gd-text" class="input" maxlength="30" placeholder="Your nickname">`;
   else if (r.kind === 'poetry') body = `<p class="chaos-prompt">${escapeHtml(text)}</p><textarea id="gd-text" class="input" rows="5" maxlength="400" placeholder="Write your poem…"></textarea><div class="chaos-count">20 to 400 characters, at least 6 words</div>`;
   else if (r.kind === 'emoji') body = `<p class="chaos-prompt">Describe this with at most 5 emoji: <b>${escapeHtml(text)}</b></p><p class="chaos-safe">Emoji only, no letters.</p><input type="text" id="gd-text" class="input chaos-emoji-input" placeholder="😀🍺👑" autocomplete="off" oninput="emojiUpdateCount('gd-text')">${emojiPickerHtml('gd-text')}`;
+  else if (r.kind === 'dilemma') body = `<p class="chaos-prompt">${escapeHtml(text)}</p>${(r.questions || []).map((q, i) => `<div class="gd-q"><div class="gd-q-text">${i + 1}.${q.by ? ` <small>by ${escapeHtml(q.by)}</small>` : ''}</div>
+      ${[q.a, q.b].map((t, side) => `<label class="gd-opt"><input type="radio" name="gdd${i}" value="${side}"><span>${escapeHtml(t)}</span></label>`).join('')}</div>`).join('')}`;
   else if (r.kind === 'chaos' && (r.prompt || {}).sub === 'decree') body = `<p class="chaos-prompt">${escapeHtml(text)}</p><textarea id="gd-text" class="input" rows="4" maxlength="280" placeholder="By royal order, …"></textarea><div class="chaos-count">15 to 280 characters, at least 5 words</div>`;
+  else if (r.kind === 'chaos' && (r.prompt || {}).sub === 'draw') body = `<p class="chaos-prompt">${escapeHtml(text)}</p><p class="chaos-safe">Everyone draws the same nickname. The others vote for the best drawing.</p>
+    <canvas id="chaos-pad" class="chaos-pad" width="360" height="270"></canvas>
+    <div class="chaos-pad-tools">
+      ${['#2b2320', '#c0392b', '#1f6fb5', '#2e8b57', '#d89b00'].map((col, i) => `<button type="button" class="chaos-swatch ${i === 0 ? 'on' : ''}" style="background:${col}" onclick="chaosPadColor('${col}', this)" aria-label="color"></button>`).join('')}
+      <button type="button" class="btn btn-secondary" onclick="chaosPadClear()">Clear</button>
+    </div>`;
   else body = `<p class="chaos-prompt">${escapeHtml(text)}</p><p class="chaos-safe">Objects only: no people, screens, papers or whiteboards.</p>
     <div id="chaos-preview" class="chaos-preview"><span>No photo yet</span></div>
     <label class="btn btn-secondary chaos-file">📷 Choose or take a photo<input type="file" accept="image/*" capture="environment" onchange="chaosPickPhoto(event)" hidden></label>
     <input type="text" id="chaos-note" class="input" maxlength="120" placeholder="Optional caption">`;
-  openModal(`<div class="chaos-modal"><h3>🌟 ${escapeHtml((GROUP_KIND_META[r.kind] || {}).title || 'Group Challenge')}</h3>${body}
+  openModal(`<div class="chaos-modal"><h3>🌟 ${escapeHtml((groupMeta(r) || {}).title || 'Group Challenge')}</h3>${body}
     <div class="chaos-error" id="chaos-error" role="alert"></div>
     <div class="chaos-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" id="gd-send" onclick="submitGroupEntry()">Send it</button></div></div>`);
+  if (r.kind === 'chaos' && (r.prompt || {}).sub === 'draw') initChaosPad();
 }
 async function submitGroupEntry(){
   const r = GROUP_STATE.data && GROUP_STATE.data.current;
   if (!r) return;
+  if (r.kind === 'dilemma'){
+    const picks = (r.questions || []).map((_, i) => { const c = document.querySelector(`input[name="gdd${i}"]:checked`); return c ? Number(c.value) : -1; });
+    if (picks.includes(-1)) return setChaosError('Choose one for every dilemma.');
+    const btn = document.getElementById('gd-send'); if (btn){ btn.disabled = true; btn.textContent = 'Sending…'; }
+    const { error } = await sb.rpc('submit_group_dilemma', { p_round_id: r.id, p_picks: picks });
+    if (error){ console.error('submit_group_dilemma failed:', error); if (btn){ btn.disabled = false; btn.textContent = 'Send it'; } return setChaosError(error.message || 'Could not send.'); }
+    await refreshAppData(); await loadGroupDaily();
+    openModal(`<div class="chaos-modal chaos-ok"><div class="chaos-big">🤔</div><h3>Your side is in!</h3><p>Now you can see how the others chose. Claim your participation reward too.</p>
+      <div class="chaos-actions"><button type="button" class="btn btn-primary" onclick="closeModal()">Show me</button></div></div>`);
+    return;
+  }
   const el = document.getElementById('gd-text');
   const text = el ? el.value.trim() : '';
   let content = {}, media = null;
@@ -13612,6 +13824,9 @@ async function submitGroupEntry(){
   } else if (r.kind === 'chaos' && (r.prompt || {}).sub === 'decree'){
     if (text.length < 15 || text.split(/\s+/).length < 5) return setChaosError('A decree needs 15+ characters and at least 5 words.');
     content = { text };
+  } else if (r.kind === 'chaos' && (r.prompt || {}).sub === 'draw'){
+    if (CHAOS_STATE.strokes < 15) return setChaosError('Draw something first.');
+    media = document.getElementById('chaos-pad').toDataURL('image/jpeg', 0.8);
   } else {
     if (!CHAOS_STATE.media) return setChaosError('Add a photo first.');
     media = CHAOS_STATE.media; const n = document.getElementById('chaos-note'); content = { note: n ? n.value.trim() : '' };

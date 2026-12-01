@@ -45,7 +45,11 @@ select * from (values
   (106, 'brievenbus',               to_regprocedure('public.get_my_mail()') is not null),
   (107, 'huisje vondsten',          to_regprocedure('public.house_new_finds()') is not null),
   (108, 'fotokaders niet uit quests', coalesce(obj_description(to_regclass('public.house_pools'), 'pg_class') like '0108%', false)),
-  (109, 'foto''s 11 en 24 december',  coalesce(pg_get_functiondef(to_regprocedure('public.get_advent()')) like '%de kerstfoto%', false))
+  (109, 'foto''s 11 en 24 december',  coalesce(pg_get_functiondef(to_regprocedure('public.get_advent()')) like '%de kerstfoto%', false)),
+  (110, 'quests zonder foto''s',     to_regprocedure('public._weighted_key(text,numeric)') is not null),
+  (111, 'nieuwe chaos-quests',      to_regprocedure('public._one_letter_apart(text,text)') is not null),
+  (112, 'vijf nieuwe quests',        to_regprocedure('public.submit_group_dilemma(uuid,jsonb)') is not null),
+  (113, 'zeldzame vondsten',       to_regprocedure('public._house_roll(uuid,text)') is not null)
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)
