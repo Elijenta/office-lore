@@ -6347,7 +6347,7 @@
   @keyframes ad-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
   .ad-foot{margin:10px 0 0;text-align:center;font:600 12px Fredoka,sans-serif;color:#c9d6ff}
   .ad-wait{padding:40px 10px;text-align:center}
-  .ad-veil{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,34,.72)}
+  .ad-veil{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,34,.72);font-family:Fredoka,sans-serif}
   .ad-card{width:min(360px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 18px;border:3px solid #2b2320;border-radius:18px;background:linear-gradient(180deg,#fffaf0,#ffeec4);color:#2b2320;text-align:center;box-shadow:inset 0 0 0 4px #b3202c,0 10px 24px rgba(0,0,0,.4);animation:ad-pop .45s cubic-bezier(.3,1.6,.5,1)}
   @keyframes ad-pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
   .ad-date{font:700 11px Fredoka,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#a2262f}
@@ -6524,7 +6524,7 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
-<script src="huisje/huisje.js?v=2"></script>
+<script src="huisje/huisje.js?v=4"></script>
 <script>
 /* =============================================================
    OFFICE LORE — APP FUNDAMENT
@@ -16688,6 +16688,9 @@ const ADVENT_ART = {
   },
 };
 /* ADVENT_ART:END */
+/* the two extra photos from the calendar (11 and 24 December, 0109): kept as separate files */
+ADVENT_ART.items.kader2 = { r: .692, src: 'huisje/art/kader2.webp?v=1' };
+ADVENT_ART.items.kader4 = { r: .666, src: 'huisje/art/kader4.webp?v=1' };
 const AD_ITEMS = {
   sock: ['🧦', 'Kerstsok'], letter: ['🍫', 'Chocoladeletter'], globe: ['🔮', 'Sneeuwbol'], house: ['🏠', 'Peperkoekhuisje'], reindeer: ['🦌', 'Rendierknuffel'],
   candles: ['🕯️', 'Kerstkaarsen'], wreath: ['', 'Kerstkrans'], nutcracker: ['💂', 'Notenkraker'],
@@ -16695,7 +16698,7 @@ const AD_ITEMS = {
   gifts: ['🎁', 'Stapeltje pakjes'], train: ['🚂', 'Speelgoedtrein'], skates: ['⛸️', 'Schaatsen'], lantern: ['🏮', 'Lantaarn'], gluhwein: ['🍷', 'Glaasje glühwein'],
   penguin: ['🐧', 'Pinguïnknuffel'], drum: ['🥁', 'Kersttrommel'],
   gift_atti: ['🧲', 'Gouden hoefijzer'], gift_elien: ['🪧', 'Bord “Hier woont gezelligheid”'], gift_nick: ['🪶', 'Veer met inktpot'],
-  bed: ['🛏️', 'Kerstbed'], frame: ['🖼️', 'Jullie groepsfoto'],
+  bed: ['🛏️', 'Kerstbed'], frame: ['🖼️', 'Jullie groepsfoto'], kader2: ['🖼️', 'Foto: op de Abt'], kader4: ['🖼️', 'Foto: foute kersttruien'],
 };
 /* [title, what to do, checked by the app?, button label, where it brings you] */
 const AD_TASKS = {
@@ -16851,8 +16854,15 @@ function adRender(){
     <button type="button" class="ad-x" onclick="closeModal()" aria-label="Sluiten">✕</button>
     <div class="ad-head"><h3>🎄 Adventskalender</h3><p>${line}</p><div class="ad-people">${people}</div></div>
     <div class="ad-wall">${doors}</div>
-    <p class="ad-foot">${opened} van 24 open · inhalen kan tot en met 6 januari</p>
-    ${XADV.sel ? adCardHtml(XADV.sel) : ''}`;
+    <p class="ad-foot">${opened} van 24 open · inhalen kan tot en met 6 januari</p>`;
+  adShowCard();
+}
+/* what was behind the door pops up in the middle of your screen: outside the calendar, which can be taller than the screen */
+function adShowCard(){
+  const box = document.getElementById('ad-modal'), host = box && (box.closest('.modal-overlay') || box);
+  if (!host) return;
+  host.querySelectorAll(':scope > .ad-veil').forEach(el => el.remove());
+  if (XADV.sel) host.insertAdjacentHTML('beforeend', adCardHtml(XADV.sel));
 }
 function adCardHtml(day){
   const x = adDoorOf(day);
@@ -16892,7 +16902,7 @@ function adCardHtml(day){
   }
   const bonus = AD_EXTRAS[day];
   const extra = bonus && adOwned(me).includes(bonus[0]) ? `<div class="ad-extra">${adItemArt(bonus[0], me)}
-      <p><b>${bonus[1]}</b><br>${bonus[0] === 'frame' ? `Ze zit in de doos in je ${HOME_WORD}. Hang ze aan de muur.` : `Het zit in de doos in je ${HOME_WORD}.`}</p>
+      <p><b>${bonus[1]}</b><br>${AD_PHOTOS.includes(bonus[0]) ? `Ze zit in de doos in je ${HOME_WORD}. Hang ze aan de muur.` : `Het zit in de doos in je ${HOME_WORD}.`}</p>
       <button type="button" onclick="adGo(adToBox)">📦 Naar mijn doos</button></div>` : '';
   return `<div class="ad-veil" onclick="if(event.target===this) adClose()"><div class="ad-card" role="dialog" aria-label="${day} december">
     <span class="ad-date">${day} december · ${kicker}</span>
@@ -16958,9 +16968,11 @@ async function adComplete(day){
 
 /* ---- 📦 what you found goes into a box in your corner; you put it wherever you like (saved in room_profiles.loadout.stuff) ----
    A place is kept relative to the piece of furniture it was dropped on ({ a, x, y, s, f }), so it stays there on a phone too. */
-const AD_SIZE = { sock: .85, globe: .8, house: 1.15, reindeer: 1, candles: .85, wreath: 1.2, nutcracker: .8, sled: 1.25, cocoa: .65, snowman: .9, poinsettia: .9, angel: .85, gifts: 1.1, train: 1.15, skates: .9, lantern: .75, gluhwein: .6, penguin: .95, drum: .85, letter: .7, gift_atti: 1.1, gift_elien: 1.6, gift_nick: 1, bed: 3, frame: 2.4 };
+const AD_SIZE = { sock: .85, globe: .8, house: 1.15, reindeer: 1, candles: .85, wreath: 1.2, nutcracker: .8, sled: 1.25, cocoa: .65, snowman: .9, poinsettia: .9, angel: .85, gifts: 1.1, train: 1.15, skates: .9, lantern: .75, gluhwein: .6, penguin: .95, drum: .85, letter: .7, gift_atti: 1.1, gift_elien: 1.6, gift_nick: 1, bed: 3, frame: 2.4, kader2: 2.4, kader4: 2.4 };
 /* presents on top of what is behind a door, for everybody (0104 + 0105): door -> [thing, line on the card] */
-const AD_EXTRAS = { 1: ['frame', 'Om de start te vieren: jullie groepsfoto! 🥂'], 10: ['bed', 'En voor iedereen: het Kerstbed! 🎄'] };
+const AD_EXTRAS = { 1: ['frame', 'Om de start te vieren: jullie groepsfoto! 🥂'], 10: ['bed', 'En voor iedereen: het Kerstbed! 🎄'],
+  11: ['kader2', 'En voor iedereen: een nieuwe foto voor aan de muur! 🍻'], 24: ['kader4', 'En voor iedereen: onze kerstfoto! 🎅'] };
+const AD_PHOTOS = ['frame', 'kader2', 'kader4'];
 const ADS = { edit: false, sel: null, draft: null, timer: null };
 function adOwned(uid){
   const d = XADV.user === STATE.activeUser ? XADV.data : null;
@@ -17039,7 +17051,7 @@ function adToggleEdit(){
 }
 function adPlace(ref){
   const draft = adDraft(), n = Object.keys(draft).length;
-  draft[ref] = ref === 'frame' ? { a: 'wall', x: .5, y: .5, s: 1, f: 1 } : { a: 'floor', x: +(.28 + (n % 5) * .11).toFixed(3), y: .62, s: 1, f: 1 };
+  draft[ref] = AD_PHOTOS.includes(ref) ? { a: 'wall', x: .5, y: .5, s: 1, f: 1 } : { a: 'floor', x: +(.28 + (n % 5) * .11).toFixed(3), y: .62, s: 1, f: 1 };
   const first = !ADS.edit;
   ADS.edit = true; ADS.sel = ref;
   adChanged();

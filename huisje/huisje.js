@@ -218,9 +218,12 @@ function lgHtml(cfg, room, win, winBox, boxes){
 }
 const HAARD_FIRE = [[26.8, 35.8, 46.5, 50.1], [25.8, 36.5, 47.8, 49.5], [25.5, 34.2, 48.7, 53.2]];
 const SOFAS = [[1, 'Fauteuil', 1], [2, 'Tweezitter', 5], [3, 'Corduroy', 10], [4, 'Wolkenzetel', 16], [5, 'Hoekbank', 20], [6, 'Wolkenbank', 26], [7, 'Saliegroene hoekbank', 30], [8, 'Kussenbank', 33], [9, 'Koraalbank', 38]];
-const FINDS = ['kader2', 'kader3', 'koffie1', 'koffie2', 'koffie3'];                 // things that only come out of quests
-const FIND_NAMES = { kader2: 'Foto: op de Abt', kader3: 'Foto: pasta-avond', koffie1: 'Espressomachine', koffie2: 'Filterkoffiezet', koffie3: 'Volautomaat' };
-const FIND_SIZE = { kader2: 2.4, kader3: 2.4, koffie1: 1.15, koffie2: 1.1, koffie3: 1.3 };
+const FINDS = ['koffie1', 'koffie2', 'koffie3'];                                       // things that only come out of quests
+const FIND_NAMES = { koffie1: 'Espressomachine', koffie2: 'Filterkoffiezet', koffie3: 'Volautomaat' };
+const FIND_SIZE = { koffie1: 1.15, koffie2: 1.1, koffie3: 1.3 };
+/* photos never come out of quests (0108): the calendar hands them out. Somebody who found one early sees it alone until the others have it too. */
+const hasPhoto = (uid, id) => adOwned(uid).includes(id) || (uid === me() && found(uid).has(id));
+const myPhotos = uid => AD_PHOTOS.filter(id => hasPhoto(uid, id));
 const SPOTS = { frame: [[70, 28], [31, 22], [88, 28], [12, 18], [58, 52]], koffie: [[34, 50], [45, 50], [77, 51]] };
 const isThing = id => FINDS.includes(id) || (AD_SIZE[id] !== undefined && id !== 'bed');
 const thingName = id => FIND_NAMES[id] || (AD_ITEMS[id] || ['', 'Voorwerp'])[1];
@@ -393,6 +396,7 @@ const adKnown = () => !!(XADV.data && XADV.user === me());
 const hasAdvent = (uid, ref) => !adKnown() || adOwned(uid).includes(ref);
 /* what stands in a house is only drawn when it is really theirs (while that is still loading we trust what was saved) */
 function visible(uid, id){
+  if (id === 'kader2' || id === 'kader4') return hasPhoto(uid, id);            // a surprise stays hidden until it is really theirs
   if (FINDS.includes(id)) return F.broken || !F.at || found(uid).has(id);
   if (isThing(id)) return hasAdvent(uid, id);
   const k = furnOf(id);
@@ -466,7 +470,8 @@ function treeBadge(uid){
 const deskId = (uid, home) => home.desk && FURNITURE_IMAGES[home.desk] && (!DESK_LEVELS.some(d => d.id === home.desk && levelOf(uid) < d.minLevel)) ? home.desk : getRoomFurnitureId(uid, 'desk');
 const decoOf = (uid, home) => DECO_LEVELS.find(d => d.id === home.deco && levelOf(uid) >= d.minLevel) || getLevelDeco(uid) || DECO_LEVELS[0];
 /* ---- the growing things: the cabinet fills with finds, the shelf with trophies, the board with beer coasters ---- */
-const cabinetStage = uid => { const n = found(uid).size; return n >= 16 ? 3 : n >= 8 ? 2 : 1; };
+const findCount = uid => [...found(uid)].filter(id => !id.startsWith('kader')).length;
+const cabinetStage = uid => { const n = findCount(uid); return n >= 16 ? 3 : n >= 8 ? 2 : 1; };
 const TROPHIES = uid => {
   const battles = APP_DATA.nicknameBattles.filter(b => { if (b.status !== 'finished' || !b.winnerNicknameId) return false; const n = APP_DATA.nicknames.find(x => x.id === b.winnerNicknameId); return n && n.createdByUserId === uid; }).length;
   const reign = getLongestReignEver(uid), nick = APP_DATA.nicknames.filter(n => n.createdByUserId === uid).length, beer = getBeerUserStats(uid).ratingsCount,
@@ -566,7 +571,7 @@ function petLife(uid){
 }
 /* 📦 during the Christmas weeks your box with things waits in a corner of every room */
 const placedIds = home => new Set(Object.values(home.rooms).flatMap(r => r.items.map(i => i.id)));
-const boxThings = (uid, home) => { const used = placedIds(home); return adOwned(uid).filter(ref => ref !== 'frame' && isThing(ref) && !used.has(ref)); };
+const boxThings = (uid, home) => { const used = placedIds(home); return [...new Set([...adOwned(uid), ...myPhotos(uid)])].filter(ref => isThing(ref) && !used.has(ref)); };
 function boxHtml(uid, home, o){
   if (!xmasActive() || o.mini || o.edit || o.quiet) return '';
   const mine = uid === me(), n = boxThings(uid, home).length, name = (findUser(uid) || {}).displayName || '';
@@ -661,12 +666,12 @@ const refresh = () => { if (STATE.activePage === 'room') renderPage(); else if (
 function openCollection(uid){
   const got = found(uid), name = (findUser(uid) || {}).displayName || '';
   const furn = k => [k.name, `<img src="${ART(k.id)}" alt="">`, got.has(k.id)], thing = id => [FIND_NAMES[id], `<img src="${ART(id)}" alt="">`, got.has(id)];
-  const groups = [['🍳 Landelijke keuken', KITCHEN.filter(k => k.drop && k.id.startsWith('l-')).map(furn)], ['☕ Koffiezets', FINDS.filter(x => x.startsWith('koffie')).map(thing)],
-    ['🗄️ Dressoirs', KITCHEN.filter(k => k.drop && k.id.startsWith('d-')).map(furn)], ['🖼️ Fotokaders', FINDS.filter(x => x.startsWith('kader')).map(thing)],
+  const groups = [['🍳 Landelijke keuken', KITCHEN.filter(k => k.drop && k.id.startsWith('l-')).map(furn)], ['☕ Koffiezets', FINDS.map(thing)],
+    ['🗄️ Dressoirs', KITCHEN.filter(k => k.drop && k.id.startsWith('d-')).map(furn)],
     ['🪑 Bureaustoel', KITCHEN.filter(k => k.drop && k.id.startsWith('u-')).map(furn)],
     ['🟥 Tapijten', RUGS.filter(x => x[3]).map(([n, label]) => [label, `<img src="${ART('rug' + n)}" alt="">`, got.has('rug' + n)])],
     ['🪵 Vloeren', FLOORS.filter(f => f.drop).map(f => [f.name.replace('✨ ', ''), `<i style="background:${attrSafe(f.css)};background-size:cover"></i>`, got.has('floor-' + f.id)])]];
-  const total = groups.reduce((n, g) => n + g[1].length, 0), have = got.size, next = [8, 16].find(x => x > have);
+  const total = groups.reduce((n, g) => n + g[1].length, 0), have = findCount(uid), next = [8, 16].find(x => x > have);
   openModal(`<div class="hs-modal"><h3>🏆 ${uid === me() ? 'Mijn collectie' : 'Collectie van ' + escapeHtml(name)}</h3>
     <p class="hs-sum"><b>${have} van ${total} gevonden</b> · ${next ? `nog ${next - have} tot de kast ${next === 8 ? 'half vol' : 'propvol'} is` : 'de kast is propvol!'}</p>
     <p class="hs-help">Dit valt er te vinden: bij elke quest die je claimt, heb je kans op iets voor je huisje.</p>
@@ -730,7 +735,7 @@ function catIcon(home, room, key){
   if (key === 'desk') return img(FURNITURE_IMAGES[deskId(uid, home)] || FURNITURE_IMAGES.desk1);
   if (key === 'deco') return decoOf(uid, home).svg;
   if (key === 'advent') return img(ART('doos-' + (/atti/i.test((findUser(uid) || {}).displayName || '') ? 'atti' : 'gewoon')));
-  if (key === 'fotos') return img(ART('kader2'));
+  if (key === 'fotos'){ const x = myPhotos(uid)[0]; return x ? thingArt(x, uid) : '<span class="hs-none">🖼️</span>'; }
   if (key === 'koffie') return img(ART('koffie1'));
   const list = furnList(room, key), placed = r.items.find(i => list.some(k => k.id === i.id));
   return img(furnPic(uid, placed ? placed.id : list[0].id));
@@ -770,9 +775,10 @@ function catBody(home, room){
       + (myLetter() && adOwned(uid).some(x => x.startsWith('gift_')) ? `<p style="margin:10px 0 0"><button type="button" class="hs-pill" ${act('letter', 1)}>💌 Briefje bij mijn cadeau</button></p>` : '');
   }
   if (tab === 'fotos' || tab === 'koffie'){
-    const list = tab === 'fotos' ? [...(adOwned(uid).includes('frame') ? ['frame'] : []), 'kader2', 'kader3'] : ['koffie1', 'koffie2', 'koffie3'];
+    const list = tab === 'fotos' ? myPhotos(uid) : FINDS;                     // photos: only the ones you have, the others are a surprise
+    if (!list.length) return help('Hier heb je nog niets van.');
     return help(tab === 'fotos' ? 'Hang ze aan de muur of zet ze op een kast.' : 'Zet je koffiezet op een kast of het aanrecht.')
-      + tiles(list.map(id => ({ attr: act('thing', id), on: used.has(id), art: id === 'frame' ? `<span class="hs-pv">${thingArt(id, uid)}</span>` : pv(ART(id)), name: thingName(id), lock: id === 'frame' || found(uid).has(id) ? '' : '🎁 uit quests', note: used.has(id) ? '✓' : '' })));
+      + tiles(list.map(id => ({ attr: act('thing', id), on: used.has(id), art: `<span class="hs-pv">${thingArt(id, uid)}</span>`, name: thingName(id), lock: tab === 'fotos' || found(uid).has(id) ? '' : '🎁 uit quests', note: used.has(id) ? '✓' : '' })));
   }
   const list = furnList(room, tab), max = list[0].max;
   return help(FILLS[tab] || (max ? `Tik om te zetten, sleep om te schuiven. Je mag er ${max} zetten.` : 'Tik om te zetten, sleep om te schuiven.'))
@@ -910,7 +916,11 @@ function edit(name, v, el){
     const k = furnOf(v); if (!k || furnLock(uid, k)) return;
     H.sel = putFurniture(home, room, v);
   }
-  else if (name === 'add'){ if (placedIds(home).has(v)) return; r.items.push(place(v, 30 + (r.items.length % 5) * 11, 82)); H.sel = r.items.length - 1; }
+  else if (name === 'add'){
+    if (placedIds(home).has(v)) return;
+    const wall = AD_PHOTOS.includes(v) && (SPOTS.frame.find(([x, y]) => !r.items.some(o => isThing(o.id) && Math.abs(o.x - x) < 9 && Math.abs(o.y - y) < 14)) || SPOTS.frame[0]);
+    r.items.push(wall ? place(v, wall[0], wall[1]) : place(v, 30 + (r.items.length % 5) * 11, 82)); H.sel = r.items.length - 1;
+  }
   else if (name === 'thing'){                       // one of each: choose it again to select it, in whatever room it is
     const where = Object.entries(home.rooms).find(([, x]) => x.items.some(i => i.id === v));
     if (where && where[0] !== room){ toast(`Dit staat al in: ${ROOMS[where[0]].name}`); return; }
