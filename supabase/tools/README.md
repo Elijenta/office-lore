@@ -10,4 +10,5 @@ A throwaway PostgreSQL 18 (pip: `pixeltable-pgserver psycopg2-binary pglast`) wi
 - `race.py`     parallel claims / opens / ensure / votes / fragment grants (needs committed fixtures)
 - `sim.py`      Monte Carlo of Gauntlet earning speed on the REAL engine: `python3 sim.py <weeks> <runs> [weekly_cap]`
 
+- `externalize_images.py`  moves every picture embedded in index.html to its own WebP file under `art/`; **run it after any build_*_images.py script**
 - `build_pet_images.py`  embeds `character-images/pet/*.png` into index.html as small WebP (`const PET_IMAGES`); re-run after adding or replacing a pet image
