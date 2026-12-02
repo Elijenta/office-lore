@@ -6,7 +6,7 @@
 <title>Tripel Tales</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600;700&family=Rye&family=Chewy&family=Fredoka:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Caveat:wght@600;700&family=Rye&family=Chewy&family=Fredoka:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   /* =========================================================
@@ -259,6 +259,8 @@
   .nav-hang.nw5{ transform: rotate(2.5deg); transform-origin: 88% 0; animation: nav-wob4 4.6s ease-in-out infinite 1s; }
   .nav-hang.nw5 .nav-rope.l{ display: none; }
   .nav-hang.nw6{ animation: nav-wob2 4.8s ease-in-out infinite .3s; }
+  .nav-hang.nw7{ animation: nav-wob 5.4s ease-in-out infinite .9s; }
+  .nav-seal.new{ background: #b3342f; }
   @keyframes nav-wob{ 0%, 100%{ transform: rotate(-.8deg); } 50%{ transform: rotate(.8deg); } }
   @keyframes nav-wob2{ 0%, 100%{ transform: rotate(.5deg); } 50%{ transform: rotate(-1deg); } }
   @keyframes nav-wob3{ 0%, 100%{ transform: rotate(-3deg); } 50%{ transform: rotate(-1deg); } }
@@ -976,6 +978,28 @@
     gap: 10px;
     flex-wrap: wrap;
   }
+
+  /* the Lore form: a loose sheet of paper in a leather frame, like the book */
+  .modal-box.lore-sheet{max-width: 470px; border: 0; border-radius: 6px; padding: 26px 28px 22px; color: #33261c; overflow-y: auto;
+    background: linear-gradient(90deg, rgba(90,50,10,.22), transparent 8%), radial-gradient(ellipse at 50% 30%, #fbf1d9, #f3e3bd 90%);
+    box-shadow: 0 0 0 6px #4d1721, 0 0 0 8px #e5b44c, 0 0 0 10px #2b0c12, 0 24px 60px rgba(0,0,0,.65); }
+  .lore-sheet h3{ margin: 0; font: 400 30px/1 Chewy, cursive; color: #5a1d22; text-align: center; }
+  .lore-sheet h3::after{ content: "❦"; display: block; margin: 6px 0 4px; color: #a8741c; font-size: 20px; letter-spacing: .3em; }
+  .lore-sheet .form-label{ font: 700 20px/1.1 Caveat, cursive; color: #7a4a22; text-transform: none; letter-spacing: 0; }
+  .lore-sheet .lore-type-toggle{ margin-top: 6px; margin-bottom: 4px; }
+  .lore-sheet .form-input{ border: 0; border-bottom: 2px solid #8a5a2a; border-radius: 0; background: transparent; box-shadow: none; padding: 6px 2px; font: 600 16px Lora, serif; color: #33261c; }
+  .lore-sheet .form-input:focus{ outline: none; border-bottom-color: #b3342f; background: rgba(255,229,138,.28); }
+  .lore-sheet .form-textarea{ line-height: 30px; padding: 2px 4px; border-bottom: 0; background: repeating-linear-gradient(0deg, transparent 0 29px, rgba(120,150,190,.45) 29px 30px); }
+  .lore-sheet .lore-type-toggle{ display: flex; gap: 8px; justify-content: center; }
+  .lore-sheet .lore-type-toggle .btn{ padding: 6px 18px 8px; border: 0; border-radius: 10px 10px 3px 3px; font: 400 17px Chewy, cursive; color: #5a1d22; background: #ffe58a; box-shadow: 0 3px 0 rgba(0,0,0,.35), inset 0 0 0 2px rgba(168,116,28,.55); opacity: .7; }
+  .lore-sheet .lore-type-toggle .btn:last-child{ background: #ddd0ff; }
+  .lore-sheet .lore-type-toggle .btn-primary{ opacity: 1; transform: translateY(3px); box-shadow: inset 0 0 0 2px #5a1d22; }
+  .lore-sheet .form-actions{ align-items: center; justify-content: space-between; margin-top: 20px; }
+  .lore-sheet .form-actions .btn-secondary{ border: 0; background: none; box-shadow: none; padding: 0; font: 700 21px Caveat, cursive; color: #7a4a22; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .lore-sheet .form-actions .btn-primary{ border: 0; padding: 11px 22px; border-radius: 99px; font: 400 18px/1 Chewy, cursive; color: #ffe9b0; text-shadow: 0 2px 0 rgba(0,0,0,.55);
+    background: radial-gradient(circle at 32% 25%, #d9564f, #8c1f1d 70%); box-shadow: 0 5px 10px rgba(0,0,0,.4), inset 0 0 0 2px rgba(255,255,255,.18), inset 0 0 0 5px rgba(94,31,42,.5); }
+  .lore-sheet .form-error{ color: #b3342f; font-weight: 700; }
+  @media (max-width: 520px){ .modal-box.lore-sheet{ padding: 22px 18px 18px; } .lore-sheet .form-actions{ flex-direction: column-reverse; gap: 12px; } .lore-sheet .form-actions .btn-primary{ width: 100%; } }
 
   /* =========================================================
      7. NICKNAMES MODULE (kaart, level/progress, stemmen, modals)
@@ -4958,6 +4982,16 @@
     .hm-board h4{font:400 2cqw Caveat,Chewy;color:#fff;margin:0 0 .6cqw;font-family:Caveat,cursive;font-weight:700;font-size:2.8cqw}
     .hm-board button{display:block;width:100%;margin:.5cqw 0;padding:.4cqw .6cqw;border:.25cqw dashed rgba(255,255,255,.55);border-radius:1cqw;background:rgba(255,255,255,.06);color:#fff7dc;font:600 1.5cqw Fredoka;cursor:pointer;transition:.2s}
     .hm-board button:hover{background:rgba(255,230,140,.25);transform:rotate(-1deg)}
+    /* the Kroniek: a gilt book-button with the newest story as a teaser */
+    .hm-board button.hm-lore,.hm-board-m button.hm-lore{position:relative;grid-column:1/-1;border:.25cqw solid #7a4f0e;color:#4d1721;text-align:center;
+      background:radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.55),transparent 55%),linear-gradient(160deg,#fff0b8 0%,#f0c458 40%,#d9a032 65%,#b8801f 100%);
+      box-shadow:0 .5cqw 0 rgba(0,0,0,.4),inset 0 0 0 .3cqw rgba(255,248,214,.7);margin:.6cqw 0 .9cqw;padding:.7cqw .8cqw .8cqw}
+    .hm-lore b{display:block;font:400 1.9cqw/1.15 Chewy,Fredoka;letter-spacing:.02em;text-shadow:0 .15cqw 0 rgba(255,244,196,.8)}
+    .hm-lore b i{margin-left:.6cqw;padding:0 .8cqw;border-radius:99px;background:#b3342f;color:#fff3c9;font:700 1.15cqw Fredoka;font-style:normal;text-shadow:none;vertical-align:middle}
+    .hm-lore small{display:block;margin-top:.2cqw;font:600 1.1cqw/1.3 Lora,serif;font-style:italic;color:#5a2a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hm-board button.hm-lore:hover{background:radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.7),transparent 55%),linear-gradient(160deg,#fff6cf 0%,#f6d06a 40%,#e0a93a 65%,#bf8722 100%);transform:rotate(-.8deg)}
+    .hm-board-m button.hm-lore{border-width:2px!important;padding:9px 10px 10px!important;margin:0!important}
+    .hm-board-m .hm-lore b{font-size:20px}.hm-board-m .hm-lore b i{font-size:12px;padding:0 8px}.hm-board-m .hm-lore small{font-size:13px;margin-top:3px}
     .hm-post{background:linear-gradient(90deg,#7a4a22,#5e3a1d);border:.3cqw solid #2b2320;z-index:5}
     .hm-arrow{position:absolute;left:-1cqw;width:16cqw;padding:.6cqw 2cqw .6cqw 1cqw;background:linear-gradient(180deg,#d9a46a,#b87d44);border:.35cqw solid #2b2320;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%);font:400 1.6cqw Chewy;color:#3a2713;cursor:pointer;z-index:6;white-space:nowrap}
     .hm-arrow small{display:block;font:600 1.05cqw Fredoka}
@@ -6469,6 +6503,9 @@
   .rm2-mail.has>svg .flag,.rm2-mail.has>svg .letter{animation:mail-nudge 1.4s ease-in-out infinite}@keyframes mail-nudge{50%{transform:translateY(-5px)}}
   .sint-letter{margin:10px auto;max-width:420px;padding:16px 18px;border:3px solid #2b2320;border-radius:6px;background:repeating-linear-gradient(180deg,#fffaf0 0 27px,#ecd9b4 27px 28px);box-shadow:0 0 0 4px #fff1c9,0 6px 14px rgba(0,0,0,.25);text-align:left;color:#3a2713}
   .sint-letter p{margin:0;font:700 21px/28px Caveat,cursive}.sint-letter span{display:block;text-align:right;font:700 20px/28px Caveat,cursive;color:#a2262f}
+  .mail-old{margin:14px auto 4px;max-width:420px}.mail-old h4{margin:0 0 6px;font:700 17px Fredoka,sans-serif}.mail-old h4 small{margin-left:4px;padding:0 7px;border-radius:99px;background:#ffd36e;font-size:12px}
+  .mail-old details{margin:6px 0;border:3px solid #2b2320;border-radius:12px;background:#fff6dc;overflow:hidden}.mail-old summary{padding:8px 12px;cursor:pointer;font:700 14px Fredoka,sans-serif}
+  .mail-old details[open] summary{border-bottom:2px dashed #d9bd8c}.mail-old .sint-letter{margin:8px;max-width:none;border-width:2px;box-shadow:none}
   .sint-letter-note{display:block;margin-bottom:6px;font:600 12px Fredoka,sans-serif;color:#6b5c4d}
   .rm2-mail.new{z-index:30}.rm2-mail.new>svg{animation:mail-shake 1.8s ease-in-out infinite;filter:drop-shadow(0 0 1.4cqw #ffe27a) drop-shadow(0 0 .6cqw #ffb71f)}
   @keyframes mail-shake{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(-11deg)}70%{transform:rotate(10deg)}78%{transform:rotate(-7deg)}86%{transform:rotate(5deg)}}
@@ -6487,7 +6524,7 @@
   .ad-drawer>button.sint-go{background:#ff9b8c}
   @media (prefers-reduced-motion:reduce){.xm-sint,.xm-sint .body,.xm-sint img,.xm-sint .say{animation:none!important}.xm-sint{transform:translateX(50cqw)}}
 </style>
-<link rel="stylesheet" href="huisje/huisje.css?v=2">
+<link rel="stylesheet" href="huisje/huisje.css?v=4">
 </head>
 <body>
 
@@ -6527,7 +6564,8 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
-<script src="huisje/huisje.js?v=12"></script>
+<script src="huisje/huisje.js?v=16"></script>
+<script src="lore/lorebook.js?v=1"></script>
 <script>
 /* =============================================================
    OFFICE LORE — APP FUNDAMENT
@@ -14887,11 +14925,12 @@ const NAV_ITEMS = [
   { id: 'leaderboards', label: 'Rankings',     emoji: '🏆' },
 ];
 
-/* The header shows 6 hanging planks. Pages that belong together share one plank and appear as notes below it
-   (Lore and Counters under Nicknames, Terrace under the Taproom, Rankings under the Quest Board). Every page keeps its own route. */
+/* The header shows 7 hanging planks. Pages that belong together share one plank and appear as notes below it
+   (Counters under Nicknames, Terrace under the Taproom, Rankings under the Quest Board). Every page keeps its own route. */
 const NAV_GROUPS = [
   { id: 'home',       label: 'Home',        short: 'Home',      emoji: '🏠', pages: ['home'] },
-  { id: 'nicknames',  label: 'Nicknames',   short: 'Nicknames', emoji: '🏷️', pages: ['nicknames', 'lore', 'counters'], tabs: [['nicknames', 'Nicknames'], ['lore', 'Lore'], ['counters', 'Counters']] },
+  { id: 'nicknames',  label: 'Nicknames',   short: 'Nicknames', emoji: '🏷️', pages: ['nicknames', 'counters'], tabs: [['nicknames', 'Nicknames'], ['counters', 'Counters']] },
+  { id: 'lore',       label: 'Lore',        short: 'Lore',      emoji: '📖', pages: ['lore'] },
   { id: 'challenges', label: 'Quest Board', short: 'Quests',    emoji: '⚔️', pages: ['challenges', 'leaderboards'], tabs: [['challenges', 'Quest Board'], ['leaderboards', 'Rankings']] },
   { id: 'beerclub',   label: 'Taproom',     short: 'Taproom',   emoji: '🍺', pages: ['beerclub', 'terrace'], tabs: [['beerclub', 'Taproom'], ['terrace', 'Terrace']] },
   { id: 'poetrywall', label: 'Poetry Wall', short: 'Poetry',    emoji: '✒️', pages: ['poetrywall'], broken: true },
@@ -17393,18 +17432,45 @@ function sintToBox(){ closeModal(); adToBox(); }
 
 /* ---------- 📬 your own mailbox next to the Huisje: the Sint's personal note, for a week, there and at the present itself (0106) ----------
    The text only ever comes from the database, for the person it is meant for. It is never kept on the device. */
-const MAIL = { user: null, at: 0, busy: null, letter: null, until: null };
-const mailWindow = () => { const d = brusselsToday(); return (d >= '2026-12-06' && d <= '2026-12-14') || (/[?&]sint=1/.test(location.search) && location.hostname === 'localhost'); };
+const MAIL = { user: null, at: 0, busy: null, letter: null, until: null, notes: [] };
+/* the mailbox is always checked now: besides the Sint's note it can hold personal notes (0115), from the moment somebody sends one */
+const mailWindow = () => !!STATE.activeUser;
+const myNotes = () => MAIL.user === STATE.activeUser && Array.isArray(MAIL.notes) ? MAIL.notes : [];
+const mailHasPost = () => !!myLetter() || myNotes().length > 0;
+/* read = marked in the database (0116), on every device; the browser only adds what this device just opened (and covers the time before 0116 is run) */
+function notesReadSet(){
+  let s;
+  try { s = new Set(JSON.parse(localStorage.getItem('officeLoreNotesRead') || '[]')); } catch (e){ s = new Set(MAIL.readNotes || []); }
+  myNotes().forEach(n => { if (n.read) s.add(n.id); });
+  return s;
+}
 const myLetter = () => MAIL.user === STATE.activeUser && MAIL.letter && new Date(MAIL.until) > new Date() ? MAIL.letter : null;
 const mailKey = () => `${MAIL.user}|${MAIL.until}`;
 function mailUnread(){
-  if (!myLetter()) return false;
-  try { return localStorage.getItem('officeLoreMailRead') !== mailKey(); } catch (e){ return MAIL.read !== mailKey(); }
+  let sint = false;
+  if (myLetter()){ try { sint = localStorage.getItem('officeLoreMailRead') !== mailKey(); } catch (e){ sint = MAIL.read !== mailKey(); } }
+  if (sint) return true;
+  const seen = notesReadSet();
+  return myNotes().some(n => !seen.has(n.id));
 }
-function mailRead(){
-  if (!myLetter()) return;
-  MAIL.read = mailKey();
-  try { localStorage.setItem('officeLoreMailRead', MAIL.read); } catch (e){}
+/* only = 'sint': opening the note at your present does not count as reading your personal post */
+function mailRead(only){
+  if (myLetter()){
+    MAIL.read = mailKey();
+    try { localStorage.setItem('officeLoreMailRead', MAIL.read); } catch (e){}
+  }
+  if (only !== 'sint' && myNotes().length){
+    const seen = notesReadSet(); myNotes().forEach(n => seen.add(n.id));
+    MAIL.readNotes = [...seen];
+    try { localStorage.setItem('officeLoreNotesRead', JSON.stringify([...seen])); } catch (e){}
+    if (myNotes().some(n => !n.read)){
+      const who = MAIL.user;
+      sb.rpc('mark_my_mail_read').then(({ error }) => {
+        if (error){ console.warn('mark_my_mail_read failed (migration 0116 run?):', error.message); return; }
+        if (MAIL.user === who) MAIL.notes.forEach(n => { n.read = true; });
+      }, () => {});
+    }
+  }
   mailAlert(); renderNav();
   if (STATE.activePage === 'room') renderPage();
 }
@@ -17422,15 +17488,23 @@ function loadMail(){
   if (MAIL.busy) return MAIL.busy;
   const user = STATE.activeUser;
   if (!user) return Promise.resolve();
-  const had = !!myLetter();
+  const had = mailHasPost();
   MAIL.busy = (async () => {
     try {
       const { data, error } = await sb.rpc('get_my_mail');
       if (error) console.warn('get_my_mail failed (migration 0106 run?):', error.message);
-      Object.assign(MAIL, { user, at: Date.now(), letter: (data && data.letter) || null, until: (data && data.until) || null });
-    } catch (e){ Object.assign(MAIL, { user, at: Date.now(), letter: null, until: null }); }
-  })().then(() => { MAIL.busy = null; mailAlert(); renderNav(); if (STATE.activePage === 'room' && (had !== !!myLetter() || !!document.querySelector('.rm2-mail.new, .hs-mailbox.new') !== mailUnread())) renderPage(); });
+      Object.assign(MAIL, { user, at: Date.now(), letter: (data && data.letter) || null, until: (data && data.until) || null, notes: (data && Array.isArray(data.notes)) ? data.notes : [] });
+    } catch (e){ Object.assign(MAIL, { user, at: Date.now(), letter: null, until: null, notes: [] }); }
+  })().then(() => { MAIL.busy = null; mailAlert(); renderNav(); if (STATE.activePage === 'room' && (had !== mailHasPost() || !!document.querySelector('.rm2-mail.new, .hs-mailbox.new') !== mailUnread())) renderPage(); });
   return MAIL.busy;
+}
+/* new post lies open on top; what you have read stays in the mailbox under "Oude brieven", so you can always read it again */
+const noteHtml = n => `<div class="sint-letter"><p style="white-space:pre-line">${escapeHtml(n.body)}</p>${n.sender ? `<span>— ${escapeHtml(n.sender)}</span>` : ''}</div>`;
+const noteDay = n => new Date(n.at).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
+function notesHtml(seen){
+  const fresh = myNotes().filter(n => !seen.has(n.id)), old = myNotes().filter(n => seen.has(n.id));
+  return fresh.map(noteHtml).join('')
+    + (old.length ? `<div class="mail-old"><h4>📚 Oude brieven <small>${old.length}</small></h4>${old.map((n, i) => `<details ${!fresh.length && !myLetter() && i === 0 ? 'open' : ''}><summary>💌 ${n.sender ? 'Van ' + escapeHtml(n.sender) + ' · ' : ''}${noteDay(n)}</summary>${noteHtml(n)}</details>`).join('')}</div>` : '');
 }
 function letterHtml(){
   const text = myLetter();
@@ -17441,7 +17515,7 @@ function letterHtml(){
 }
 function roomMailbox(uid, isOwnRoom, f){
   if (isOwnRoom && mailWindow() && !MAIL.busy && (MAIL.user !== uid || Date.now() - MAIL.at > 60000)) setTimeout(loadMail, 0);
-  const has = isOwnRoom && !!myLetter();
+  const has = isOwnRoom && mailHasPost();
   const art = `<svg viewBox="0 0 80 112" aria-hidden="true"><rect x="34" y="70" width="12" height="40" fill="#7a4d27" stroke="#2b2320" stroke-width="3"/>
     <path d="M8 74V38Q8 12 40 12T72 38V74Z" fill="#c9262c" stroke="#2b2320" stroke-width="4" stroke-linejoin="round"/>
     <path d="M12 30Q18 16 40 16T68 30Q56 24 40 24T12 30Z" fill="#fff"/><rect x="21" y="40" width="38" height="7" rx="3" fill="#2b2320"/>
@@ -17452,8 +17526,9 @@ function roomMailbox(uid, isOwnRoom, f){
 }
 async function openMailbox(){
   await loadMail();
+  const seen = notesReadSet();                       // what you had read before you opened it: the rest is new
   mailRead();
-  openModal(`<div class="sint-card"><h3>📬 Mijn brievenbus</h3>${letterHtml() || '<p>Geen post vandaag.</p>'}
+  openModal(`<div class="sint-card"><h3>📬 Mijn brievenbus</h3>${letterHtml() + notesHtml(seen) || '<p>Geen post vandaag.</p>'}
     <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button></div></div>`);
 }
 /* your present from the Sint keeps its note: tap it in your room, or use the button under your box */
@@ -17462,7 +17537,7 @@ async function openGiftLetter(){
   await loadMail();
   const ref = myGift();
   if (!ref || !myLetter()){ showQuestToast('<b>🎅 Nog even</b><span>Het briefje is nu niet te openen. Probeer het zo nog eens.</span>'); return; }
-  mailRead();
+  mailRead('sint');
   openModal(`<div class="sint-card"><h3>${escapeHtml((AD_ITEMS[ref] || ['', 'Mijn cadeau'])[1])}</h3><div class="gift">${adItemArt(ref, STATE.activeUser)}</div>${letterHtml()}
     <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button></div></div>`);
 }
@@ -17580,7 +17655,7 @@ function renderHomeScene(){
   const clouds = [['4cqw', '4cqw', 0], ['2cqw', '16cqw', -25]].map(([t, l, d], i) => `<span class="hm-cloud" style="top:${t};left:${l};animation-delay:${d}s;animation-duration:${70 + i * 20}s">☁️</span>`).join('');
   const stars = Array.from({ length: 16 }, (_, i) => `<i class="hm-star" style="left:${(i * 37) % 96}cqw;top:${(i * 11) % 24 + 1}cqw;animation-delay:-${(i * .4).toFixed(1)}s"></i>`).join('');
   const bulbs = Array.from({ length: 17 }, (_, i) => { const t = i / 16, x = 6 + t * 88, y = 3 + Math.sin(t * Math.PI) * 5.5; return `<circle class="hm-bulb hm-glowbulb" cx="${x}" cy="${y}" r=".9" fill="${['#ffd24a', '#ff9d6b', '#fff3a8', '#9ad8ff'][i % 4]}" style="animation-delay:-${(i * .3).toFixed(1)}s"/>`; }).join('');
-  const quick = `<button type="button" onclick="openNicknameForm('add')">🏷️ Nickname</button><button type="button" onclick="openLoreForm('add','quote')">💬 Quote</button><button type="button" onclick="openLoreForm('add','anecdote')">📔 Anekdote</button><button type="button" onclick="quickNewBeerSession()">🍺 Beer Session</button>`;
+  const quick = `${loreHomeButton()}<button type="button" onclick="openNicknameForm('add')">🏷️ Nickname</button><button type="button" onclick="openLoreForm('add','quote')">💬 Quote</button><button type="button" onclick="openLoreForm('add','anecdote')">📔 Anekdote</button><button type="button" onclick="quickNewBeerSession()">🍺 Beer Session</button>`;
   homeSceneToasts(terrace, hasRanks ? ranked[0].id : null);
   const fwk = [['12cqw', '7cqw', '#ff6b6b'], ['86cqw', '10cqw', '#6bb8ff'], ['50cqw', '3cqw', '#ffd24a']].map(([x, y, col], k) => `<i class="hm-fwk" style="--x:${x};--y:${y};--dl:-${k * 1.6}s;box-shadow:${Array.from({ length: 14 }, (_, j) => { const a = j / 14 * Math.PI * 2; return `${(Math.cos(a) * 5).toFixed(1)}cqw ${(Math.sin(a) * 5).toFixed(1)}cqw 0 .22cqw ${j % 2 ? col : '#fff3a8'}`; }).join(',')}"></i>`).join('');
   const confetti = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 98}%;--c:${['#ff6b6b', '#ffd24a', '#6bb8ff', '#6be58a', '#c79bff', '#ff8fcf'][i % 6]};--d:${5 + (i % 5)}s;--dl:-${(i * .7).toFixed(1)}s;--x:${(i % 2 ? 1 : -1) * (3 + i % 6)}cqw"></i>`).join('');
@@ -17787,12 +17862,13 @@ const MODULES = {
   },
 
   lore: {
-    title: 'Lore',
-    subtitle: 'Quotes en anekdotes — samen de kantoorgeschiedenis.',
+    title: 'De Kroniek',
+    emoji: '📖',
+    subtitle: 'Quotes en anekdotes, samen de kantoorgeschiedenis.',
     render(data){
-      const allItems = getAllLoreItems().sort((a, b) => b.date.localeCompare(a.date));
-      return `
-        <section class="section">
+      /* the book (lore/lorebook.js) is mounted into this spot right after the render, see mountLoreBook(); without the script the old cards stay */
+      const allItems = getAllLoreItems().sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+      return `<div id="lore-book-mount"><section class="section">
           <div class="section-head">
             <h3>📖 Alle Lore</h3>
             <div class="people-toolbar">
@@ -17803,8 +17879,7 @@ const MODULES = {
           ${allItems.length
             ? `<div class="grid cols-wide-lg">${allItems.map(item => renderLoreCard(item, item.kind)).join('')}</div>`
             : emptyState('Nog geen lore. Klik op "+ Lore" om te beginnen.')}
-        </section>
-      `;
+        </section></div>`;
     }
   },
 
@@ -19555,6 +19630,79 @@ function refreshOpenNicknameDetailModal(){
    reacties die net als nickname-stemmen togglebaar zijn per user.
    ============================================================= */
 
+/* ---- De Kroniek: the Lore page as a book (lore/lorebook.js) ----
+   What is "new": stories from somebody else that came in after you last opened the book. The moment is kept per user in this browser;
+   the first time it counts the last week, so the plank is not mute on day one. */
+let LORE_LAST_PAGE = null;      // the page before this render: arriving on Lore = the book starts closed, a refresh keeps it open
+let LORE_OPEN_ID = null;        // open the book at this story on the next render (Home button, the book in the Huisje)
+let LORE_NEW_IDS = new Set();   // what was new when you came in: gets a "nieuw" stamp in the book
+function loreSeenKey(){ return 'ol_lore_seen_' + STATE.activeUser; }
+function loreSeenAt(){
+  try { const v = Number(localStorage.getItem(loreSeenKey())); if (v) return v; } catch (e) {}
+  return Date.now() - 7 * 864e5;
+}
+function loreNewItems(){
+  if (!STATE.activeUser) return [];
+  const seen = loreSeenAt();
+  return getAllLoreItems().filter(i => i.addedBy !== STATE.activeUser && Date.parse(i.date) > seen);
+}
+function loreMarkSeen(){
+  try {
+    const latest = Math.max(loreSeenAt(), ...getAllLoreItems().map(i => Date.parse(i.date) || 0));
+    localStorage.setItem(loreSeenKey(), String(latest));
+  } catch (e) {}
+}
+function loreLocalDay(ts){ const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function loreBookItems(){
+  const me = STATE.activeUser;
+  return getAllLoreItems().map(i => {
+    const ts = Date.parse(i.date) || 0;
+    return {
+      id: i.id, kind: i.kind, title: i.title || '', text: (i.kind === 'quote' ? i.text : i.description) || '', context: i.context || '',
+      person: i.personRealName || 'onbekend', unit: i.businessUnit || '', ts, date: loreLocalDay(ts), points: i.points, bonus: !!i.allThreeBonusAwarded,
+      r: { funny: i.reactions.funny.length, savage: i.reactions.savage.length, facepalm: i.reactions.facepalm.length },
+      mine: { funny: i.reactions.funny.includes(me), savage: i.reactions.savage.includes(me), facepalm: i.reactions.facepalm.includes(me) },
+      isNew: LORE_NEW_IDS.has(i.id), mineAuthored: i.addedBy === me,
+    };
+  });
+}
+const LORE_BOOK_HANDLERS = {
+  react: (kind, id, type) => toggleLoreReaction(kind, id, type),
+  add: kind => openLoreForm('add', kind || 'quote'),
+  edit: (kind, id) => openLoreForm('edit', kind, id),
+  del: (kind, id) => confirmDeleteLoreItem(kind, id),
+};
+function mountLoreBook(fresh){
+  const el = document.getElementById('lore-book-mount');
+  if (!el || !window.LoreBook) return;
+  if (fresh) LORE_NEW_IDS = new Set(loreNewItems().map(i => i.id));
+  const openId = LORE_OPEN_ID; LORE_OPEN_ID = null;
+  el.innerHTML = '';
+  window.LoreBook.mount(el, loreBookItems(), LORE_BOOK_HANDLERS, { fresh, openId });
+  const before = loreNewItems().length;
+  loreMarkSeen();
+  if (before) renderNav();
+}
+/* to the book, optionally straight to one story (Home button, the book on the desk in the Huisje) */
+function openKroniek(id){
+  LORE_OPEN_ID = id || null;
+  if (STATE.activePage === 'lore') LORE_LAST_PAGE = null;     // already here: close the book and open it again at the story
+  STATE.activePage = 'lore';
+  renderNav();
+  renderPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* the big button on the Home chalkboard: the newest story as a teaser */
+function loreHomeButton(){
+  let last = null, fresh = 0;
+  try {
+    last = getAllLoreItems().sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0] || null;
+    fresh = loreNewItems().length;
+  } catch (e) {}
+  const tease = last ? `${last.personRealName || ''}: ${last.kind === 'quote' ? '“' + last.text + '”' : last.title}` : 'Er staat nog niets in. Schrijf het eerste verhaal!';
+  return `<button type="button" class="hm-lore" onclick="openKroniek(${last ? `'${escapeJs(last.id)}'` : ''})"><b>📖 Lees de Kroniek${fresh ? `<i>${fresh} nieuw</i>` : ''}</b><small>${escapeHtml(tease)}</small></button>`;
+}
+
 /* ---- kaart (compact = Home/detail-highlight, zonder acties) ---- */
 function renderLoreCard(item, kind, opts = {}){
   const compact = !!opts.compact;
@@ -19661,6 +19809,7 @@ function openLoreForm(mode, kind, itemId, presetRealName, terraceEventId){
   const list = kind === 'quote' ? APP_DATA.quotes : APP_DATA.anecdotes;
   const item = mode === 'edit' ? list.find(x => x.id === itemId) : null;
   openModal(renderLoreFormHtml(mode, kind, item, presetRealName, terraceEventId));
+  document.querySelector('#modal-root .modal-box')?.classList.add('lore-sheet');
 }
 
 /* Wissel tussen Quote/Anekdote in het "+ Lore"-formulier zonder de
@@ -19670,6 +19819,7 @@ function switchLoreFormType(kind){
   const currentName = document.getElementById('lf-realname')?.value;
   const terraceEventId = currentForm?.dataset.terraceEventId || null;
   openModal(renderLoreFormHtml('add', kind, null, currentName, terraceEventId));
+  document.querySelector('#modal-root .modal-box')?.classList.add('lore-sheet');
 }
 
 async function submitLoreForm(event){
@@ -26390,13 +26540,16 @@ function renderNav(){
   const group = navGroupOf(STATE.activePage);
   const terracePending = getTerracePendingVoteCount();
   const quests = navQuestBadge();
+  let loreNewCount = 0;
+  try { loreNewCount = loreNewItems().length; } catch (e) { loreNewCount = 0; }
   mount.innerHTML = NAV_GROUPS.map((g, i) => {
     const seal = g.id === 'challenges' && quests > 0 ? `<span class="nav-seal" title="${quests} to claim">${quests}</span>` : '';
     const dot = g.id === 'beerclub' && terracePending > 0 ? '<span class="nav-dot" title="Terrace: your vote is needed"></span>' : '';
     const post = g.pages.includes('room') && mailUnread() ? '<span class="nav-seal mail" title="Er zit post in je brievenbus">✉</span>' : '';
+    const kroniek = g.id === 'lore' && loreNewCount > 0 ? `<span class="nav-seal new" title="${loreNewCount} nieuw in de Kroniek">${loreNewCount}</span>` : '';
     return `<div class="nav-hang nw${i + 1}"><span class="nav-rope l"></span><span class="nav-rope r"></span>
       <button type="button" class="nav-plank ${group && group.id === g.id ? 'on' : ''} ${g.broken ? 'broken' : ''}" data-page="${g.pages[0]}" ${group && group.id === g.id ? 'aria-current="page"' : ''}>
-        <span class="nav-tok" aria-hidden="true">${g.emoji}</span><span class="nav-lbl">${g.label}</span><span class="nav-short">${g.short}</span>${seal}${dot}${post}
+        <span class="nav-tok" aria-hidden="true">${g.emoji}</span><span class="nav-lbl">${g.label}</span><span class="nav-short">${g.short}</span>${seal}${dot}${post}${kroniek}
       </button>${g.broken ? '<span class="nav-splinter"></span>' : ''}</div>`;
   }).join('');
   sub.innerHTML = group && group.tabs ? group.tabs.map(([page, label]) =>
@@ -26452,6 +26605,8 @@ function renderPage(){
       ${mod.render(APP_DATA)}
     </div>
   `;
+  if (STATE.activePage === 'lore') mountLoreBook(LORE_LAST_PAGE !== 'lore');
+  LORE_LAST_PAGE = STATE.activePage;
 }
 
 /* ---------- 9. RENDER: hele app (gate-screen of normale shell) ----------

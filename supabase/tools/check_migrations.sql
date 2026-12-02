@@ -49,7 +49,10 @@ select * from (values
   (110, 'quests zonder foto''s',     to_regprocedure('public._weighted_key(text,numeric)') is not null),
   (111, 'nieuwe chaos-quests',      to_regprocedure('public._one_letter_apart(text,text)') is not null),
   (112, 'vijf nieuwe quests',        to_regprocedure('public.submit_group_dilemma(uuid,jsonb)') is not null),
-  (113, 'zeldzame vondsten',       to_regprocedure('public._house_roll(uuid,text)') is not null)
+  (113, 'zeldzame vondsten',       to_regprocedure('public._house_roll(uuid,text)') is not null),
+  (114, 'gotische vondsten',       exists (select 1 from public.house_items where id = 'bed5')),
+  (115, 'persoonlijke post',       to_regclass('public.mail_notes') is not null),
+  (116, 'briefjes gelezen',        exists (select 1 from information_schema.columns where table_schema='public' and table_name='mail_notes' and column_name='read_at'))
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)

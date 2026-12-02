@@ -75,6 +75,9 @@
 .hs-plate b{display:block;font-size:2.4cqw}.hs-plate em{display:block;font:italic 600 1.6cqw Georgia,serif;color:#7a4a22}.hs-plate span{display:block;font-size:1.5cqw;font-weight:600}
 .hs-plate i{display:block;height:1cqw;margin-top:.5cqw;border:.25cqw solid #2b2320;border-radius:99px;background:#fff;overflow:hidden}.hs-plate u{display:block;height:100%;background:#6fdc8c}
 .hs-chest{position:absolute;left:81%;top:78%;width:15%;z-index:14}.hs-chest svg{display:block;width:100%;height:auto}
+.hs-lorebook{position:absolute;left:61%;top:52.5%;width:10.5%;z-index:30;transform:rotate(-5deg);transform-origin:50% 90%;filter:drop-shadow(0 .5cqw .4cqw rgba(30,12,0,.35))}.hs-lorebook svg{display:block;width:100%;height:auto;overflow:visible}
+.hs-lorebook .hs-btn{z-index:2;left:62%;bottom:92%;font-size:1.7cqw;padding:.3cqw 1.4cqw}
+.hs-newdot{position:absolute;right:-4%;top:-6%;width:3.2cqw;height:3.2cqw;border:.4cqw solid #fff3c9;border-radius:50%;background:#e8453c;box-shadow:0 0 1.2cqw rgba(232,69,60,.8);animation:hs-nudge 3.2s ease-in-out infinite}
 .hs-giftbox{position:absolute;left:.8%;bottom:1%;z-index:28;width:17%;min-width:56px;padding:0;border:0;background:none;filter:drop-shadow(0 .8cqw .5cqw rgba(30,12,0,.5))}
 .hs-giftbox img{display:block;width:100%;height:auto;transform-origin:50% 100%}.hs-giftbox:hover{filter:drop-shadow(0 0 1.4cqw #ffd36e)}
 .hs-giftbox i{position:absolute;right:-6%;top:-10%;display:flex;align-items:center;justify-content:center;min-width:max(18px,3.8cqw);height:max(18px,3.8cqw);padding:0 .6cqw;border:.35cqw solid #2b2320;border-radius:99px;background:#ffd36e;font-style:normal;font-weight:700;font-size:max(11px,2.2cqw)}
@@ -118,6 +121,7 @@ body.hs-lock{overflow:hidden}
 .hs-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 4px 8px}
 .hs-help{margin:0 0 8px;font:700 17px Caveat,cursive}
 .hs-tab{padding:7px 13px;border:3px solid #2b2320;border-radius:12px;background:#fff;font-weight:700;font-size:13.5px}.hs-tab.hs-on{background:#ffd36e}
+.hs-sub{margin:12px 0 6px;font:700 15px Fredoka,sans-serif;color:#7a4a22}
 .hs-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px}
 .hs-tile{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:6px 4px;border:3px solid #2b2320;border-radius:12px;background:#fff;font-size:11px;font-weight:600;line-height:1.15;text-align:center}
 .hs-tile.hs-on{background:#ffd36e;box-shadow:0 0 0 3px #ffd36e}

@@ -68,7 +68,7 @@ const KITCHEN = [   // id, naam, level, breedte in %, startplaats [x, onderkant]
   { id: 'n-kast2', name: 'Eiken kastje', level: 4, w: 14, at: [93, 92], max: 2 },
   { id: 'n-kast3', name: 'Berken kastje', level: 8, w: 14, at: [93, 92], max: 2 },
   { id: 'n-kast4', name: 'Rotan kastje', level: 12, w: 14, at: [93, 92], max: 2 },
-  { id: 'n-kast5', name: 'Donker lederen kastje', level: 1, w: 14, at: [93, 92], max: 2 },
+  { id: 'n-kast5', name: 'Donker lederen kastje', level: 1, drop: true, w: 14, at: [93, 92], max: 2 },
   { id: 'r-rek1', name: 'Eiken boekenrek', level: 1, w: 20, at: [66, 76], max: 2 },
   { id: 'r-rek2', name: 'Crème boekenrek', level: 1, w: 19, at: [66, 76], max: 2 },
   { id: 'r-rek3', name: 'Vakkenrek', level: 1, w: 20, at: [66, 76], max: 2 },
@@ -130,6 +130,12 @@ const KITCHEN = [   // id, naam, level, breedte in %, startplaats [x, onderkant]
   { id: 'a-tafel7', name: 'Notenhouten tafel', level: 1, drop: true, w: 40, at: [58, 95] },
   { id: 'a-stoel7', name: 'Notenhouten armstoel', level: 1, drop: true, w: 10.5, at: [46, 90], max: 4 },
   { id: 'a-stoel6', name: 'Ronde armstoel', level: 30, w: 10.5, at: [46, 90], max: 4 },
+  { id: 'z-pilea1', name: 'Pannenkoekplantje', level: 1, w: 6.5, at: [14, 92], max: 4 },       // 🪴 Plant & co: in every room, anywhere (z-)
+  { id: 'z-monstera1', name: 'Gatenplant', level: 1, w: 13, at: [10, 92], max: 4 },
+  { id: 'z-calathea1', name: 'Pauwenplant', level: 1, w: 10.5, at: [90, 92], max: 4 },
+  { id: 'z-lamp1', name: 'Staande lamp', level: 1, w: 7, at: [8, 92], max: 3 },
+  { id: 'z-kaars1', name: 'Kaarsenschaal', level: 1, w: 9, at: [50, 80], max: 3 },
+  { id: 'z-bloem1', name: 'Droogbloemen', level: 1, w: 8, at: [60, 80], max: 3 },
   { id: 'c-kast1', name: 'Collectiekast', level: 1, w: 20, at: [13, 77] },
   { id: 'u-bstoel3', name: 'Groene bureaustoel', level: 1, w: 18.5, at: [51, 84] },
   { id: 'u-bstoel2', name: 'Leren directiestoel', level: 15, w: 18.5, at: [51, 84] },
@@ -170,7 +176,7 @@ const furnZ = (room, y) => { const feet = CHAR_POS[room][1] + CHAR_POS[room][2];
   return y > feet ? Math.min(29, 21 + Math.ceil((y - feet) / 1.5)) : Math.max(6, Math.min(19, Math.round((y - 70) / 2) + 6)); };
 const ROBE_RATIO = [1.635, 0.694, 1.204, 1.465, 1.473, 1.576];          // height / width of the three wardrobes
 const BEDS = [[1, 'Houten bed', 1, 30], [2, 'Donzen bed', 11, 40], [3, 'Hemelbed', 36, 41], [4, '🎄 Kerstbed', 1, 42],
-  [5, 'Gotisch bed', 8, 37], [6, 'Hotelbed', 14, 42], [7, 'Maanbed', 20, 39]];   // nr, naam, level, breedte in %
+  [5, 'Gotisch bed', 8, 37, true], [6, 'Hotelbed', 14, 42], [7, 'Maanbed', 20, 39], [8, 'Rood gebreid bed', 8, 41]];   // nr, naam, level, breedte in %; true = een vondst uit quests (het gotische bed): het nieuwe bed 8 nam zijn plaats in de levels in
 const WIN_X = { eetkamer: 50, living: 48.5, bureau: 32.5, slaapkamer: 49.5, keuken: 45 };   // middle of the window, % of the room
 const CHAR_POS = { eetkamer: [85, 36, 54], living: [50, 36, 56], bureau: [51, 33, 52], slaapkamer: [37, 38, 55], keuken: [61, 33, 55] }; // x, top, height (%)
 const HAARDEN = [[1, 'Bakstenen haard', 1], [2, 'Natuurstenen haard', 18], [3, 'Witte sierhaard', 40]];   // nr, naam, level
@@ -277,6 +283,7 @@ const found = uid => new Set(F.rows[uid] || []);
 function findName(ref){
   if (FIND_NAMES[ref]) return FIND_NAMES[ref];
   const k = KITCHEN.find(x => x.id === ref); if (k) return k.name;
+  if (/^bed\d+$/.test(ref) && BEDS[+ref.slice(3) - 1]) return BEDS[+ref.slice(3) - 1][1];
   if (ref.startsWith('rug')) return RUGS[+ref.slice(3)][1];
   const f = FLOORS.find(x => 'floor-' + x.id === ref); return f ? f.name.replace('✨ ', '') : ref;
 }
@@ -315,7 +322,7 @@ function freshHome(uid){
   if (l.wall && ROOM_WALLS.some(w => w.id === l.wall)) home.rooms.living.wall = l.wall;
   if (l.win) home.rooms.living.win = winClean(l.win);
   const put = (room, id, x, y, f = 1) => { const k = furnOf(id), at = k && k.at; if (k && !k.drop && k.level > lvl) return; home.rooms[room].items.push(place(id, x !== undefined ? x : at[0], y !== undefined ? y : at[1], 1, f)); };
-  put('living', 'boom'); put('living', 'sofa'); put('living', 't-tafel1'); home.rooms.living.items.push(place('deco', 33, 96));
+  put('living', 'boom'); put('living', 'sofa'); put('living', 't-tafel1'); home.rooms.living.items.push(place('z-pilea1', 33, 96));
   put('eetkamer', 'd-buffet1');
   const set = lvl >= 2 ? ['k-tafel', 'k-stoel'] : ['a-tafel1', 'a-stoel1'];
   put('eetkamer', set[0]); put('eetkamer', set[1], 46, 90); put('eetkamer', set[1], 70, 90, -1);
@@ -356,7 +363,7 @@ function cleanHome(raw, uid){
       rug: RUGS[s.rug] ? +s.rug : d.rug,
       lights: { plekken: only(L.plekken, LG_ROOMS[r]) || [], kleuren: only(L.kleuren, Object.keys(XL_COLORS)) || d.lights.kleuren, aantal: oneOf(L.aantal, LG_AMOUNT.map(a => a[0]), 'gezellig'), stijl: oneOf(L.stijl, LG_STYLES.map(a => a[0]), 'twinkel') },
       items: (Array.isArray(s.items) ? s.items : []).filter(i => i && typeof i.id === 'string' && knownItem(i.id)).slice(0, 40)
-        .map(i => ({ id: i.id, x: num(i.x, 0, 100, 50), y: num(i.y, 0, 100, 80), s: num(i.s, .4, 3, 1), f: i.f === -1 ? -1 : 1 })),
+        .map(i => ({ id: i.id === 'deco' ? 'z-pilea1' : i.id, x: num(i.x, 0, 100, 50), y: num(i.y, 0, 100, 80), s: num(i.s, .4, 3, 1), f: i.f === -1 ? -1 : 1 })),
     };
   }
   const sleep = home.rooms.slaapkamer.items;                      // a house saved before the bed could move: it stands where it always stood
@@ -418,8 +425,19 @@ function visible(uid, id){
 
 /* ---------- drawing a room ---------- */
 const svg = (vb, body) => `<svg viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+/* the Kroniek lies on the desk: tap it and the Lore book opens (it is part of the room, not something you can move or lose) */
+const loreFresh = () => { try { return loreNewItems().length > 0; } catch (e) { return false; } };
+const loreBookSvg = () => svg('0 0 120 106', `<defs><linearGradient id="lbk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a2f3b"/><stop offset="1" stop-color="#4d1721"/></linearGradient></defs>
+  <ellipse cx="62" cy="99" rx="54" ry="5.5" fill="rgba(0,0,0,.28)"/>
+  <rect x="15" y="15" width="98" height="82" rx="5" fill="#f3e3bd" stroke="#2b2320" stroke-width="4.5"/><path d="M104 22v70M108 24v68M19 91h86" stroke="#c9b283" stroke-width="1.6" fill="none"/>
+  <rect x="6" y="6" width="98" height="82" rx="6" fill="url(#lbk)" stroke="#2b2320" stroke-width="4.5"/>
+  <rect x="6" y="6" width="13" height="82" rx="6" fill="#2d0b10" opacity=".5"/><path d="M19 22v58M12 26h14M12 44h14M12 62h14" stroke="#e5b44c" stroke-width="2.2" fill="none" opacity=".9"/>
+  <rect x="27" y="14" width="70" height="66" rx="3" fill="none" stroke="#e5b44c" stroke-width="2.4"/><rect x="30.5" y="17.5" width="63" height="59" rx="2" fill="none" stroke="#e5b44c" stroke-width="1" opacity=".7"/>
+  <circle cx="62" cy="37" r="13" fill="rgba(0,0,0,.28)" stroke="#e5b44c" stroke-width="2.4"/><path d="M52 36q5-4 10 0 5-4 10 0v9q-5-3-10 0-5-3-10 0z" fill="#f6d37c" stroke="#a8741c" stroke-width="1.4" stroke-linejoin="round"/><path d="M62 36v9" stroke="#a8741c" stroke-width="1.4"/>
+  <text x="62" y="68" text-anchor="middle" font-family="Chewy, Fredoka, sans-serif" font-size="13" letter-spacing="1" fill="#f6d37c" stroke="#2d0b10" stroke-width=".6">LORE</text>
+  <path d="M82 88v15l5.5-4.5L93 103V88z" fill="#c4413b" stroke="#2b2320" stroke-width="3" stroke-linejoin="round"/>`);
 const chestSvg = () => svg('0 0 120 80', `<path d="M8 34q0-28 52-28t52 28z" fill="#a8672f" stroke="#2b2320" stroke-width="4.5"/><rect x="8" y="34" width="104" height="42" rx="4" fill="#8a5527" stroke="#2b2320" stroke-width="4.5"/><path d="M30 12v64M90 12v64" stroke="#d8b25a" stroke-width="8"/><rect x="50" y="30" width="20" height="20" rx="3" fill="#ffd24a" stroke="#2b2320" stroke-width="3"/>`);
-const bedOk = (uid, n) => n !== 4 || hasAdvent(uid, 'bed');
+const bedOk = (uid, n) => n === 5 ? (F.broken || !F.at || found(uid).has('bed5')) : n !== 4 || hasAdvent(uid, 'bed');
 const findItem = (home, room, test) => home.rooms[room].items.find(i => test(i.id));
 function robeBox(home){
   const it = findItem(home, 'slaapkamer', id => id.startsWith('w-'));
@@ -471,7 +489,8 @@ function fixtures(uid, home, room, o){
     const temp = getTemporaryTitles(uid).map(x => x.icon).join('');
     const worn = getWornTitle(uid);
     out += `<div class="hs-plate ${live(o) ? 'hs-clk' : ''}" ${tap(o, 'progress', 'Voortgang')}><b>${escapeHtml(u.displayName || '')} ${temp}</b>${worn ? `<em>「${escapeHtml(worn.text)}」</em>` : ''}<span>Level ${level.level} · ${escapeHtml(level.title)}</span><i><u style="width:${level.progressPct}%"></u></i></div>
-      <div class="hs-chest ${live(o) ? 'hs-clk' : ''}" ${tap(o, 'inventory', 'Schatkist: inventaris')}>${chestSvg()}${live(o) ? '<em class="hs-label">Schatkist</em>' : ''}</div>`;
+      <div class="hs-chest ${live(o) ? 'hs-clk' : ''}" ${tap(o, 'inventory', 'Schatkist: inventaris')}>${chestSvg()}${live(o) ? '<em class="hs-label">Schatkist</em>' : ''}</div>
+      <div class="hs-lorebook ${live(o) ? 'hs-clk' : ''}" ${tap(o, 'kroniek', 'De Kroniek: lees de Lore')}>${loreBookSvg()}${live(o) ? '<em class="hs-btn hs-above">📖 Kroniek</em>' : ''}${live(o) && mine && loreFresh() ? '<i class="hs-newdot"></i>' : ''}</div>`;
   }
   return out;
 }
@@ -628,7 +647,7 @@ function yardHtml(inner){
   return `<div class="hs-yard ${night ? 'hs-night' : ''}"><div class="hs-sky">${stars}${night ? '' : cloud(58, 12, 4) + cloud(20, 64, 21)}</div><div class="hs-orb" title="${night ? 'Maan' : 'Zon'}">${orb}</div>${grass}${inner}</div>`;
 }
 function mailboxHtml(uid){
-  const mine = uid === me(), fresh = mine && mailUnread(), post = mine && !!myLetter();
+  const mine = uid === me(), fresh = mine && mailUnread(), post = mine && mailHasPost();
   return `<button type="button" class="hs-mailbox ${fresh ? 'hs-new' : ''}" data-hs="mail" aria-label="Brievenbus">${fresh ? '<em class="hs-mailsay">💌 Je hebt post!<br>Tik mij open</em>' : ''}${svg('0 0 80 112', `<rect x="34" y="70" width="12" height="40" fill="#7a4d27" stroke="#2b2320" stroke-width="3"/><path d="M8 74V38Q8 12 40 12T72 38V74Z" fill="#c9262c" stroke="#2b2320" stroke-width="4"/><path d="M12 30Q18 16 40 16T68 30Q56 24 40 24T12 30Z" fill="#fff"/><rect x="21" y="44" width="38" height="7" rx="3.5" fill="#2b2320"/>${post ? '<path d="M24 36h32v14H24z" fill="#fff6dc" stroke="#2b2320" stroke-width="2.5"/><path d="M24 36l16 9 16-9" fill="none" stroke="#2b2320" stroke-width="2.5"/>' : ''}<path d="M66 40V14h12v9H66" fill="#ffd24a" stroke="#2b2320" stroke-width="3"/>`)}<small>Brievenbus</small></button>`;
 }
 function houseHtml(uid, home){
@@ -680,6 +699,7 @@ function openCollection(uid){
   const furn = k => [k.name, `<img src="${ART(k.id)}" alt="">`, got.has(k.id)], thing = id => [FIND_NAMES[id], `<img src="${ART(id)}" alt="">`, got.has(id)];
   const groups = [['🍳 Landelijke keuken', KITCHEN.filter(k => k.drop && k.id.startsWith('l-')).map(furn)], ['☕ Koffiezets', FINDS.filter(id => id.startsWith('koffie')).map(thing)], ['🍽️ Eetkamer (zeldzaam)', KITCHEN.filter(k => k.drop && k.id.startsWith('a-')).map(furn)], ['🚩 Rebellievlag (zeldzaam)', FINDS.filter(id => id.startsWith('vlag')).map(thing)],
     ['🗄️ Dressoirs en kasten', KITCHEN.filter(k => k.drop && k.id.startsWith('d-')).map(furn)],
+    ['🖤 Gotisch (zeldzaam)', [[BEDS[4][1], `<img src="${ART('bed5')}" alt="">`, got.has('bed5')], ...KITCHEN.filter(k => k.drop && k.id.startsWith('n-')).map(furn)]],
     ['🪑 Bureaustoel', KITCHEN.filter(k => k.drop && k.id.startsWith('u-')).map(furn)],
     ['🟥 Tapijten', RUGS.filter(x => x[3]).map(([n, label]) => [label, `<img src="${ART('rug' + n)}" alt="">`, got.has('rug' + n)])],
     ['🪵 Vloeren', FLOORS.filter(f => f.drop).map(f => [f.name.replace('✨ ', ''), `<i style="background:${attrSafe(f.css)};background-size:cover"></i>`, got.has('floor-' + f.id)])]];
@@ -706,13 +726,15 @@ function openCoasters(uid){
 }
 
 /* ---------- 🎨 decorating: only this room · 3 main buttons · below them only what belongs here ---------- */
-const GROUPS = [['kamer', '🎨', 'Kamer'], ['meubels', '🪑', 'Meubels'], ['spullen', '📦', 'Spullen']];
+const GROUPS = [['kamer', '🎨', 'Kamer'], ['meubels', '🪑', 'Meubels'], ['spullen', '🪴', 'Decoratie']];
 const ROOM_CATS = [['muur', 'Muur'], ['vloer', 'Vloer'], ['tapijt', 'Tapijt'], ['raam', 'Raam'], ['gordijn', 'Gordijn']];
-const STUFF_CATS = [['advent', 'Advent'], ['fotos', 'Fotokaders'], ['koffie', 'Koffiezets'], ['vlag', 'Vlag']];
+const STUFF_CATS = [['planten', 'Planten'], ['lampen', 'Lampen'], ['wandsier', 'Muurdecoratie'], ['anders', 'Andere decoratie'], ['advent', 'Advent']];
+/* what the Decoratie tabs hold: the z- pieces (any room, a few of each) and the things found in quests / the calendar */
+const DECO_TABS = { planten: ['z-pilea1', 'z-monstera1', 'z-calathea1'], lampen: ['z-lamp1'], anders: ['z-kaars1', 'z-bloem1'] };
 const FURN_CATS = {
-  living: [['zetel', 'Zetel'], ['salon', 'Salontafel'], ['haard', 'Haard'], ['boom', 'Kerstboom'], ['rek', 'Boekenrek'], ['plank', 'Wandplank'], ['deco', 'Plant & co']],
-  slaapkamer: [['bed', 'Bed'], ['robe', 'Kleerkast'], ['nacht', 'Nachtkastje'], ['plank', 'Wandplank'], ['deco', 'Plant & co']],
-  bureau: [['desk', 'Bureau'], ['bstoel', 'Bureaustoel'], ['collectie', 'Collectie'], ['trofee', 'Trofeeën'], ['bord', 'Bierbord'], ['rek', 'Boekenrek'], ['plank', 'Wandplank'], ['deco', 'Plant & co']],
+  living: [['zetel', 'Zetel'], ['salon', 'Salontafel'], ['haard', 'Haard'], ['boom', 'Kerstboom'], ['rek', 'Boekenrek'], ['plank', 'Wandplank']],
+  slaapkamer: [['bed', 'Bed'], ['robe', 'Kleerkast'], ['nacht', 'Nachtkastje'], ['plank', 'Wandplank']],
+  bureau: [['desk', 'Bureau'], ['bstoel', 'Bureaustoel'], ['collectie', 'Collectie'], ['trofee', 'Trofeeën'], ['bord', 'Bierbord'], ['rek', 'Boekenrek'], ['plank', 'Wandplank']],
   eetkamer: [['tafel', 'Tafel'], ['stoel', 'Stoelen'], ['buffet', 'Pronkkast'], ['laag', 'Dressoir'], ['plank', 'Wandplank']],
   keuken: [['fornuis', 'Fornuis'], ['aanrecht', 'Aanrecht'], ['koelkast', 'Koelkast'], ['spoel', 'Spoelbak'], ['hang', 'Hangkast'], ['oven', 'Ovenkast'], ['zit', 'Zithoek'], ['tafel', 'Tafel'], ['stoel', 'Stoelen']],
 };
@@ -745,11 +767,9 @@ function catIcon(home, room, key){
   if (key === 'bed') return img(ART('bed' + (home.bed || 1)));
   if (key === 'boom') return xtSvg(xtSaved(uid));
   if (key === 'desk') return img(FURNITURE_IMAGES[deskId(uid, home)] || FURNITURE_IMAGES.desk1);
-  if (key === 'deco') return decoOf(uid, home).svg;
   if (key === 'advent') return img(ART('doos-' + (/atti/i.test((findUser(uid) || {}).displayName || '') ? 'atti' : 'gewoon')));
-  if (key === 'fotos'){ const x = myPhotos(uid)[0]; return x ? thingArt(x, uid) : '<span class="hs-none">🖼️</span>'; }
-  if (key === 'koffie') return img(ART('koffie1'));
-  if (key === 'vlag') return img(ART('vlag1'));
+  if (key === 'wandsier'){ const x = myPhotos(uid)[0]; return x ? thingArt(x, uid) : img(ART('vlag1')); }
+  if (DECO_TABS[key]) return img(ART(DECO_TABS[key][0]));
   const list = furnList(room, key), placed = r.items.find(i => list.some(k => k.id === i.id));
   return img(furnPic(uid, placed ? placed.id : list[0].id));
 }
@@ -774,24 +794,30 @@ function catBody(home, room){
   if (tab === 'zetel') return help('Kies je zetel en sleep hem waar je wil.') + tiles(SOFAS.map(([n, name, lv]) => ({ attr: act('sofa', n), on: home.sofa === n && has('sofa'), art: pv(sofaSrc(n)), name, lock: levelLock(uid, lv) })));
   if (tab === 'haard') return tiles([{ attr: act('haard', 0), on: !home.haard, art: none, name: 'Geen haard', lock: '' }, ...HAARDEN.map(([n, name, lv]) => ({ attr: act('haard', n), on: home.haard === n, art: pv(ART('haard' + n)), name, lock: levelLock(uid, lv) }))]);
   if (tab === 'bed') return help('Kies je bed en sleep het waar je wil.') + tiles([{ attr: act('bed', 0), on: !home.bed, art: none, name: 'Geen bed', lock: '' },
-    ...BEDS.filter(b => b[0] !== 4 || adOwned(uid).includes('bed')).map(([n, name, lv]) => ({ attr: act('bed', n), on: home.bed === n, art: pv(ART('bed' + n)), name, lock: n === 4 ? '' : levelLock(uid, lv) }))]);
+    ...BEDS.filter(b => b[0] !== 4 || adOwned(uid).includes('bed')).map(([n, name, lv, , drop]) => ({ attr: act('bed', n), on: home.bed === n, art: pv(ART('bed' + n)), name, lock: n === 4 ? '' : drop ? (found(uid).has('bed' + n) ? '' : '🎁 uit quests') : levelLock(uid, lv) }))]);
   if (tab === 'boom') return `${has('boom') ? '' : `<p style="margin:0 0 10px"><button type="button" class="hs-pill" ${act('boomback', 1)}>🎄 Boom terugzetten</button></p>`}
     <p class="hs-help">Je lichtjes, ballen en piek kies je bij je boom. De anderen kunnen je er hun ster voor geven.</p><p><button type="button" class="hs-pill hs-xmas" ${act('treeopen', 1)}>🎄 Versier je boom</button></p>`;
   if (tab === 'desk') return help('Kies je bureau. Tik buiten het inrichten op je bureau om je titel te kiezen.')
     + tiles([...DESK_LEVELS.filter(d => FURNITURE_IMAGES[d.id]).map(d => ({ attr: act('desk', d.id), on: has('desk') && deskId(uid, home) === d.id, art: pv(FURNITURE_IMAGES[d.id]), name: d.name, lock: levelLock(uid, d.minLevel) })),
       ...(APP_DATA.roomFurnitureItems || []).filter(x => x.slot === 'desk' && !x.isStarter && FURNITURE_IMAGES[x.id]).map(x => ({ attr: act('desk', x.id), on: has('desk') && deskId(uid, home) === x.id, art: pv(FURNITURE_IMAGES[x.id]), name: x.name, lock: roomFurnitureOwned(x.id) ? '' : '🎁 uit quests' }))])
     + `<p style="margin:12px 0 0"><button type="button" class="hs-pill" ${act('title', 1)}>🪪 Kies je titel</button></p>`;
-  if (tab === 'deco') return help('Eentje tegelijk. Sleep het waar je wil.') + tiles(DECO_LEVELS.map(d => ({ attr: act('deco', d.id), on: has('deco') && decoOf(uid, home).id === d.id, art: `<span class="hs-pv">${d.svg}</span>`, name: d.name, lock: levelLock(uid, d.minLevel) })));
+  const furnTiles = ids => ids.map(id => { const k = furnOf(id), n = r.items.filter(i => i.id === id).length;
+    return { attr: act('furn', id), on: !!n, art: pv(ART(id)), name: k.name, lock: furnLock(uid, k), note: n ? `✓ ${n}×` : '' }; });
+  const thingTiles = (ids, lockText) => ids.map(id => ({ attr: act('thing', id), on: used.has(id), art: `<span class="hs-pv">${thingArt(id, uid)}</span>`, name: thingName(id), lock: AD_PHOTOS.includes(id) || found(uid).has(id) ? '' : lockText(id), note: used.has(id) ? '✓' : '' }));
+  if (tab === 'planten') return help('Zet ze in elke kamer en sleep ze waar je wil. Je mag er een paar van elk zetten.') + tiles(furnTiles(DECO_TABS.planten));
+  if (tab === 'lampen') return help('Een staande lamp voor in elke kamer. Sleep hem waar je wil.') + tiles(furnTiles(DECO_TABS.lampen));
+  if (tab === 'wandsier'){
+    const frames = myPhotos(uid), flags = FINDS.filter(id => id.startsWith('vlag'));
+    return help('Hang ze aan de muur of zet ze op een kast. Fotokaders kom je tegen in de adventskalender, de vlag is een zeldzame vondst van de Rebellion Quests.')
+      + (frames.length ? `<h5 class="hs-sub">🖼️ Fotokaders</h5>` + tiles(thingTiles(frames, () => '')) : '')
+      + `<h5 class="hs-sub">🚩 Vlag</h5>` + tiles(thingTiles(flags, () => '🚩 zeldzaam, uit Rebellion'));
+  }
+  if (tab === 'anders') return help('Kaarsen, droogbloemen en wat je nog vindt: zet ze waar je wil.') + tiles(furnTiles(DECO_TABS.anders))
+    + `<h5 class="hs-sub">☕ Koffiezets (uit quests)</h5>` + tiles(thingTiles(FINDS.filter(id => id.startsWith('koffie')), () => '🎁 uit quests'));
   if (tab === 'advent'){
     const things = boxThings(uid, home);
     return help('Tik op iets om het te zetten en sleep het waar je wil.') + `<div class="hs-box">${things.map(ref => `<button type="button" class="hs-boxthing" ${act('add', ref)} title="${escapeHtml(thingName(ref))}" aria-label="${escapeHtml(thingName(ref))} plaatsen">${thingArt(ref, uid)}</button>`).join('') || `<span class="hs-empty">${adOwned(uid).length ? 'Alles staat ergens in huis.' : 'Open deurtjes in de adventskalender en je doos vult zich.'}</span>`}</div>`
       + (myLetter() && adOwned(uid).some(x => x.startsWith('gift_')) ? `<p style="margin:10px 0 0"><button type="button" class="hs-pill" ${act('letter', 1)}>💌 Briefje bij mijn cadeau</button></p>` : '');
-  }
-  if (tab === 'fotos' || tab === 'koffie' || tab === 'vlag'){
-    const list = tab === 'fotos' ? myPhotos(uid) : FINDS.filter(id => id.startsWith(tab));                     // photos: only the ones you have, the others are a surprise
-    if (!list.length) return help('Hier heb je nog niets van.');
-    return help(tab === 'fotos' ? 'Hang ze aan de muur of zet ze op een kast.' : tab === 'vlag' ? 'Een zeldzame vondst van de Rebellion Quests. Zet hem waar je wil.' : 'Zet je koffiezet op een kast of het aanrecht.')
-      + tiles(list.map(id => ({ attr: act('thing', id), on: used.has(id), art: `<span class="hs-pv">${thingArt(id, uid)}</span>`, name: thingName(id), lock: tab === 'fotos' || found(uid).has(id) ? '' : tab === 'vlag' ? '🚩 zeldzaam, uit Rebellion' : '🎁 uit quests', note: used.has(id) ? '✓' : '' })));
   }
   const list = furnList(room, tab), max = list[0].max;
   return help(FILLS[tab] || (max ? `Tik om te zetten, sleep om te schuiven. Je mag er ${max} zetten.` : 'Tik om te zetten, sleep om te schuiven.'))
@@ -1001,6 +1027,7 @@ function action(name, el){
   if (name === 'desk') return openRoomDeskModal('title');
   if (name === 'progress') return openRoomProgressModal(uid);
   if (name === 'inventory') return openRoomInventoryModal(uid);
+  if (name === 'kroniek') return openKroniek();
   if (name === 'collection') return openCollection(uid);
   if (name === 'trophies') return openTrophies(uid);
   if (name === 'coasters') return openCoasters(uid);
