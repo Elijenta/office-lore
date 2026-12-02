@@ -6541,6 +6541,14 @@
   .ad-stuff.noted{pointer-events:auto;cursor:pointer}.ad-stuff.noted:after{content:"💌";position:absolute;right:-18%;top:-16%;font-size:2.4cqw;filter:drop-shadow(0 0 .6cqw #ffe27a)}
   @container (max-width:640px){.ad-stuff.noted:after{font-size:4.4cqw}}
   .ad-box button.ad-note{display:block;margin:0 0 8px;padding:6px 13px;border:3px solid #2b2320;border-radius:99px;background:#fff1c9;color:#2b2320;font-weight:700;font-size:13px}
+  .mail-compose{text-align:left}.mail-compose h3{text-align:center}.mc-hint{margin:0 0 8px;font-size:14px;text-align:center}
+  .mc-to{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px}
+  .mc-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border:3px solid #2b2320;border-radius:99px;background:#fff;font:700 14px Fredoka,sans-serif;color:#2b2320;cursor:pointer;transition:.15s}
+  .mc-chip[aria-pressed="true"]{background:#ffd36e;box-shadow:0 0 0 3px #fff3c9,0 0 0 5px #b3342f}.mc-chip[aria-pressed="true"] span:after{content:" ✓"}
+  .mc-all{padding:6px 14px;background:#fff6dc}
+  .mail-compose textarea{width:100%;resize:vertical;min-height:130px;font:600 17px/1.5 'Caveat',Fredoka,cursive;background:#fffdf3;border:3px solid #2b2320;border-radius:12px;padding:10px 12px}
+  .mc-count{text-align:right;font-size:12px;opacity:.7;margin:2px 4px 6px}.mc-err{min-height:18px;margin:6px 0 0;color:#b3342f;font-weight:700;font-size:14px;text-align:center}
+  .mail-reply{text-align:center;margin:-2px 0 10px}.mail-reply .btn{padding:6px 14px;font-size:14px}
   .sint-card{text-align:center}.sint-card img.sint{width:150px;height:auto}.sint-card h3{margin:6px 0}.sint-card .gift{display:flex;justify-content:center;margin:6px 0}.sint-card .gift img,.sint-card .gift svg{width:170px;height:auto;max-height:170px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,214,110,.9));animation:ad-pop .6s cubic-bezier(.3,1.6,.5,1)}
   .ad-drawer>button.sint-go{background:#ff9b8c}
   @media (prefers-reduced-motion:reduce){.xm-sint,.xm-sint .body,.xm-sint img,.xm-sint .say{animation:none!important}.xm-sint{transform:translateX(50cqw)}}
@@ -17526,12 +17534,18 @@ function loadMail(){
   return MAIL.busy;
 }
 /* new post lies open on top; what you have read stays in the mailbox under "Oude brieven", so you can always read it again */
-const noteHtml = n => `<div class="sint-letter"><p style="white-space:pre-line">${escapeHtml(n.body)}</p>${n.sender ? `<span>— ${escapeHtml(n.sender)}</span>` : ''}</div>`;
+/* who a note is from: the real name from the app when known (notes sent in the app), else the text the sender signed with */
+const mailFromName = n => { const u = n.from && findUser(n.from); return u ? u.displayName : (n.sender || ''); };
+const noteHtml = n => {
+  const from = mailFromName(n), canReply = n.from && n.from !== STATE.activeUser && findUser(n.from);
+  return `<div class="sint-letter"><p style="white-space:pre-line">${escapeHtml(n.body)}</p>${from ? `<span>— ${escapeHtml(from)}${n.all ? ' · voor jullie allebei' : ''}</span>` : ''}</div>`
+    + (canReply ? `<div class="mail-reply"><button type="button" class="btn btn-secondary" onclick="openMailCompose(['${escapeJs(n.from)}'])">↩ Antwoord aan ${escapeHtml(findUser(n.from).displayName)}</button></div>` : '');
+};
 const noteDay = n => new Date(n.at).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
 function notesHtml(seen){
   const fresh = myNotes().filter(n => !seen.has(n.id)), old = myNotes().filter(n => seen.has(n.id));
   return fresh.map(noteHtml).join('')
-    + (old.length ? `<div class="mail-old"><h4>📚 Oude brieven <small>${old.length}</small></h4>${old.map((n, i) => `<details ${!fresh.length && !myLetter() && i === 0 ? 'open' : ''}><summary>💌 ${n.sender ? 'Van ' + escapeHtml(n.sender) + ' · ' : ''}${noteDay(n)}</summary>${noteHtml(n)}</details>`).join('')}</div>` : '');
+    + (old.length ? `<div class="mail-old"><h4>📚 Oude brieven <small>${old.length}</small></h4>${old.map((n, i) => `<details ${!fresh.length && !myLetter() && i === 0 ? 'open' : ''}><summary>💌 ${mailFromName(n) ? 'Van ' + escapeHtml(mailFromName(n)) + ' · ' : ''}${noteDay(n)}</summary>${noteHtml(n)}</details>`).join('')}</div>` : '');
 }
 function letterHtml(){
   const text = myLetter();
@@ -17556,7 +17570,65 @@ async function openMailbox(){
   const seen = notesReadSet();                       // what you had read before you opened it: the rest is new
   mailRead();
   openModal(`<div class="sint-card"><h3>📬 Mijn brievenbus</h3>${letterHtml() + notesHtml(seen) || (MAIL.failed ? '<p>Je post kon nu niet geladen worden. Probeer het zo nog eens.</p>' : '<p>Geen post vandaag.</p>')}
-    <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button></div></div>`);
+    <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button><button type="button" class="btn btn-primary" onclick="openMailCompose()">✍️ Post versturen</button></div></div>`);
+}
+
+/* ---------- ✍️ send each other post (0117): to one person, or to everyone else at once ----------
+   The sender and the check who may receive it are done by the database; the text is only ever shown to the people it is meant for. */
+const MAIL_ERRORS = ['Leeg briefje', 'Te lang', 'Kies iemand', 'Je hebt vandaag al veel post'];
+function mailRecipients(){ return (APP_DATA.users || []).filter(u => u.id !== STATE.activeUser); }
+/* preselect: an array of user ids (e.g. to reply), or nothing. Also the entry point for a button elsewhere (a desk, ...). */
+function openMailCompose(preselect){
+  if (!STATE.activeUser) return;
+  const others = mailRecipients(), pre = new Set(Array.isArray(preselect) ? preselect : []);
+  if (!others.length){ showQuestToast('<b>✍️ Niemand om naar te sturen</b>'); return; }
+  openModal(`<div class="sint-card mail-compose">
+    <h3>✍️ Post versturen</h3>
+    <p class="mc-hint">Aan wie? Kies één persoon, of iedereen tegelijk.</p>
+    <div class="mc-to" role="group" aria-label="Aan wie">
+      ${others.map(u => `<button type="button" class="mc-chip" data-id="${escapeHtml(u.id)}" aria-pressed="${pre.has(u.id)}" onclick="mailComposeToggle(this)">${avatarHtml(u, 26)}<span>${escapeHtml(u.displayName)}</span></button>`).join('')}
+      ${others.length > 1 ? `<button type="button" class="mc-chip mc-all" onclick="mailComposeAll()">👥 ${others.length === 2 ? 'Allebei' : 'Iedereen'}</button>` : ''}
+    </div>
+    <textarea id="mc-body" class="input" rows="7" maxlength="1500" placeholder="Schrijf je briefje…" oninput="mailComposeCount()"></textarea>
+    <div class="mc-count"><span id="mc-count">0</span> / 1500</div>
+    <small class="sint-letter-note">🔒 Enkel wie je kiest kan het lezen. Een verstuurd briefje kan niet meer teruggehaald worden.</small>
+    <p class="mc-err" id="mc-err" role="alert"></p>
+    <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="openMailbox()">Terug</button><button type="button" class="btn btn-primary" id="mc-send" onclick="mailComposeSend()">💌 Versturen</button></div></div>`);
+  setTimeout(() => { const t = document.getElementById('mc-body'); if (t) t.focus(); }, 50);
+}
+function mailComposeToggle(btn){ btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }
+function mailComposeAll(){
+  const chips = [...document.querySelectorAll('.mail-compose .mc-chip[data-id]')], allOn = chips.every(c => c.getAttribute('aria-pressed') === 'true');
+  chips.forEach(c => c.setAttribute('aria-pressed', allOn ? 'false' : 'true'));
+}
+function mailComposeCount(){ const t = document.getElementById('mc-body'), c = document.getElementById('mc-count'); if (t && c) c.textContent = t.value.length; }
+let mailSending = false;
+async function mailComposeSend(){
+  if (mailSending) return;
+  const err = document.getElementById('mc-err'), body = (document.getElementById('mc-body') || {}).value || '';
+  const to = [...document.querySelectorAll('.mail-compose .mc-chip[data-id][aria-pressed="true"]')].map(c => c.dataset.id);
+  const fail = msg => { if (err) err.textContent = msg; };
+  if (!to.length) return fail('Kies eerst aan wie je het wil sturen.');
+  if (!body.trim()) return fail('Schrijf eerst iets in je briefje.');
+  if (body.length > 1500) return fail('Je briefje is te lang (max 1500 tekens).');
+  mailSending = true; fail('');
+  const btn = document.getElementById('mc-send'); if (btn){ btn.disabled = true; btn.textContent = 'Versturen…'; }
+  try {
+    const { data, error } = await sb.rpc('send_my_mail', { p_to: to, p_body: body });
+    if (error || !data || !data.ok){
+      console.warn('send_my_mail failed (migration 0117 run?):', error && error.message);
+      const known = error && MAIL_ERRORS.find(m => (error.message || '').includes(m));
+      fail(known ? error.message : 'Versturen is niet gelukt. Probeer het zo nog eens.');
+      if (btn){ btn.disabled = false; btn.textContent = '💌 Versturen'; }
+      return;
+    }
+    const names = to.map(id => (findUser(id) || {}).displayName).filter(Boolean).join(' en ');
+    closeModal();
+    showQuestToast(`<b>💌 Verstuurd!</b><span>${escapeHtml(names ? 'Je briefje ligt in de brievenbus van ' + names + '.' : 'Je briefje is onderweg.')}</span>`);
+  } catch (e){
+    fail('Versturen is niet gelukt. Probeer het zo nog eens.');
+    if (btn){ btn.disabled = false; btn.textContent = '💌 Versturen'; }
+  } finally { mailSending = false; }
 }
 /* your present from the Sint keeps its note: tap it in your room, or use the button under your box */
 const myGift = () => adOwned(STATE.activeUser).find(ref => ref.startsWith('gift_'));

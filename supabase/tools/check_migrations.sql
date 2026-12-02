@@ -52,7 +52,8 @@ select * from (values
   (113, 'zeldzame vondsten',       to_regprocedure('public._house_roll(uuid,text)') is not null),
   (114, 'gotische vondsten',       exists (select 1 from public.house_items where id = 'bed5')),
   (115, 'persoonlijke post',       to_regclass('public.mail_notes') is not null),
-  (116, 'briefjes gelezen',        exists (select 1 from information_schema.columns where table_schema='public' and table_name='mail_notes' and column_name='read_at'))
+  (116, 'briefjes gelezen',        exists (select 1 from information_schema.columns where table_schema='public' and table_name='mail_notes' and column_name='read_at')),
+  (117, 'post versturen',          to_regprocedure('public.send_my_mail(uuid[],text)') is not null)
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)
