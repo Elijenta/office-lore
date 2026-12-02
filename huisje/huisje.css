@@ -138,7 +138,7 @@ body.hs-lock{overflow:hidden}
 .hs-boxthing{display:flex;align-items:center;justify-content:center;width:68px;height:68px;padding:4px;border:3px solid #2b2320;border-radius:12px;background:#fff6dc}.hs-boxthing img,.hs-boxthing svg{max-width:100%;max-height:100%}.hs-boxthing .ad-emoji{font-size:32px}
 .hs-empty{align-self:center;color:#ffe9b8;font:700 18px Caveat,cursive}
 .hs-float{position:absolute;z-index:70;display:flex;gap:5px;padding:4px;border:3px solid #2b2320;border-radius:99px;background:#fff6dc;box-shadow:0 3px 0 #2b2320;white-space:nowrap}
-.hs-float button{min-width:34px;height:34px;padding:0 8px;border:2px solid #2b2320;border-radius:99px;background:#fff;font-weight:700;font-size:15px;line-height:1}.hs-float .hs-weg{background:#ffb3a7;font-size:12.5px}
+.hs-float button{min-width:34px;height:34px;padding:0 8px;border:2px solid #2b2320;border-radius:99px;background:#fff;font-weight:700;font-size:15px;line-height:1}.hs-float .hs-weg{background:#ffb3a7;font-size:12.5px}.hs-float button.on{background:#ffd36e;box-shadow:inset 0 0 0 2px #2b2320}
 .hs-lgtitle{margin:0 0 8px;font:400 19px Chewy,cursive;color:#2b2320}
 .hs-xrow{margin:0 0 10px}.hs-xrow>b{display:block;margin-bottom:5px;font-size:13px}.hs-xrow .hs-tab{padding:6px 12px}.hs-xrow i{display:inline-block;width:13px;height:13px;margin-right:5px;border:2px solid #2b2320;border-radius:50%;vertical-align:-2px}
 @media (min-width:760px) and (orientation:landscape){

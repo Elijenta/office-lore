@@ -188,6 +188,8 @@ const furnZ = (room, y) => { const feet = CHAR_POS[room][1] + CHAR_POS[room][2];
 /* plants, lamps and the like (z-) stand anywhere: on the floor, but also on a shelf or on top of a cabinet. Up on the wall they stand in front of the furniture behind them, but still behind the character */
 const isDeco = id => id.startsWith('z-');
 const decoZ = (room, y) => y < 72 ? 19 : furnZ(room, y);
+/* you choose for yourself: 'v' = in front of everything that stands around it, 'a' = behind it (the bed, the cabinet, the sofa). Without a choice it follows its place */
+const decoLayer = (room, it) => it.o === 'v' ? 29 : it.o === 'a' ? 5 : (furnOf(it.id) || {}).wall ? 5 : decoZ(room, it.y);
 const ROBE_RATIO = [1.635, 0.694, 1.204, 1.465, 1.473, 1.576];          // height / width of the three wardrobes
 const BEDS = [[1, 'Houten bed', 1, 30], [2, 'Donzen bed', 11, 40], [3, 'Hemelbed', 36, 41], [4, '🎄 Kerstbed', 1, 42],
   [5, 'Gotisch bed', 8, 37, true], [6, 'Hotelbed', 14, 42], [7, 'Maanbed', 20, 39], [8, 'Rood gebreid bed', 8, 41]];   // nr, naam, level, breedte in %; true = een vondst uit quests (het gotische bed): het nieuwe bed 8 nam zijn plaats in de levels in
@@ -377,7 +379,7 @@ function cleanHome(raw, uid){
       rug: RUGS[s.rug] ? +s.rug : d.rug,
       lights: { plekken: only(L.plekken, LG_ROOMS[r]) || [], kleuren: only(L.kleuren, Object.keys(XL_COLORS)) || d.lights.kleuren, aantal: oneOf(L.aantal, LG_AMOUNT.map(a => a[0]), 'gezellig'), stijl: oneOf(L.stijl, LG_STYLES.map(a => a[0]), 'twinkel') },
       items: (Array.isArray(s.items) ? s.items : []).filter(i => i && typeof i.id === 'string' && knownItem(i.id) && !((furnOf(i.id) || {}).rooms && !furnOf(i.id).rooms.includes(r))).slice(0, 40)
-        .map(i => ({ id: i.id === 'deco' ? 'z-pilea1' : i.id, x: num(i.x, 0, 100, 50), y: num(i.y, 0, 100, 80), s: num(i.s, .4, 3, 1), f: i.f === -1 ? -1 : 1 })),
+        .map(i => ({ id: i.id === 'deco' ? 'z-pilea1' : i.id, x: num(i.x, 0, 100, 50), y: num(i.y, 0, 100, 80), s: num(i.s, .4, 3, 1), f: i.f === -1 ? -1 : 1, ...(isDeco(i.id) && (i.o === 'v' || i.o === 'a') ? { o: i.o } : {}) })),
     };
   }
   const sleep = home.rooms.slaapkamer.items;                      // a house saved before the bed could move: it stands where it always stood
@@ -561,7 +563,7 @@ function itemHtml(uid, home, room, it, i, o){
     return box('hs-furn hs-desk', width(47) + z(it.y), deskArtHtml(deskId(uid, home), '', '') + (mine ? btn('🪪 Titel', 'hs-desktag') : ''), mine ? tap(o, 'desk', 'Bureau: kies je titel') : '', 'Bureau');
   }
   if (it.id === 'deco'){ const d = decoOf(uid, home); return box('hs-furn hs-deco', width(13) + z(it.y), flip(d.svg), '', d.name); }
-  const k = furnOf(it.id), style = width(k.w) + (k.wall || it.id.startsWith('g-') ? 'z-index:5;' : isDeco(it.id) ? `z-index:${decoZ(room, it.y)};` : z(it.y)), pic = flip(img(furnPic(uid, it.id), k.name));
+  const k = furnOf(it.id), style = width(k.w) + (isDeco(it.id) ? `z-index:${decoLayer(room, it)};` : k.wall || it.id.startsWith('g-') ? 'z-index:5;' : z(it.y)), pic = flip(img(furnPic(uid, it.id), k.name));
   if (it.id.startsWith('g-')) return box('hs-furn', style, pic + coasterPins(uid) + btn('🍻 Bierviltjes', 'hs-under'), tap(o, 'coasters', 'Bierviltjes'), k.name);
   if (it.id.startsWith('p-')) return box('hs-furn', style, pic + btn('🏅 Trofeeën', 'hs-above'), tap(o, 'trophies', 'Trofeeën'), k.name);
   if (it.id.startsWith('c-')) return box('hs-furn', style, pic + btn('🏆 Collectie', 'hs-above'), tap(o, 'collection', 'Collectie'), k.name);
@@ -907,7 +909,7 @@ function placeTools(){
   if (!item) return;
   const sc = item.closest('.hs-scene'), it = draft().rooms[H.view].items[H.sel];
   if (!it) return;
-  sc.insertAdjacentHTML('beforeend', `<div class="hs-float"><button type="button" ${act('tool', 'small')} aria-label="Kleiner" title="Kleiner">➖</button><button type="button" ${act('tool', 'big')} aria-label="Groter" title="Groter">➕</button>${it.id === 'boom' || it.id === 'desk' ? '' : `<button type="button" ${act('tool', 'flip')} aria-label="Spiegelen" title="Spiegelen">⇋</button>`}<button type="button" class="hs-weg" ${act('tool', 'back')}>${isThing(it.id) ? '📦 In de doos' : '🗑️ Weg'}</button></div>`);
+  sc.insertAdjacentHTML('beforeend', `<div class="hs-float"><button type="button" ${act('tool', 'small')} aria-label="Kleiner" title="Kleiner">➖</button><button type="button" ${act('tool', 'big')} aria-label="Groter" title="Groter">➕</button>${it.id === 'boom' || it.id === 'desk' ? '' : `<button type="button" ${act('tool', 'flip')} aria-label="Spiegelen" title="Spiegelen">⇋</button>`}${isDeco(it.id) ? `<button type="button" class="${it.o === 'v' ? 'on' : ''}" ${act('tool', 'front')} title="Zet het voor de andere spullen">⬆️ Voor</button><button type="button" class="${it.o === 'a' ? 'on' : ''}" ${act('tool', 'behind')} title="Zet het achter de andere spullen">⬇️ Achter</button>` : ''}<button type="button" class="hs-weg" ${act('tool', 'back')}>${isThing(it.id) ? '📦 In de doos' : '🗑️ Weg'}</button></div>`);
   const tools = sc.lastElementChild, s = sc.getBoundingClientRect(), i = item.getBoundingClientRect(), w = tools.offsetWidth, ht = tools.offsetHeight;
   let top = i.top - s.top - ht - 8;                                                  // above it, else under it, else on top of it
   if (top < 4) top = i.bottom - s.top + 8 + ht <= s.height - 4 ? i.bottom - s.top + 8 : Math.max(4, i.top - s.top + 8);
@@ -995,6 +997,7 @@ function edit(name, v, el){
     if (v === 'big') it.s = +Math.min(big[1], it.s + big[0]).toFixed(2);
     if (v === 'small') it.s = +Math.max(big[2], it.s - big[0]).toFixed(2);
     if (v === 'flip') it.f *= -1;
+    if ((v === 'front' || v === 'behind') && isDeco(it.id)){ const o = v === 'front' ? 'v' : 'a'; if (it.o === o) delete it.o; else it.o = o; }   // tap again: back to automatic
     if (v === 'back'){
       const thing = isThing(it.id);
       if (it.id === 'rug') r.rug = 0;
@@ -1082,7 +1085,7 @@ document.addEventListener('pointerdown', e => {
     const deco = isDeco(it.id);
     it.y = +clamp(oy + (ev.clientY - sy) / box.height * 100, wall ? 20 : rug ? 82 : deco ? 14 : furn ? 72 : 4, wall ? 70 : rug ? 100 : furn ? 99 : 96).toFixed(2);
     el.style.left = it.x + '%'; el.style.top = it.y + '%';
-    if (furn && !rug && !wall) el.style.zIndex = deco ? decoZ(room, it.y) : furnZ(room, it.y);
+    if (deco) el.style.zIndex = decoLayer(room, it); else if (furn && !rug && !wall) el.style.zIndex = furnZ(room, it.y);
   };
   const up = () => {
     removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
