@@ -174,6 +174,9 @@ const RUG_AT = { eetkamer: [58, 56], living: [52, 58], bureau: [51, 54], slaapka
 /* what stands lower on the screen stands in front; below the feet of the character it comes in front of them */
 const furnZ = (room, y) => { const feet = CHAR_POS[room][1] + CHAR_POS[room][2];
   return y > feet ? Math.min(29, 21 + Math.ceil((y - feet) / 1.5)) : Math.max(6, Math.min(19, Math.round((y - 70) / 2) + 6)); };
+/* plants, lamps and the like (z-) stand anywhere: on the floor, but also on a shelf or on top of a cabinet. Up on the wall they stand in front of the furniture behind them, but still behind the character */
+const isDeco = id => id.startsWith('z-');
+const decoZ = (room, y) => y < 72 ? 19 : furnZ(room, y);
 const ROBE_RATIO = [1.635, 0.694, 1.204, 1.465, 1.473, 1.576];          // height / width of the three wardrobes
 const BEDS = [[1, 'Houten bed', 1, 30], [2, 'Donzen bed', 11, 40], [3, 'Hemelbed', 36, 41], [4, '🎄 Kerstbed', 1, 42],
   [5, 'Gotisch bed', 8, 37, true], [6, 'Hotelbed', 14, 42], [7, 'Maanbed', 20, 39], [8, 'Rood gebreid bed', 8, 41]];   // nr, naam, level, breedte in %; true = een vondst uit quests (het gotische bed): het nieuwe bed 8 nam zijn plaats in de levels in
@@ -547,7 +550,7 @@ function itemHtml(uid, home, room, it, i, o){
     return box('hs-furn hs-desk', width(47) + z(it.y), deskArtHtml(deskId(uid, home), '', '') + (mine ? btn('🪪 Titel', 'hs-desktag') : ''), mine ? tap(o, 'desk', 'Bureau: kies je titel') : '', 'Bureau');
   }
   if (it.id === 'deco'){ const d = decoOf(uid, home); return box('hs-furn hs-deco', width(13) + z(it.y), flip(d.svg), '', d.name); }
-  const k = furnOf(it.id), style = width(k.w) + (k.wall || it.id.startsWith('g-') ? 'z-index:5;' : z(it.y)), pic = flip(img(furnPic(uid, it.id), k.name));
+  const k = furnOf(it.id), style = width(k.w) + (k.wall || it.id.startsWith('g-') ? 'z-index:5;' : isDeco(it.id) ? `z-index:${decoZ(room, it.y)};` : z(it.y)), pic = flip(img(furnPic(uid, it.id), k.name));
   if (it.id.startsWith('g-')) return box('hs-furn', style, pic + coasterPins(uid) + btn('🍻 Bierviltjes', 'hs-under'), tap(o, 'coasters', 'Bierviltjes'), k.name);
   if (it.id.startsWith('p-')) return box('hs-furn', style, pic + btn('🏅 Trofeeën', 'hs-above'), tap(o, 'trophies', 'Trofeeën'), k.name);
   if (it.id.startsWith('c-')) return box('hs-furn', style, pic + btn('🏆 Collectie', 'hs-above'), tap(o, 'collection', 'Collectie'), k.name);
@@ -804,15 +807,15 @@ function catBody(home, room){
   const furnTiles = ids => ids.map(id => { const k = furnOf(id), n = r.items.filter(i => i.id === id).length;
     return { attr: act('furn', id), on: !!n, art: pv(ART(id)), name: k.name, lock: furnLock(uid, k), note: n ? `✓ ${n}×` : '' }; });
   const thingTiles = (ids, lockText) => ids.map(id => ({ attr: act('thing', id), on: used.has(id), art: `<span class="hs-pv">${thingArt(id, uid)}</span>`, name: thingName(id), lock: AD_PHOTOS.includes(id) || found(uid).has(id) ? '' : lockText(id), note: used.has(id) ? '✓' : '' }));
-  if (tab === 'planten') return help('Zet ze in elke kamer en sleep ze waar je wil. Je mag er een paar van elk zetten.') + tiles(furnTiles(DECO_TABS.planten));
-  if (tab === 'lampen') return help('Een staande lamp voor in elke kamer. Sleep hem waar je wil.') + tiles(furnTiles(DECO_TABS.lampen));
+  if (tab === 'planten') return help('Zet ze in elke kamer en sleep ze waar je wil: op de vloer, op een plank, op een kast of een dressoir. Je mag er een paar van elk zetten.') + tiles(furnTiles(DECO_TABS.planten));
+  if (tab === 'lampen') return help('Een lamp voor in elke kamer. Sleep hem waar je wil, ook op een kast of een plank.') + tiles(furnTiles(DECO_TABS.lampen));
   if (tab === 'wandsier'){
     const frames = myPhotos(uid), flags = FINDS.filter(id => id.startsWith('vlag'));
     return help('Hang ze aan de muur of zet ze op een kast. Fotokaders kom je tegen in de adventskalender, de vlag is een zeldzame vondst van de Rebellion Quests.')
       + (frames.length ? `<h5 class="hs-sub">🖼️ Fotokaders</h5>` + tiles(thingTiles(frames, () => '')) : '')
       + `<h5 class="hs-sub">🚩 Vlag</h5>` + tiles(thingTiles(flags, () => '🚩 zeldzaam, uit Rebellion'));
   }
-  if (tab === 'anders') return help('Kaarsen, droogbloemen en wat je nog vindt: zet ze waar je wil.') + tiles(furnTiles(DECO_TABS.anders))
+  if (tab === 'anders') return help('Kaarsen, droogbloemen en wat je nog vindt: zet ze waar je wil, ook op een plank of een kast.') + tiles(furnTiles(DECO_TABS.anders))
     + `<h5 class="hs-sub">☕ Koffiezets (uit quests)</h5>` + tiles(thingTiles(FINDS.filter(id => id.startsWith('koffie')), () => '🎁 uit quests'));
   if (tab === 'advent'){
     const things = boxThings(uid, home);
@@ -1061,9 +1064,10 @@ document.addEventListener('pointerdown', e => {
     document.querySelectorAll('.hs-float').forEach(t => t.remove());
     const rug = it.id === 'rug', wall = furn && furnOf(it.id) && furnOf(it.id).wall;
     it.x = +clamp(ox + (ev.clientX - sx) / box.width * 100, 3, 97).toFixed(2);
-    it.y = +clamp(oy + (ev.clientY - sy) / box.height * 100, wall ? 20 : rug ? 82 : furn ? 72 : 4, wall ? 70 : rug ? 100 : furn ? 99 : 96).toFixed(2);
+    const deco = isDeco(it.id);
+    it.y = +clamp(oy + (ev.clientY - sy) / box.height * 100, wall ? 20 : rug ? 82 : deco ? 14 : furn ? 72 : 4, wall ? 70 : rug ? 100 : furn ? 99 : 96).toFixed(2);
     el.style.left = it.x + '%'; el.style.top = it.y + '%';
-    if (furn && !rug && !wall) el.style.zIndex = furnZ(room, it.y);
+    if (furn && !rug && !wall) el.style.zIndex = deco ? decoZ(room, it.y) : furnZ(room, it.y);
   };
   const up = () => {
     removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
