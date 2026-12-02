@@ -6601,7 +6601,7 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
-<script src="huisje/huisje.js?v=21"></script>
+<script src="huisje/huisje.js?v=23"></script>
 <script src="lore/lorebook.js?v=1"></script>
 <script>
 /* =============================================================
@@ -13199,7 +13199,7 @@ const CHAOS_KIND_META = {
   court:        { icon: '⚖️', label: 'The Abt’s Court', cta: '⚖️ Pass sentence' },
   brew:         { icon: '🍺', label: 'Invent a Beer',  cta: '🍺 Brew it' },
   rhyme:        { icon: '🎤', label: 'Rhyme Duel',     cta: '🎤 Write your rhyme' },
-  swap:         { icon: '🎬', label: 'One Letter Off', cta: '🎬 Change a letter' },
+  swap:         { icon: '🎬', label: 'One Letter Off', cta: '🎬 Change some letters' },
   quote:        { icon: '🗣️', label: 'Fake Quote',     cta: '🗣️ Invent the quote' },
   words:        { icon: '📜', label: 'Three Words Poem', cta: '📜 Write the poem' },
   sentence:     { icon: '✍️', label: 'Finish the Sentence', cta: '✍️ Finish it' },
@@ -13212,20 +13212,24 @@ function chaosWordsHint(){
   const t = el.value.toLowerCase(), missing = (a.payload.words || []).filter(w => !t.includes(w.toLowerCase()));
   out.textContent = `${el.value.length} / 400${missing.length ? ' · still missing: ' + missing.join(', ') : ' · all three words are in ✅'}`;
 }
-/* "One Letter Off": exactly one letter swapped, added or removed (the server checks it again) */
+/* "One Letter Off": a few letters swapped, added or removed: 1 to 3, and at most half of the title (the server checks it again) */
 function oneLetterApart(a, b){
   const clean = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
   a = clean(a); b = clean(b);
-  if (a === b || Math.abs(a.length - b.length) > 1) return false;
-  let i = 0; while (i < Math.min(a.length, b.length) && a[i] === b[i]) i++;
-  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
-  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  if (a === b || Math.abs(a.length - b.length) > 3) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++){
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length] >= 1 && prev[b.length] <= Math.min(3, Math.floor(a.length / 2));
 }
 function chaosSwapHint(){
   const o = document.getElementById('chaos-o'), el = document.getElementById('chaos-t'), out = document.getElementById('chaos-swap-hint');
   if (!o || !el || !out) return;
   const v = el.value.trim();
-  out.textContent = !v || !o.value.trim() ? '' : oneLetterApart(o.value, v) ? '✅ Exactly one letter. Funny?' : '❌ Not exactly one letter yet.';
+  out.textContent = !v || !o.value.trim() ? '' : oneLetterApart(o.value, v) ? '✅ Only a few letters. Funny?' : '❌ Change 1 to 3 letters, no more than half of the title.';
 }
 const CHAOS_REACTIONS = ['😂', '🔥', '👑', '🤯', '❤️'];
 const CHAOS_STATE = { assignmentId: null, media: null, strokes: 0, busy: false, five: null, feed: [], feedLoaded: false, feedBusy: false, feedBroken: false, mediaCache: {}, mediaLoading: {}, guessBusy: {} };
@@ -13402,11 +13406,11 @@ function renderChaosModal(){
     <input type="text" id="chaos-r1" class="input" maxlength="80" placeholder="First line" autocomplete="off">
     <input type="text" id="chaos-r2" class="input" maxlength="80" placeholder="Second line (end on a word that rhymes)" autocomplete="off">`;
   else if (kind === 'swap') body = `
-    <p class="chaos-prompt">Pick any title and change exactly one letter of it</p>
-    <p class="chaos-safe">A film, song, series, book or game: you choose. Swap one letter for another, or add or remove one, and make it funny or weird. Example: Jaws → Paws.</p>
+    <p class="chaos-prompt">Pick any title and change a few letters of it</p>
+    <p class="chaos-safe">A film, song, series, book or game: you choose. Swap, add or remove up to 3 letters (no more than half of the title) and make it funny or weird. Example: Jaws → Paws.</p>
     <select id="chaos-what" class="input"><option value="film">🎬 Film</option><option value="song">🎵 Song</option><option value="series">📺 Series</option><option value="book">📖 Book</option><option value="game">🎮 Game</option><option value="other">✨ Something else</option></select>
     <input type="text" id="chaos-o" class="input" maxlength="60" placeholder="The title you start from" autocomplete="off" oninput="chaosSwapHint()">
-    <input type="text" id="chaos-t" class="input" maxlength="60" placeholder="The new title (one letter different)" autocomplete="off" oninput="chaosSwapHint()">
+    <input type="text" id="chaos-t" class="input" maxlength="60" placeholder="The new title (up to 3 letters different)" autocomplete="off" oninput="chaosSwapHint()">
     <div class="chaos-count" id="chaos-swap-hint"></div>
     <input type="text" id="chaos-note" class="input" maxlength="100" placeholder="Optional: what is it about?" autocomplete="off">`;
   else if (kind === 'quote') body = `
@@ -13527,7 +13531,7 @@ async function submitChaos(){
   } else if (kind === 'swap'){
     content = { original: val('chaos-o'), title: val('chaos-t'), what: val('chaos-what'), note: val('chaos-note') };
     if (content.original.length < 2) return setChaosError('Write the title you start from.');
-    if (!oneLetterApart(content.original, content.title)) return setChaosError('Change exactly one letter: swap one, add one or remove one.');
+    if (!oneLetterApart(content.original, content.title)) return setChaosError('Change 1 to 3 letters, and no more than half of the title.');
   } else if (['safari', 'photographer', 'tiny'].includes(kind)){
     if (!CHAOS_STATE.media) return setChaosError('Add a photo first.');
     media = CHAOS_STATE.media; content = { note: val('chaos-note') };

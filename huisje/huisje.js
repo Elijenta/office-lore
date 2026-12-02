@@ -138,6 +138,15 @@ const KITCHEN = [   // id, naam, level, breedte in %, startplaats [x, onderkant]
   { id: 'z-lamp1', name: 'Staande lamp', level: 1, w: 7, at: [8, 92], max: 3 },
   { id: 'z-kaars1', name: 'Kaarsenschaal', level: 1, w: 9, at: [50, 80], max: 3 },
   { id: 'z-bloem1', name: 'Droogbloemen', level: 1, w: 8, at: [60, 80], max: 3 },
+  { id: 'z-orchidee1', name: 'Orchidee', level: 7, w: 8, at: [30, 85], max: 3 },       // decoratie 3: level 7 to 15
+  { id: 'z-bloempot1', name: 'Gele bloempot', level: 8, w: 8, at: [40, 85], max: 3 },
+  { id: 'z-wereldbol1', name: 'Wereldbol', level: 10, w: 7.5, at: [70, 85], max: 2 },
+  { id: 'z-boekenstapel1', name: 'Boekenstapel', level: 11, w: 7.5, at: [50, 85], max: 3 },
+  { id: 'z-boeket1', name: 'Boeket in vaas', level: 13, w: 8, at: [55, 85], max: 3 },
+  { id: 'z-boekensteun1', name: 'Boekensteunen', level: 15, w: 8.5, at: [65, 85], max: 3 },
+  { id: 'z-spiegel1', name: 'Passpiegel', level: 1, w: 11, at: [90, 93], max: 2, rooms: ['slaapkamer'] },       // spiegels: only in the bedroom
+  { id: 'z-spiegel2', name: 'Ronde gouden spiegel', level: 1, w: 10, at: [74, 38], max: 3, wall: true, rooms: ['slaapkamer'] },
+  { id: 'z-spiegel3', name: 'Boogspiegel met blaadjes', level: 1, w: 9.5, at: [30, 40], max: 3, wall: true, rooms: ['slaapkamer'] },
   { id: 'c-kast1', name: 'Collectiekast', level: 1, w: 20, at: [13, 77] },
   { id: 'u-bstoel3', name: 'Groene bureaustoel', level: 1, w: 18.5, at: [51, 84] },
   { id: 'u-bstoel2', name: 'Leren directiestoel', level: 15, w: 18.5, at: [51, 84] },
@@ -367,7 +376,7 @@ function cleanHome(raw, uid){
       wall: oneOf(s.wall, ROOM_WALLS.map(w => w.id), d.wall), floor: oneOf(s.floor, FLOORS.map(f => f.id), d.floor), win: winClean(s.win || d.win),
       rug: RUGS[s.rug] ? +s.rug : d.rug,
       lights: { plekken: only(L.plekken, LG_ROOMS[r]) || [], kleuren: only(L.kleuren, Object.keys(XL_COLORS)) || d.lights.kleuren, aantal: oneOf(L.aantal, LG_AMOUNT.map(a => a[0]), 'gezellig'), stijl: oneOf(L.stijl, LG_STYLES.map(a => a[0]), 'twinkel') },
-      items: (Array.isArray(s.items) ? s.items : []).filter(i => i && typeof i.id === 'string' && knownItem(i.id)).slice(0, 40)
+      items: (Array.isArray(s.items) ? s.items : []).filter(i => i && typeof i.id === 'string' && knownItem(i.id) && !((furnOf(i.id) || {}).rooms && !furnOf(i.id).rooms.includes(r))).slice(0, 40)
         .map(i => ({ id: i.id === 'deco' ? 'z-pilea1' : i.id, x: num(i.x, 0, 100, 50), y: num(i.y, 0, 100, 80), s: num(i.s, .4, 3, 1), f: i.f === -1 ? -1 : 1 })),
     };
   }
@@ -736,9 +745,9 @@ function openCoasters(uid){
 /* ---------- 🎨 decorating: only this room · 3 main buttons · below them only what belongs here ---------- */
 const GROUPS = [['kamer', '🎨', 'Kamer'], ['meubels', '🪑', 'Meubels'], ['spullen', '🪴', 'Decoratie']];
 const ROOM_CATS = [['muur', 'Muur'], ['vloer', 'Vloer'], ['tapijt', 'Tapijt'], ['raam', 'Raam'], ['gordijn', 'Gordijn']];
-const STUFF_CATS = [['planten', 'Planten'], ['lampen', 'Lampen'], ['wandsier', 'Muurdecoratie'], ['anders', 'Andere decoratie'], ['advent', 'Advent']];
+const STUFF_CATS = [['planten', 'Planten'], ['lampen', 'Lampen'], ['spiegels', 'Spiegels'], ['wandsier', 'Muurdecoratie'], ['anders', 'Andere decoratie'], ['advent', 'Advent']];
 /* what the Decoratie tabs hold: the z- pieces (any room, a few of each) and the things found in quests / the calendar */
-const DECO_TABS = { planten: ['z-pilea1', 'z-monstera1', 'z-calathea1'], lampen: ['z-lamp1'], anders: ['z-kaars1', 'z-bloem1'] };
+const DECO_TABS = { planten: ['z-pilea1', 'z-monstera1', 'z-calathea1', 'z-orchidee1', 'z-bloempot1'], lampen: ['z-lamp1'], spiegels: ['z-spiegel1', 'z-spiegel2', 'z-spiegel3'], anders: ['z-kaars1', 'z-bloem1', 'z-wereldbol1', 'z-boekenstapel1', 'z-boeket1', 'z-boekensteun1'] };
 const FURN_CATS = {
   living: [['zetel', 'Zetel'], ['salon', 'Salontafel'], ['haard', 'Haard'], ['boom', 'Kerstboom'], ['rek', 'Boekenrek'], ['plank', 'Wandplank']],
   slaapkamer: [['bed', 'Bed'], ['robe', 'Kleerkast'], ['nacht', 'Nachtkastje'], ['plank', 'Wandplank']],
@@ -747,7 +756,7 @@ const FURN_CATS = {
   keuken: [['fornuis', 'Fornuis'], ['aanrecht', 'Aanrecht'], ['koelkast', 'Koelkast'], ['spoel', 'Spoelbak'], ['hang', 'Hangkast'], ['oven', 'Ovenkast'], ['zit', 'Zithoek'], ['tafel', 'Tafel'], ['stoel', 'Stoelen']],
 };
 const FILLS = { collectie: 'Vult zich vanzelf met alles wat je in quests vindt.', trofee: 'Vult zich vanzelf met je trofeeën.', bord: 'Je bierviltjes komen er vanzelf op.' };
-const catsOf = (room, group) => (group === 'kamer' ? ROOM_CATS : group === 'spullen' ? STUFF_CATS : FURN_CATS[room]).filter(c => c[0] !== 'boom' || xmasActive());
+const catsOf = (room, group) => (group === 'kamer' ? ROOM_CATS : group === 'spullen' ? STUFF_CATS : FURN_CATS[room]).filter(c => (c[0] !== 'boom' || xmasActive()) && (c[0] !== 'spiegels' || room === 'slaapkamer'));
 const furnList = (room, kind) => SETS[room].flatMap(([p, , kinds]) => KITCHEN.filter(k => k.id.startsWith(p + '-') && (!kinds || kinds.includes(kindOf(k.id)) || kinds.includes(k.id)))).filter(k => kindOf(k.id) === kind);
 /* a tile; what is not yours yet cannot be chosen, and is left out while "only what you have" is on */
 function tiles(list, title){
@@ -814,6 +823,7 @@ function catBody(home, room){
   const thingTiles = (ids, lockText) => ids.map(id => ({ attr: act('thing', id), on: used.has(id), art: `<span class="hs-pv">${thingArt(id, uid)}</span>`, name: thingName(id), lock: AD_PHOTOS.includes(id) || found(uid).has(id) ? '' : lockText(id), note: used.has(id) ? '✓' : '' }));
   if (tab === 'planten') return help('Zet ze in elke kamer en sleep ze waar je wil: op de vloer, op een plank, op een kast of een dressoir. Je mag er een paar van elk zetten.') + tiles(furnTiles(DECO_TABS.planten));
   if (tab === 'lampen') return help('Een lamp voor in elke kamer. Sleep hem waar je wil, ook op een kast of een plank.') + tiles(furnTiles(DECO_TABS.lampen));
+  if (tab === 'spiegels') return help('Een spiegel voor in je slaapkamer. De passpiegel staat op de vloer, de andere twee hang je aan de muur.') + tiles(furnTiles(DECO_TABS.spiegels));
   if (tab === 'wandsier'){
     const frames = myPhotos(uid), flags = FINDS.filter(id => id.startsWith('vlag'));
     return help('Hang ze aan de muur of zet ze op een kast. Fotokaders kom je tegen in de adventskalender, de vlag is een zeldzame vondst van de Rebellion Quests.')
@@ -960,7 +970,7 @@ function edit(name, v, el){
   else if (name === 'desk'){ home.desk = v; onlyHere(home, room, 'desk'); H.sel = ensure(home, room, 'desk', 50.5, 99); }
   else if (name === 'deco'){ home.deco = v; onlyHere(home, room, 'deco'); H.sel = ensure(home, room, 'deco', 33, 96); }
   else if (name === 'furn'){
-    const k = furnOf(v); if (!k || furnLock(uid, k)) return;
+    const k = furnOf(v); if (!k || furnLock(uid, k) || (k.rooms && !k.rooms.includes(room))) return;
     H.sel = putFurniture(home, room, v);
   }
   else if (name === 'add'){
