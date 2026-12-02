@@ -4,7 +4,9 @@
    Quest finds live in public.user_house_items (migration 0107). Art: huisje/art/. */
 window.Huisje = (() => {
 'use strict';
-const ART = name => `huisje/art/${name}.webp?v=1`;
+/* the three low bookshelves (r-rek1-3) have their own art: empty, and 'v' = filled with books, which they show as soon as you have post */
+const REK_ART = { 'r-rek1': 'r-boek1', 'r-rek2': 'r-boek2', 'r-rek3': 'r-boek3', 'r-rek1v': 'r-boek1v', 'r-rek2v': 'r-boek2v', 'r-rek3v': 'r-boek3v' };
+const ART = name => `huisje/art/${REK_ART[name] || name}.webp?v=1`;
 const ROOMS = {
   slaapkamer: { icon: '🛏️', name: 'Slaapkamer' }, bureau: { icon: '🖥️', name: 'Bureau' }, living: { icon: '🛋️', name: 'Living' },
   eetkamer: { icon: '🍽️', name: 'Eetkamer' }, keuken: { icon: '🍳', name: 'Keuken' },
@@ -70,8 +72,8 @@ const KITCHEN = [   // id, naam, level, breedte in %, startplaats [x, onderkant]
   { id: 'n-kast4', name: 'Rotan kastje', level: 12, w: 14, at: [93, 92], max: 2 },
   { id: 'n-kast5', name: 'Donker lederen kastje', level: 1, drop: true, w: 14, at: [93, 92], max: 2 },
   { id: 'r-rek1', name: 'Eiken boekenrek', level: 1, w: 20, at: [66, 76], max: 2 },
-  { id: 'r-rek2', name: 'Crème boekenrek', level: 1, w: 19, at: [66, 76], max: 2 },
-  { id: 'r-rek3', name: 'Vakkenrek', level: 1, w: 20, at: [66, 76], max: 2 },
+  { id: 'r-rek2', name: 'Crème boekenrek', level: 1, w: 18, at: [66, 76], max: 2 },
+  { id: 'r-rek3', name: 'Vakkenrek', level: 1, w: 19, at: [66, 76], max: 2 },
   { id: 'r-rek4', name: 'Industrieel rek', level: 13, w: 19, at: [66, 76], max: 2 },
   { id: 'r-rek5', name: 'Bladerboog', level: 24, w: 22, at: [66, 76], max: 2 },
   { id: 'r-rek6', name: 'Art-decorek', level: 35, w: 20, at: [66, 76], max: 2 },
@@ -556,6 +558,9 @@ function itemHtml(uid, home, room, it, i, o){
   if (it.id.startsWith('c-')) return box('hs-furn', style, pic + btn('🏆 Collectie', 'hs-above'), tap(o, 'collection', 'Collectie'), k.name);
   if (it.id.startsWith('w-') && mine) return box('hs-furn hs-robe', style, pic + btn('👗 Omkleden'), tap(o, 'wardrobe', 'Kleerkast'), k.name);
   if (k.msg && mine && live(o)) return box('hs-furn', style, pic + `<em class="hs-label">${k.label}</em>`, tap(o, 'fridge', k.label), k.name);
+  if (/^r-rek[123]$/.test(it.id) && mine && mailHasPost()){      // your post lies in the shelf: only you see it, and only you can open it
+    return box('hs-furn hs-bookpost', style, flip(img(ART(it.id + 'v'), k.name)) + (live(o) ? `<em class="hs-btn hs-above">💌 Je post</em>${mailUnread() ? '<i class="hs-newdot"></i>' : ''}` : ''), tap(o, 'mail', 'Lees je post'), 'Je post: tik om te lezen');
+  }
   return box('hs-furn', style, pic, '', k.name);
 }
 const visibleRug = (uid, n) => !RUGS[n][3] || F.broken || !F.at || found(uid).has('rug' + n);

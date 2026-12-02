@@ -161,7 +161,7 @@ body.hs-lock{overflow:hidden}
 /* ---------- phone ---------- */
 @media (max-width:640px){
   .hs-yard{padding:46px 5px 30px;border-width:3px;border-radius:16px}.hs-grass{height:96px}
-  .hs-garden{gap:4px}.hs-mailbox{width:34px}.hs-mailbox small{display:none}.hs-mailsay{font-size:10px;padding:3px 6px;border-width:2px}
+  .hs-garden{gap:4px}.hs-mailbox{width:34px;overflow:visible}.hs-mailbox small{display:block;margin:0 -10px;font-size:9px;line-height:1.1;white-space:nowrap;text-align:center}.hs-mailsay{font-size:10px;padding:3px 6px;border-width:2px}
   .hs-title{font-size:14px;padding:1px 12px;border-width:2px;margin-top:5.5%}
   .hs-grid{gap:6px;padding:7px}.hs-grid>.hs-cell{border-width:3px;border-radius:8px}.hs-tag{left:2px;top:2px;padding:0 4px;border-width:2px;font-size:9.5px;white-space:nowrap}.hs-here{display:none}
   .hs-name{font-size:3cqw}.hs-btn{font-size:3.1cqw}.hs .hs-desk .hs-btn.hs-desktag{font-size:6.4cqw}

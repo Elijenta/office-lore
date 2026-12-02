@@ -4987,6 +4987,18 @@
       background:radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.55),transparent 55%),linear-gradient(160deg,#fff0b8 0%,#f0c458 40%,#d9a032 65%,#b8801f 100%);
       box-shadow:0 .5cqw 0 rgba(0,0,0,.4),inset 0 0 0 .3cqw rgba(255,248,214,.7);margin:.6cqw 0 .9cqw;padding:.7cqw .8cqw .8cqw}
     .hm-lore b{display:block;font:400 1.9cqw/1.15 Chewy,Fredoka;letter-spacing:.02em;text-shadow:0 .15cqw 0 rgba(255,244,196,.8)}
+    /* the mailbox: quiet chalk card when empty, a loud cream card with a bouncing mailbox when there is mail */
+    .hm-board button.hm-mail,.hm-board-m button.hm-mail{position:relative;grid-column:1/-1;display:flex;align-items:center;gap:1.6cqw;text-align:left;margin:.3cqw 0 .6cqw;padding:.7cqw 1.4cqw}
+    .hm-mail .mbx{position:relative;flex:none;width:4.6cqw}.hm-mail .mbx svg{display:block;width:100%;height:auto;filter:drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.35))}
+    .hm-mail .txt{display:block;min-width:0}.hm-mail b{display:block;font:400 2cqw/1.15 Chewy,Fredoka}.hm-mail small{display:block;margin-top:.2cqw;font:600 1.15cqw/1.3 Fredoka,sans-serif;opacity:.8}
+    .hm-mail i{position:absolute;right:-.8cqw;top:-.6cqw;min-width:2.2cqw;height:2.2cqw;padding:0 .5cqw;border-radius:99px;background:#e8453c;border:.25cqw solid #fff3c9;color:#fff;font:700 1.2cqw/1.7cqw Fredoka;text-align:center;font-style:normal}
+    .hm-board button.hm-mail.new,.hm-board-m button.hm-mail.new{border:.3cqw solid #7a1f1f;color:#4d1721;background:radial-gradient(ellipse at 24% 10%,rgba(255,255,255,.7),transparent 55%),linear-gradient(160deg,#fff6dc 0%,#ffe08a 55%,#f2b84a 100%);box-shadow:0 .5cqw 0 rgba(0,0,0,.4),0 0 2.4cqw rgba(255,214,110,.75);animation:hm-mailglow 2s ease-in-out infinite}
+    .hm-mail.new small{opacity:1;font-weight:700;color:#7a1f1f}.hm-mail.new b{font-size:2.5cqw}
+    .hm-mail.new .mbx{animation:hm-mailshake 1.6s ease-in-out infinite;transform-origin:50% 90%}
+    @keyframes hm-mailshake{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-9deg)}76%{transform:rotate(8deg)}84%{transform:rotate(-5deg)}92%{transform:rotate(3deg)}}
+    @keyframes hm-mailglow{50%{box-shadow:0 .5cqw 0 rgba(0,0,0,.4),0 0 3.6cqw rgba(255,214,110,1)}}
+    .hm-board-m button.hm-mail{gap:10px;padding:8px 12px!important;margin:0!important}.hm-board-m .hm-mail .mbx{width:36px}.hm-board-m .hm-mail b{font-size:17px}.hm-board-m .hm-mail.new b{font-size:21px}.hm-board-m .hm-mail small{font-size:12px;margin-top:1px}.hm-board-m .hm-mail i{font-size:11px;min-width:18px;height:18px;line-height:14px;right:-6px;top:-5px;border-width:2px}
+    @media (prefers-reduced-motion:reduce){.hm-mail.new,.hm-mail.new .mbx{animation:none!important}}
     .hm-lore b i{margin-left:.6cqw;padding:0 .8cqw;border-radius:99px;background:#b3342f;color:#fff3c9;font:700 1.15cqw Fredoka;font-style:normal;text-shadow:none;vertical-align:middle}
     .hm-lore small{display:block;margin-top:.2cqw;font:600 1.1cqw/1.3 Lora,serif;font-style:italic;color:#5a2a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .hm-board button.hm-lore:hover{background:radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.7),transparent 55%),linear-gradient(160deg,#fff6cf 0%,#f6d06a 40%,#e0a93a 65%,#bf8722 100%);transform:rotate(-.8deg)}
@@ -6524,7 +6536,7 @@
   .ad-drawer>button.sint-go{background:#ff9b8c}
   @media (prefers-reduced-motion:reduce){.xm-sint,.xm-sint .body,.xm-sint img,.xm-sint .say{animation:none!important}.xm-sint{transform:translateX(50cqw)}}
 </style>
-<link rel="stylesheet" href="huisje/huisje.css?v=4">
+<link rel="stylesheet" href="huisje/huisje.css?v=5">
 </head>
 <body>
 
@@ -6564,7 +6576,7 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
-<script src="huisje/huisje.js?v=18"></script>
+<script src="huisje/huisje.js?v=20"></script>
 <script src="lore/lorebook.js?v=1"></script>
 <script>
 /* =============================================================
@@ -17472,7 +17484,7 @@ function mailRead(only){
     }
   }
   mailAlert(); renderNav();
-  if (STATE.activePage === 'room') renderPage();
+  if (STATE.activePage === 'room' || STATE.activePage === 'home') renderPage();
 }
 /* as long as it is unopened: a bouncing note on every page, until you open it */
 function mailAlert(){
@@ -17488,14 +17500,20 @@ function loadMail(){
   if (MAIL.busy) return MAIL.busy;
   const user = STATE.activeUser;
   if (!user) return Promise.resolve();
-  const had = mailHasPost();
+  const had = mailHasPost(), hadN = mailUnreadCount();
   MAIL.busy = (async () => {
+    /* a failed check (bad connection, session just expired) must never empty the mailbox: keep what we had and try again in ~10 seconds */
+    const failed = why => {
+      console.warn('get_my_mail failed (migrations 0106/0115/0116 run?):', why);
+      MAIL.failed = true;
+      if (MAIL.user === user) MAIL.at = Date.now() - 50000; else Object.assign(MAIL, { user, at: Date.now() - 50000, letter: null, until: null, notes: [] });
+    };
     try {
       const { data, error } = await sb.rpc('get_my_mail');
-      if (error) console.warn('get_my_mail failed (migration 0106 run?):', error.message);
-      Object.assign(MAIL, { user, at: Date.now(), letter: (data && data.letter) || null, until: (data && data.until) || null, notes: (data && Array.isArray(data.notes)) ? data.notes : [] });
-    } catch (e){ Object.assign(MAIL, { user, at: Date.now(), letter: null, until: null, notes: [] }); }
-  })().then(() => { MAIL.busy = null; mailAlert(); renderNav(); if (STATE.activePage === 'room' && (had !== mailHasPost() || !!document.querySelector('.rm2-mail.new, .hs-mailbox.new') !== mailUnread())) renderPage(); });
+      if (error || !data || typeof data !== 'object') return failed(error ? error.message : 'no data');
+      Object.assign(MAIL, { failed: false, user, at: Date.now(), letter: data.letter || null, until: data.until || null, notes: Array.isArray(data.notes) ? data.notes : [] });
+    } catch (e){ failed(e && e.message); }
+  })().then(() => { MAIL.busy = null; mailAlert(); renderNav(); if (STATE.activePage === 'room' && (had !== mailHasPost() || !!document.querySelector('.rm2-mail.new, .hs-mailbox.new') !== mailUnread())) renderPage(); else if (STATE.activePage === 'home' && (had !== mailHasPost() || hadN !== mailUnreadCount())) renderPage(); });
   return MAIL.busy;
 }
 /* new post lies open on top; what you have read stays in the mailbox under "Oude brieven", so you can always read it again */
@@ -17528,7 +17546,7 @@ async function openMailbox(){
   await loadMail();
   const seen = notesReadSet();                       // what you had read before you opened it: the rest is new
   mailRead();
-  openModal(`<div class="sint-card"><h3>📬 Mijn brievenbus</h3>${letterHtml() + notesHtml(seen) || '<p>Geen post vandaag.</p>'}
+  openModal(`<div class="sint-card"><h3>📬 Mijn brievenbus</h3>${letterHtml() + notesHtml(seen) || (MAIL.failed ? '<p>Je post kon nu niet geladen worden. Probeer het zo nog eens.</p>' : '<p>Geen post vandaag.</p>')}
     <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button></div></div>`);
 }
 /* your present from the Sint keeps its note: tap it in your room, or use the button under your box */
@@ -17655,7 +17673,7 @@ function renderHomeScene(){
   const clouds = [['4cqw', '4cqw', 0], ['2cqw', '16cqw', -25]].map(([t, l, d], i) => `<span class="hm-cloud" style="top:${t};left:${l};animation-delay:${d}s;animation-duration:${70 + i * 20}s">☁️</span>`).join('');
   const stars = Array.from({ length: 16 }, (_, i) => `<i class="hm-star" style="left:${(i * 37) % 96}cqw;top:${(i * 11) % 24 + 1}cqw;animation-delay:-${(i * .4).toFixed(1)}s"></i>`).join('');
   const bulbs = Array.from({ length: 17 }, (_, i) => { const t = i / 16, x = 6 + t * 88, y = 3 + Math.sin(t * Math.PI) * 5.5; return `<circle class="hm-bulb hm-glowbulb" cx="${x}" cy="${y}" r=".9" fill="${['#ffd24a', '#ff9d6b', '#fff3a8', '#9ad8ff'][i % 4]}" style="animation-delay:-${(i * .3).toFixed(1)}s"/>`; }).join('');
-  const quick = `${loreHomeButton()}<button type="button" onclick="openNicknameForm('add')">🏷️ Nickname</button><button type="button" onclick="openLoreForm('add','quote')">💬 Quote</button><button type="button" onclick="openLoreForm('add','anecdote')">📔 Anekdote</button><button type="button" onclick="quickNewBeerSession()">🍺 Beer Session</button>`;
+  const quick = `${mailUnreadCount() ? mailHomeButton() + loreHomeButton() : loreHomeButton() + mailHomeButton()}<button type="button" onclick="openNicknameForm('add')">🏷️ Nickname</button><button type="button" onclick="openLoreForm('add','quote')">💬 Quote</button><button type="button" onclick="openLoreForm('add','anecdote')">📔 Anekdote</button><button type="button" onclick="quickNewBeerSession()">🍺 Beer Session</button>`;
   homeSceneToasts(terrace, hasRanks ? ranked[0].id : null);
   const fwk = [['12cqw', '7cqw', '#ff6b6b'], ['86cqw', '10cqw', '#6bb8ff'], ['50cqw', '3cqw', '#ffd24a']].map(([x, y, col], k) => `<i class="hm-fwk" style="--x:${x};--y:${y};--dl:-${k * 1.6}s;box-shadow:${Array.from({ length: 14 }, (_, j) => { const a = j / 14 * Math.PI * 2; return `${(Math.cos(a) * 5).toFixed(1)}cqw ${(Math.sin(a) * 5).toFixed(1)}cqw 0 .22cqw ${j % 2 ? col : '#fff3a8'}`; }).join(',')}"></i>`).join('');
   const confetti = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 98}%;--c:${['#ff6b6b', '#ffd24a', '#6bb8ff', '#6be58a', '#c79bff', '#ff8fcf'][i % 6]};--d:${5 + (i % 5)}s;--dl:-${(i * .7).toFixed(1)}s;--x:${(i % 2 ? 1 : -1) * (3 + i % 6)}cqw"></i>`).join('');
@@ -19691,6 +19709,20 @@ function openKroniek(id){
   renderNav();
   renderPage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* the mailbox on the Home chalkboard: always there, shouts "You got mail!" when something is unread, and stays as the way back to old letters */
+function mailUnreadCount(){
+  const seen = notesReadSet();
+  let n = myNotes().filter(x => !seen.has(x.id)).length;
+  if (myLetter()){ try { if (localStorage.getItem('officeLoreMailRead') !== mailKey()) n++; } catch (e){ if (MAIL.read !== mailKey()) n++; } }
+  return n;
+}
+const mailSvg = flag => `<svg viewBox="0 0 80 112" aria-hidden="true"><rect x="34" y="70" width="12" height="40" fill="#7a4d27" stroke="#2b2320" stroke-width="3"/><path d="M8 74V38Q8 12 40 12T72 38V74Z" fill="#c9262c" stroke="#2b2320" stroke-width="4"/><path d="M12 30Q18 16 40 16T68 30Q56 24 40 24T12 30Z" fill="#fff"/><rect x="21" y="44" width="38" height="7" rx="3.5" fill="#2b2320"/>${flag ? '<path d="M24 36h32v14H24z" fill="#fff6dc" stroke="#2b2320" stroke-width="2.5"/><path d="M24 36l16 9 16-9" fill="none" stroke="#2b2320" stroke-width="2.5"/><path d="M66 40V14h12v9H66" fill="#ffd24a" stroke="#2b2320" stroke-width="3"/>' : '<path d="M66 62h12v-9H66" fill="#ffd24a" stroke="#2b2320" stroke-width="3" transform="rotate(90 72 58)"/>'}</svg>`;
+function mailHomeButton(){
+  const n = mailUnreadCount(), has = mailHasPost();
+  const title = n ? '💌 You got mail!' : 'Brievenbus';
+  const sub = n ? `${n === 1 ? '1 nieuwe brief' : n + ' nieuwe brieven'} · tik om te lezen` : has ? 'Geen nieuwe post · oude brieven lees je hier' : 'Geen nieuwe post';
+  return `<button type="button" class="hm-mail ${n ? 'new' : ''}" onclick="openMailbox()" aria-label="Brievenbus: ${n ? 'je hebt post' : 'geen nieuwe post'}"><span class="mbx">${mailSvg(!!n)}${n ? `<i>${n}</i>` : ''}</span><span class="txt"><b>${title}</b><small>${sub}</small></span></button>`;
 }
 /* the big button on the Home chalkboard: the newest story as a teaser */
 function loreHomeButton(){
