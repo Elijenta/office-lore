@@ -791,7 +791,7 @@ function catBody(home, room){
     let out = tiles(WIN_CURTAINS.map(g => ({ attr: act('wing', g.id), on: w.g === g.id, art: `<span class="hs-pv">${winSvg({ ...w, g: g.id }, .62)}</span>`, name: g.name, lock: levelLock(uid, g.minLevel) })));
     if (w.g !== 'geen'){
       const colors = WIN_COLORS.map(c => { const locked = !!levelLock(uid, c.minLevel) && w.c !== c.id; if (locked){ H.locked++; if (H.mine) return ''; }
-        return `<button type="button" class="hs-sw ${w.c === c.id ? 'hs-on' : ''} ${locked ? 'hs-locked' : ''}" style="background:${c.c}" title="${c.name}${locked ? ' (level ' + c.minLevel + ')' : ''}" aria-label="${c.name}" ${locked ? 'disabled' : act('winc', c.id)}></button>`; }).join('');
+        return `<button type="button" class="hs-sw ${w.c === c.id ? 'hs-on' : ''} ${locked ? 'hs-locked' : ''}" style="${c.art ? `background:${c.c} url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 20 20">${c.art}</svg>`).replace(/'/g, '%27')}')` : `background:${c.c}`}" title="${c.name}${locked ? ' (level ' + c.minLevel + ')' : ''}" aria-label="${c.name}" ${locked ? 'disabled' : act('winc', c.id)}></button>`; }).join('');
       out += `<div class="hs-sub">Kleur</div><div class="hs-dots">${colors}</div><div class="hs-sub">Hoe ver dicht</div><div class="hs-dots">${WIN_STANDS.map(([k, n]) => `<button type="button" class="hs-tab ${w.s === k ? 'hs-on' : ''}" ${act('wins', k)}>${n}</button>`).join('')}</div>`;
     }
     return out;

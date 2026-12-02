@@ -6548,6 +6548,14 @@
   .mc-all{padding:6px 14px;background:#fff6dc}
   .mail-compose textarea{width:100%;resize:vertical;min-height:130px;font:600 17px/1.5 'Caveat',Fredoka,cursive;background:#fffdf3;border:3px solid #2b2320;border-radius:12px;padding:10px 12px}
   .mc-count{text-align:right;font-size:12px;opacity:.7;margin:2px 4px 6px}.mc-err{min-height:18px;margin:6px 0 0;color:#b3342f;font-weight:700;font-size:14px;text-align:center}
+  .mc-emoji{margin:6px 0 0}.mc-fav{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .mc-e{width:38px;height:38px;padding:0;border:2px solid transparent;border-radius:10px;background:#fff6dc;font-size:22px;line-height:1;cursor:pointer;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+  .mc-fav .mc-e{width:32px;height:34px;font-size:20px}@media (min-width:480px){.mc-fav .mc-e{width:38px;height:38px;font-size:22px}}
+  .mc-e:hover,.mc-e:focus-visible{border-color:#2b2320;background:#ffe9a8;transform:scale(1.1)}
+  .mc-more{margin-left:auto;padding:6px 12px;border:2px solid #2b2320;border-radius:99px;background:#fff;font:700 13px Fredoka,sans-serif;cursor:pointer}.mc-more[aria-expanded="true"]{background:#ffd36e}
+  .mc-panel{margin-top:6px;border:3px solid #2b2320;border-radius:12px;background:#fffdf3;padding:6px}.mc-panel[hidden]{display:none}
+  .mc-tabs{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}.mc-tab{flex:none;width:38px;height:34px;border:2px solid #2b2320;border-radius:10px;background:#fff;font-size:19px;cursor:pointer}.mc-tab[aria-selected="true"]{background:#ffd36e}
+  .mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:3px;max-height:150px;overflow-y:auto}
   .mail-reply{text-align:center;margin:-2px 0 10px}.mail-reply .btn{padding:6px 14px;font-size:14px}
   .sint-card{text-align:center}.sint-card img.sint{width:150px;height:auto}.sint-card h3{margin:6px 0}.sint-card .gift{display:flex;justify-content:center;margin:6px 0}.sint-card .gift img,.sint-card .gift svg{width:170px;height:auto;max-height:170px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,214,110,.9));animation:ad-pop .6s cubic-bezier(.3,1.6,.5,1)}
   .ad-drawer>button.sint-go{background:#ff9b8c}
@@ -6593,7 +6601,7 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
-<script src="huisje/huisje.js?v=20"></script>
+<script src="huisje/huisje.js?v=21"></script>
 <script src="lore/lorebook.js?v=1"></script>
 <script>
 /* =============================================================
@@ -10929,20 +10937,40 @@ const WIN_CURTAINS = [
   { id: 'zwier', minLevel: 20, name: 'Zwierige overgordijnen' },
   { id: 'koning', minLevel: 26, name: 'Koninklijk fluweel' },
 ];
-const WIN_COLORS = [  // base, shade of the folds, pattern (optional, drawn on a 20x20 tile)
+const WIN_COLORS = [  // base, shade of the folds, pattern (optional, drawn on a 20x20 tile); ids are stored in saved homes, so never rename or remove one
   { id: 'rood', minLevel: 1, name: 'Rood', c: '#d9526a', d: '#a93249' },
   { id: 'creme', minLevel: 1, name: 'Crème', c: '#f3e6c8', d: '#cdb98c' },
+  { id: 'wit', minLevel: 1, name: 'Wit', c: '#fbf8f2', d: '#d3cdc0' },
   { id: 'blauw', minLevel: 2, name: 'Blauw', c: '#5a8fd0', d: '#3563a0' },
+  { id: 'hemel', minLevel: 2, name: 'Hemelblauw', c: '#a9d4f5', d: '#74a8d4' },
+  { id: 'mint', minLevel: 3, name: 'Mintgroen', c: '#a8dcc0', d: '#6fb391' },
   { id: 'groen', minLevel: 4, name: 'Groen', c: '#5fa56c', d: '#3a7547' },
+  { id: 'perzik', minLevel: 4, name: 'Perzik', c: '#f9c4a4', d: '#d8906a' },
+  { id: 'oranje', minLevel: 5, name: 'Oranje', c: '#f08a3c', d: '#bd5f17' },
   { id: 'geel', minLevel: 6, name: 'Zonnegeel', c: '#f2c53d', d: '#c1921a' },
+  { id: 'lavendel', minLevel: 6, name: 'Lavendel', c: '#c7b3ea', d: '#9479c4' },
+  { id: 'streep', minLevel: 7, name: 'Gestreept', c: '#f6efe0', d: '#a9b9d0', art: '<rect x="0" width="6" height="20" fill="#5a8fd0" opacity=".6"/><rect x="10" width="6" height="20" fill="#5a8fd0" opacity=".6"/>' },
   { id: 'roze', minLevel: 8, name: 'Roze', c: '#f0a0c0', d: '#c76a90' },
+  { id: 'saliegroen', minLevel: 8, name: 'Saliegroen', c: '#a7b89a', d: '#74866a' },
+  { id: 'koraal', minLevel: 9, name: 'Koraal', c: '#f2705e', d: '#c04534' },
+  { id: 'stippen', minLevel: 9, name: 'Stippen', c: '#fdf3e4', d: '#d9a778', art: '<circle cx="5" cy="5" r="2.6" fill="#e0679a" opacity=".75"/><circle cx="15" cy="15" r="2.6" fill="#e0679a" opacity=".75"/>' },
   { id: 'paars', minLevel: 10, name: 'Paars', c: '#8a63c4', d: '#5f3f96' },
+  { id: 'mosterd', minLevel: 10, name: 'Mosterd', c: '#d4a62a', d: '#9c7410' },
+  { id: 'terracotta', minLevel: 11, name: 'Terracotta', c: '#c9714f', d: '#8f4529' },
+  { id: 'hartjes', minLevel: 11, name: 'Hartjes', c: '#fdeaea', d: '#d68a98', art: '<path d="M10 16C2 10 3 4 7 4c1.6 0 2.5 1 3 2 .5-1 1.4-2 3-2 4 0 5 6-3 12z" fill="#e0526a" opacity=".8"/>' },
   { id: 'ruit', minLevel: 12, name: 'Geruit', c: '#f6ecd9', d: '#a93249', art: '<rect width="10" height="20" fill="#c9262c" opacity=".55"/><rect width="20" height="10" fill="#c9262c" opacity=".55"/>' },
+  { id: 'marine', minLevel: 13, name: 'Marineblauw', c: '#2e4a7d', d: '#1a2b50' },
   { id: 'zwart', minLevel: 14, name: 'Zwart', c: '#3a3a44', d: '#1c1c22' },
+  { id: 'zilver', minLevel: 14, name: 'Zilvergrijs', c: '#b9bfc8', d: '#848b96' },
+  { id: 'bosgroen', minLevel: 15, name: 'Bosgroen', c: '#2f6b4a', d: '#17402b' },
   { id: 'bloem', minLevel: 16, name: 'Bloemen', c: '#fbe3e0', d: '#c76a90', art: '<g fill="#e0679a"><circle cx="10" cy="6" r="3.2"/><circle cx="14" cy="10" r="3.2"/><circle cx="10" cy="14" r="3.2"/><circle cx="6" cy="10" r="3.2"/></g><circle cx="10" cy="10" r="2.4" fill="#ffd24a"/>' },
+  { id: 'aubergine', minLevel: 17, name: 'Aubergine', c: '#5a2a4e', d: '#33122c' },
   { id: 'turkoois', minLevel: 18, name: 'Turkoois', c: '#3fb8b0', d: '#23807a' },
+  { id: 'kerst', minLevel: 19, name: 'Kerstmotief', c: '#2f6b4a', d: '#17402b', art: '<path d="M10 3l4 6h-2.4l3.4 5H5l3.4-5H6z" fill="#e8f5e1"/><circle cx="10" cy="16" r="1.4" fill="#e0463f"/>' },
   { id: 'bordeaux', minLevel: 21, name: 'Bordeaux', c: '#7a2038', d: '#4c0f20' },
+  { id: 'regenboog', minLevel: 22, name: 'Regenboog', c: '#fff', d: '#999', art: '<rect y="0" width="20" height="4" fill="#e0463f"/><rect y="4" width="20" height="4" fill="#f2a63d"/><rect y="8" width="20" height="4" fill="#f2d93d"/><rect y="12" width="20" height="4" fill="#5fa56c"/><rect y="16" width="20" height="4" fill="#5a8fd0"/>' },
   { id: 'goud', minLevel: 24, name: 'Goud', c: '#e5b53c', d: '#a8780f', art: '<path d="M10 2L18 10L10 18L2 10z" fill="#ffe08a" opacity=".7"/>' },
+  { id: 'koninklijk', minLevel: 26, name: 'Koningsblauw', c: '#2b3f9e', d: '#16215e', art: '<path d="M10 4l1.6 3.4 3.6.4-2.7 2.5.8 3.6L10 12l-3.3 1.9.8-3.6L4.8 7.8l3.6-.4z" fill="#f0c94a" opacity=".85"/>' },
   { id: 'sterren', minLevel: 28, name: 'Sterrennacht', c: '#223066', d: '#10183a', art: '<path d="M10 3l1.8 4.6 4.9.3-3.8 3.1 1.3 4.8-4.2-2.7-4.2 2.7 1.3-4.8-3.8-3.1 4.9-.3z" fill="#ffe08a"/>' },
 ];
 const WIN_STANDS = [['open', 'Open'], ['half', 'Half'], ['dicht', 'Dicht']];
@@ -17590,11 +17618,45 @@ function openMailCompose(preselect){
       ${others.length > 1 ? `<button type="button" class="mc-chip mc-all" onclick="mailComposeAll()">👥 ${others.length === 2 ? 'Allebei' : 'Iedereen'}</button>` : ''}
     </div>
     <textarea id="mc-body" class="input" rows="7" maxlength="1500" placeholder="Schrijf je briefje…" oninput="mailComposeCount()"></textarea>
+    <div class="mc-emoji" aria-label="Emoji toevoegen">
+      <div class="mc-fav">${MAIL_EMOJI_FAV.map(e => `<button type="button" class="mc-e" onmousedown="event.preventDefault()" onclick="mailComposeEmoji('${e}')" aria-label="Emoji ${e}">${e}</button>`).join('')}<button type="button" class="mc-more" id="mc-more" aria-expanded="false" onmousedown="event.preventDefault()" onclick="mailComposeEmojiPanel()">😊 Meer</button></div>
+      <div class="mc-panel" id="mc-panel" hidden>
+        <div class="mc-tabs" role="tablist">${MAIL_EMOJI.map(([icon, name], i) => `<button type="button" role="tab" class="mc-tab" aria-selected="${i === 0}" title="${name}" onmousedown="event.preventDefault()" onclick="mailComposeEmojiTab(${i})">${icon}</button>`).join('')}</div>
+        <div class="mc-grid" id="mc-grid">${MAIL_EMOJI[0][2].map(e => `<button type="button" class="mc-e" onmousedown="event.preventDefault()" onclick="mailComposeEmoji('${e}')">${e}</button>`).join('')}</div>
+      </div>
+    </div>
     <div class="mc-count"><span id="mc-count">0</span> / 1500</div>
     <small class="sint-letter-note">🔒 Enkel wie je kiest kan het lezen. Een verstuurd briefje kan niet meer teruggehaald worden.</small>
     <p class="mc-err" id="mc-err" role="alert"></p>
     <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="openMailbox()">Terug</button><button type="button" class="btn btn-primary" id="mc-send" onclick="mailComposeSend()">💌 Versturen</button></div></div>`);
   setTimeout(() => { const t = document.getElementById('mc-body'); if (t) t.focus(); }, 50);
+}
+/* emoji for your note: a row of favourites, and a panel per category. They land where the cursor is. */
+const MAIL_EMOJI_FAV = ['❤️', '😊', '😂', '🥰', '😘', '🤗', '🎉', '✨', '👍', '🍻'];
+const MAIL_EMOJI = [
+  ['😊', 'Smileys', ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '🙂', '😉', '😍', '🥰', '😘', '😗', '😋', '😜', '🤪', '😎', '🤩', '🥳', '😏', '😌', '🥹', '🥲', '😢', '😭', '😅', '😴', '🤔', '🙄', '😬', '😇', '🤗', '🫶', '🤭', '😳', '🥺', '😤', '😱']],
+  ['❤️', 'Hartjes', ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💖', '💗', '💓', '💞', '💕', '💘', '💝', '💌', '😍', '🥰', '😘', '💋', '🌹', '💐', '🌷', '🌸', '🌼', '☀️', '🌈', '⭐', '🌟', '✨', '💫']],
+  ['👍', 'Handen', ['👍', '👏', '🙌', '🤝', '🙏', '💪', '👌', '✌️', '🤞', '🤟', '🤘', '👋', '🫶', '🤲', '🫂', '☝️', '👀', '🙈', '🙉', '🙊', '💯', '🔥', '⚡', '🎯']],
+  ['🎉', 'Feest', ['🎉', '🎊', '🥳', '🎂', '🍰', '🧁', '🎁', '🎈', '🥂', '🍻', '🍺', '🍷', '🍾', '🥃', '🍸', '☕', '🍕', '🍟', '🍔', '🌭', '🍫', '🍩', '🍪', '🍿']],
+  ['🎄', 'Winter', ['🎄', '🎅', '🤶', '🧑‍🎄', '⛄', '☃️', '❄️', '🌨️', '🦌', '🎁', '🔔', '🕯️', '⭐', '🌟', '🧦', '🧣', '🧤', '🍪', '🥛', '🍫', '☕', '🔥', '🏠', '🌙']],
+  ['🐶', 'Dieren', ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦉', '🦄', '🐝', '🦋', '🐢', '🐙']],
+];
+function mailComposeEmoji(e){
+  const t = document.getElementById('mc-body'); if (!t) return;
+  const a = t.selectionStart == null ? t.value.length : t.selectionStart, b = t.selectionEnd == null ? a : t.selectionEnd;
+  if (t.value.length - (b - a) + e.length > (t.maxLength > 0 ? t.maxLength : 1500)) return;       // the note is full
+  t.value = t.value.slice(0, a) + e + t.value.slice(b);
+  t.selectionStart = t.selectionEnd = a + e.length;
+  mailComposeCount();
+}
+function mailComposeEmojiPanel(){
+  const panel = document.getElementById('mc-panel'), btn = document.getElementById('mc-more'); if (!panel) return;
+  panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden));
+}
+function mailComposeEmojiTab(i){
+  document.querySelectorAll('.mail-compose .mc-tab').forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
+  const g = document.getElementById('mc-grid');
+  if (g) g.innerHTML = MAIL_EMOJI[i][2].map(e => `<button type="button" class="mc-e" onmousedown="event.preventDefault()" onclick="mailComposeEmoji('${e}')">${e}</button>`).join('');
 }
 function mailComposeToggle(btn){ btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }
 function mailComposeAll(){
