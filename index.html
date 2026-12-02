@@ -4979,6 +4979,15 @@
     @keyframes hm-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
     /* chalkboard + signpost */
     .hm-board{background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.08),transparent 60%),#2c3a34;border:.8cqw solid #8a5a35;border-radius:.8cqw;box-shadow:0 0 0 .3cqw #2b2320,inset 0 0 2cqw rgba(0,0,0,.5),.5cqw .7cqw 0 .3cqw rgba(0,0,0,.35);padding:1cqw 1.2cqw;color:#f4f1ea;text-align:center;z-index:7}
+    .hm-world .hm-board button.hm-mail{gap:.8cqw;padding:.5cqw .8cqw}.hm-world .hm-mail .mbx{width:3.3cqw}.hm-world .hm-mail b{font-size:1.4cqw}.hm-world .hm-mail.new b{font-size:1.4cqw}.hm-world .hm-mail small{font-size:.95cqw}.hm-world .hm-mail i{min-width:1.7cqw;height:1.7cqw;line-height:1.3cqw;font-size:1cqw;right:-.6cqw;top:-.5cqw}
+    .hm-world .hm-board button.hm-lore b{font-size:1.6cqw}.hm-world .hm-board button.hm-lore small{font-size:1cqw}
+    /* a poem placed today: parchment strip with violet ink */
+    .hm-board button.hm-poem,.hm-board-m button.hm-poem{position:relative;grid-column:1/-1;border:.25cqw solid #5b3a7a;color:#3b2554;text-align:center;background:radial-gradient(ellipse at 28% 10%,rgba(255,255,255,.6),transparent 55%),linear-gradient(160deg,#fff8e4 0%,#f3e4bd 100%);box-shadow:0 .4cqw 0 rgba(0,0,0,.4);margin:.4cqw 0;padding:.5cqw .8cqw}
+    .hm-poem b{display:block;font:400 1.7cqw/1.15 Chewy,Fredoka}.hm-poem small{display:block;margin-top:.2cqw;font:600 1.05cqw/1.3 Lora,serif;font-style:italic;color:#5a3d78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hm-board button.hm-poem:hover{background:linear-gradient(160deg,#fffdf0 0%,#f6e9c4 100%);transform:rotate(-.8deg)}
+    .hm-board-m button.hm-poem{border-width:2px!important;padding:8px 10px!important;margin:0!important}.hm-board-m .hm-poem b{font-size:17px}.hm-board-m .hm-poem small{font-size:12.5px;margin-top:2px}
+    .hm-world .hm-board button.hm-poem b{font-size:1.45cqw}.hm-world .hm-board button.hm-poem small{font-size:.95cqw}
+    .hm-world .hm-board{padding:.7cqw .9cqw}.hm-world .hm-board h4{font-size:2.2cqw;margin-bottom:.2cqw}.hm-world .hm-board button.hm-mail,.hm-world .hm-board button.hm-lore{margin:.35cqw 0 .1cqw}
     .hm-board h4{font:400 2cqw Caveat,Chewy;color:#fff;margin:0 0 .6cqw;font-family:Caveat,cursive;font-weight:700;font-size:2.8cqw}
     .hm-board button{display:block;width:100%;margin:.5cqw 0;padding:.4cqw .6cqw;border:.25cqw dashed rgba(255,255,255,.55);border-radius:1cqw;background:rgba(255,255,255,.06);color:#fff7dc;font:600 1.5cqw Fredoka;cursor:pointer;transition:.2s}
     .hm-board button:hover{background:rgba(255,230,140,.25);transform:rotate(-1deg)}
@@ -17611,7 +17620,7 @@ function renderXmasWorld(ctx){
         <span class="xm-bar"><i style="width:${info.pct}%"></i></span>
         <small>🎁 ${info.total}${info.next ? ' / ' + info.next : ''} kerstballen</small>
       </button>
-      <div class="hm-f hm-board" style="--x:78cqw;--y:2.5cqw;--w:19cqw;--h:auto;--z:7"><h4>Hey ${escapeHtml(ctx.me.displayName)} 👋</h4>${ctx.quick}</div>`;
+      <div class="hm-f hm-board" style="--x:78cqw;--y:2.5cqw;--w:19cqw;--h:auto;--z:7"><h4>Hey ${escapeHtml(ctx.me.displayName)} 👋</h4>${ctx.quickDesk}</div>`;
 }
 
 function renderHomeHouse(lord, lordId, extra){
@@ -17673,7 +17682,11 @@ function renderHomeScene(){
   const clouds = [['4cqw', '4cqw', 0], ['2cqw', '16cqw', -25]].map(([t, l, d], i) => `<span class="hm-cloud" style="top:${t};left:${l};animation-delay:${d}s;animation-duration:${70 + i * 20}s">☁️</span>`).join('');
   const stars = Array.from({ length: 16 }, (_, i) => `<i class="hm-star" style="left:${(i * 37) % 96}cqw;top:${(i * 11) % 24 + 1}cqw;animation-delay:-${(i * .4).toFixed(1)}s"></i>`).join('');
   const bulbs = Array.from({ length: 17 }, (_, i) => { const t = i / 16, x = 6 + t * 88, y = 3 + Math.sin(t * Math.PI) * 5.5; return `<circle class="hm-bulb hm-glowbulb" cx="${x}" cy="${y}" r=".9" fill="${['#ffd24a', '#ff9d6b', '#fff3a8', '#9ad8ff'][i % 4]}" style="animation-delay:-${(i * .3).toFixed(1)}s"/>`; }).join('');
-  const quick = `${mailUnreadCount() ? mailHomeButton() + loreHomeButton() : loreHomeButton() + mailHomeButton()}<button type="button" onclick="openNicknameForm('add')">🏷️ Nickname</button><button type="button" onclick="openLoreForm('add','quote')">💬 Quote</button><button type="button" onclick="openLoreForm('add','anecdote')">📔 Anekdote</button><button type="button" onclick="quickNewBeerSession()">🍺 Beer Session</button>`;
+  const quick = `${mailUnreadCount() ? mailHomeButton() + loreHomeButton() + poemHomeButton() : loreHomeButton() + poemHomeButton() + mailHomeButton()}<button type="button" onclick="openNicknameForm('add')">🏷️ Nickname</button><button type="button" onclick="openLoreForm('add','quote')">💬 Quote</button><button type="button" onclick="openLoreForm('add','anecdote')">📔 Anekdote</button><button type="button" onclick="quickNewBeerSession()">🍺 Beer Session</button>`;
+  /* the board over the scene (desktop) stays small: the mailbox, plus the Kroniek only when something new was added. The phone board below the scene keeps all buttons. */
+  const loreFreshN = (() => { try { return loreNewItems().length; } catch (e) { return 0; } })();
+  const poemBtn = poemHomeButton();
+  const quickDesk = mailUnreadCount() ? mailHomeButton() + (loreFreshN ? loreHomeButton() : '') + poemBtn : (loreFreshN ? loreHomeButton() : '') + poemBtn + mailHomeButton();
   homeSceneToasts(terrace, hasRanks ? ranked[0].id : null);
   const fwk = [['12cqw', '7cqw', '#ff6b6b'], ['86cqw', '10cqw', '#6bb8ff'], ['50cqw', '3cqw', '#ffd24a']].map(([x, y, col], k) => `<i class="hm-fwk" style="--x:${x};--y:${y};--dl:-${k * 1.6}s;box-shadow:${Array.from({ length: 14 }, (_, j) => { const a = j / 14 * Math.PI * 2; return `${(Math.cos(a) * 5).toFixed(1)}cqw ${(Math.sin(a) * 5).toFixed(1)}cqw 0 .22cqw ${j % 2 ? col : '#fff3a8'}`; }).join(',')}"></i>`).join('');
   const confetti = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 98}%;--c:${['#ff6b6b', '#ffd24a', '#6bb8ff', '#6be58a', '#c79bff', '#ff8fcf'][i % 6]};--d:${5 + (i % 5)}s;--dl:-${(i * .7).toFixed(1)}s;--x:${(i % 2 ? 1 : -1) * (3 + i % 6)}cqw"></i>`).join('');
@@ -17681,7 +17694,7 @@ function renderHomeScene(){
   const lordLine = lord ? `👑 ${escapeHtml(lord.displayName)}${reign ? ' · ' + getReignDays(reign) + ' dagen' : ''}${challenged ? ' · ⚠️ uitgedaagd' : ''}` : '👑 De troon is nog leeg';
   return `
     <div class="hm ${night || xmasOn ? 'night' : ''} ${xmasOn ? 'xmas' : ''} ${partyOn && !xmasOn ? 'party' : ''}"><div class="hm-stage"><div class="hm-world">
-      ${xmasOn ? renderXmasWorld({ me, lordId, quick, house: ex => renderHomeHouse(lord, lordId, ex) }) : `
+      ${xmasOn ? renderXmasWorld({ me, lordId, quick, quickDesk, house: ex => renderHomeHouse(lord, lordId, ex) }) : `
       <div class="hm-sun"></div>${clouds}${stars}
       ${terrace.keys.has('fireworks') ? fwk + '<span class="hm-balloon" style="left:20cqw;top:22cqw">🎈</span><span class="hm-balloon" style="left:75cqw;top:24cqw;animation-delay:-2s">🎈</span><span class="hm-balloon" style="left:23cqw;top:26cqw;animation-delay:-3.4s">🎈</span>' : ''}
       <div class="hm-hills"></div>
@@ -17714,7 +17727,7 @@ function renderHomeScene(){
       <div class="hm-arrow" style="top:26.5cqw;left:1.6cqw" onclick="goToPage('beerclub')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">${lord ? '👑 Abt Lord' : '👑 Troon'}<small>${lord ? escapeHtml(lord.displayName) + (reign ? ' · ' + getReignDays(reign) + ' dagen' : '') + (challenged ? ' · ⚠️' : '') : 'nog leeg'}</small></div>
       <div class="hm-arrow t2" onclick="openTerraceModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">🏡 Terras Lv ${terrace.level}<small>${terrace.next ? 'volgend: ' + terrace.next.name.toLowerCase() + ' · nog ' + (terrace.next.xp - terrace.total) + ' XP' : 'volledig uitgebouwd!'}</small></div>
       <div class="hm-party" aria-hidden="true">${confetti}</div><div class="hm-waiter" aria-hidden="true">🧑‍🍳<span>🍰</span></div>${partyOn ? '<div class="hm-partysign">🎉 Iedereen is klaar met de Daily Sweep!</div>' : ''}
-      <div class="hm-f hm-board" style="--x:78cqw;--y:2.5cqw;--w:19cqw;--h:auto;--z:7"><h4>Hey ${escapeHtml(me.displayName)} 👋</h4>${quick}</div>
+      <div class="hm-f hm-board" style="--x:78cqw;--y:2.5cqw;--w:19cqw;--h:auto;--z:7"><h4>Hey ${escapeHtml(me.displayName)} 👋</h4>${quickDesk}</div>
 `}
     </div><div class="hm-vig"></div></div>
     <div class="hm-board hm-board-m"><h4>Hey ${escapeHtml(me.displayName)} 👋</h4><div class="grid2">${quick}</div><button type="button" class="hm-lordline" onclick="goToPage('beerclub')">${lordLine}</button>${xmasOn ? xmasBoardLine() : `<button type="button" class="hm-lordline" onclick="openTerraceModal()">🏡 Terras Lv ${terrace.level} · ${terrace.next ? 'nog ' + (terrace.next.xp - terrace.total) + ' XP tot ' + terrace.next.name.toLowerCase() : 'volledig uitgebouwd!'}</button>`}</div></div>`;
@@ -19709,6 +19722,18 @@ function openKroniek(id){
   renderNav();
   renderPage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* a poem placed today (Brussels time): a small button on the Home board, straight to the newest one */
+function poemsToday(){
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
+  try { return (APP_DATA.poems || []).filter(p => p.createdAt && new Date(p.createdAt).toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' }) === today).sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt))); } catch (e) { return []; }
+}
+function poemHomeButton(){
+  const list = poemsToday();
+  if (!list.length) return '';
+  const p = list[0], who = findUser(p.authorUserId), name = who ? who.displayName : '';
+  const title = list.length === 1 ? '✍️ Nieuw gedicht vandaag' : `✍️ ${list.length} nieuwe gedichten vandaag`;
+  return `<button type="button" class="hm-poem" onclick="openPoemDetailFromHome('${escapeJs(p.id)}')"><b>${title}</b><small>${escapeHtml(name)}${p.title ? ': “' + escapeHtml(p.title) + '”' : ''}</small></button>`;
 }
 /* the mailbox on the Home chalkboard: always there, shouts "You got mail!" when something is unread, and stays as the way back to old letters */
 function mailUnreadCount(){
