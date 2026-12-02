@@ -13222,10 +13222,10 @@ function oneLetterApart(a, b){
   return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
 }
 function chaosSwapHint(){
-  const a = chaosAssignment(CHAOS_STATE.assignmentId), el = document.getElementById('chaos-t'), out = document.getElementById('chaos-swap-hint');
-  if (!a || !el || !out) return;
+  const o = document.getElementById('chaos-o'), el = document.getElementById('chaos-t'), out = document.getElementById('chaos-swap-hint');
+  if (!o || !el || !out) return;
   const v = el.value.trim();
-  out.textContent = !v ? '' : oneLetterApart(a.payload.text, v) ? '✅ Exactly one letter. Funny?' : '❌ Not exactly one letter yet.';
+  out.textContent = !v || !o.value.trim() ? '' : oneLetterApart(o.value, v) ? '✅ Exactly one letter. Funny?' : '❌ Not exactly one letter yet.';
 }
 const CHAOS_REACTIONS = ['😂', '🔥', '👑', '🤯', '❤️'];
 const CHAOS_STATE = { assignmentId: null, media: null, strokes: 0, busy: false, five: null, feed: [], feedLoaded: false, feedBusy: false, feedBroken: false, mediaCache: {}, mediaLoading: {}, guessBusy: {} };
@@ -13402,9 +13402,11 @@ function renderChaosModal(){
     <input type="text" id="chaos-r1" class="input" maxlength="80" placeholder="First line" autocomplete="off">
     <input type="text" id="chaos-r2" class="input" maxlength="80" placeholder="Second line (end on a word that rhymes)" autocomplete="off">`;
   else if (kind === 'swap') body = `
-    <p class="chaos-prompt">Change exactly one letter of <b>${escapeHtml(text)}</b></p>
-    <p class="chaos-safe">Swap one letter for another, or add or remove one. Make the new title funny or weird. Example: Jaws → Paws.</p>
-    <input type="text" id="chaos-t" class="input" maxlength="60" placeholder="The new title" autocomplete="off" oninput="chaosSwapHint()">
+    <p class="chaos-prompt">Pick any title and change exactly one letter of it</p>
+    <p class="chaos-safe">A film, song, series, book or game: you choose. Swap one letter for another, or add or remove one, and make it funny or weird. Example: Jaws → Paws.</p>
+    <select id="chaos-what" class="input"><option value="film">🎬 Film</option><option value="song">🎵 Song</option><option value="series">📺 Series</option><option value="book">📖 Book</option><option value="game">🎮 Game</option><option value="other">✨ Something else</option></select>
+    <input type="text" id="chaos-o" class="input" maxlength="60" placeholder="The title you start from" autocomplete="off" oninput="chaosSwapHint()">
+    <input type="text" id="chaos-t" class="input" maxlength="60" placeholder="The new title (one letter different)" autocomplete="off" oninput="chaosSwapHint()">
     <div class="chaos-count" id="chaos-swap-hint"></div>
     <input type="text" id="chaos-note" class="input" maxlength="100" placeholder="Optional: what is it about?" autocomplete="off">`;
   else if (kind === 'quote') body = `
@@ -13523,8 +13525,9 @@ async function submitChaos(){
     content = { line1: val('chaos-r1'), line2: val('chaos-r2') };
     if (content.line1.length < 8 || content.line2.length < 8) return setChaosError('Each line needs at least 8 characters.');
   } else if (kind === 'swap'){
-    content = { title: val('chaos-t'), note: val('chaos-note') };
-    if (!oneLetterApart(a.payload.text, content.title)) return setChaosError('Change exactly one letter: swap one, add one or remove one.');
+    content = { original: val('chaos-o'), title: val('chaos-t'), what: val('chaos-what'), note: val('chaos-note') };
+    if (content.original.length < 2) return setChaosError('Write the title you start from.');
+    if (!oneLetterApart(content.original, content.title)) return setChaosError('Change exactly one letter: swap one, add one or remove one.');
   } else if (['safari', 'photographer', 'tiny'].includes(kind)){
     if (!CHAOS_STATE.media) return setChaosError('Add a photo first.');
     media = CHAOS_STATE.media; content = { note: val('chaos-note') };
@@ -13642,7 +13645,7 @@ function renderChaosCard(s){
   else if (s.kind === 'decree' || s.kind === 'court' || s.kind === 'quote' || s.kind === 'words' || s.kind === 'sentence') body = `<blockquote class="cf-decree">${escapeHtml(c.text || '')}</blockquote>`;
   else if (s.kind === 'brew') body = `<blockquote class="cf-decree"><b>🍺 ${escapeHtml(c.name || '')}</b><br>${escapeHtml(c.taste || '')}</blockquote>`;
   else if (s.kind === 'rhyme') body = `<blockquote class="cf-decree">${escapeHtml(c.line1 || '')}<br>${escapeHtml(c.line2 || '')}</blockquote>`;
-  else if (s.kind === 'swap') body = `<blockquote class="cf-decree"><b>🎬 ${escapeHtml(c.title || '')}</b>${c.note ? `<br><small>${escapeHtml(c.note)}</small>` : ''}</blockquote>`;
+  else if (s.kind === 'swap') body = `<blockquote class="cf-decree">${c.original ? `<small>${({ film: '🎬', song: '🎵', series: '📺', book: '📖', game: '🎮' })[c.what] || '✨'} ${escapeHtml(c.original)} →</small><br>` : ''}<b>${c.original ? '' : '🎬 '}${escapeHtml(c.title || '')}</b>${c.note ? `<br><small>${escapeHtml(c.note)}</small>` : ''}</blockquote>`;
   else if (['safari', 'photographer', 'tiny'].includes(s.kind)) body = media + (c.note ? `<div class="cf-note">${escapeHtml(c.note)}</div>` : '');
   else if (s.kind === 'draw') body = media + `<div class="cf-q">Which nickname is this?</div><div class="cf-opts">${opts()}</div>`;
   else if (s.kind === 'emoji') body = `<div class="cf-emoji">${escapeHtml(c.emoji || '')}</div><div class="cf-q">Which nickname is this?</div><div class="cf-opts">${opts()}</div>`;
