@@ -6561,7 +6561,7 @@
   .ad-drawer>button.sint-go{background:#ff9b8c}
   @media (prefers-reduced-motion:reduce){.xm-sint,.xm-sint .body,.xm-sint img,.xm-sint .say{animation:none!important}.xm-sint{transform:translateX(50cqw)}}
 </style>
-<link rel="stylesheet" href="huisje/huisje.css?v=6">
+<link rel="stylesheet" href="huisje/huisje.css?v=8">
 </head>
 <body>
 
@@ -6601,7 +6601,7 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
-<script src="huisje/huisje.js?v=24"></script>
+<script src="huisje/huisje.js?v=30"></script>
 <script src="lore/lorebook.js?v=1"></script>
 <script>
 /* =============================================================
@@ -10920,13 +10920,19 @@ function roomWallCss(w, unit, scale){
 const WIN_TYPES = [  // d / m = [x, y, width, height] in the room (desktop / phone), in % of the room width
   { id: 'standaard', minLevel: 1, name: 'Gewoon raam', d: [27, 8, 10, 20], m: [4, 19, 22, 23] },
   { id: 'klein', minLevel: 1, name: 'Klein raampje', d: [28.5, 11, 8, 10], m: [8, 22, 15, 17] },
+  { id: 'schuif2', minLevel: 1, name: '2-delig schuifraam', slide: 2, d: [24, 10, 18, 14], m: [3, 19, 26, 19] },
   { id: 'groot', minLevel: 5, name: 'Groot raam', d: [25.6, 7, 14, 25], m: [3.5, 17, 24, 26] },
   { id: 'schuif', minLevel: 9, name: 'Schuifraam', d: [25.6, 10, 14, 19], m: [3.5, 20, 24, 23] },
   { id: 'boog', minLevel: 13, name: 'Boogvenster', d: [26.5, 6.5, 12, 25], m: [5, 16.5, 21, 27] },
   { id: 'rond', minLevel: 17, name: 'Rond raam', d: [26.5, 9, 12, 12], m: [5, 20, 20, 20] },
   { id: 'lood', minLevel: 22, name: 'Glas-in-lood', d: [26.5, 7, 11.5, 23], m: [4, 18, 22, 25] },
   { id: 'erker', minLevel: 27, name: 'Erkerraam', d: [25.4, 7, 14.4, 24], m: [3, 17, 25.5, 26] },
+  /* floor-to-ceiling sliding windows: floor = [width, height] in the house (cqw); they stand on the floor, so they only slide left and right */
+  { id: 'pui', minLevel: 8, name: 'Moderne schuifpui', slide: 2, floor: [26, 46], d: [24, 2, 22, 40], m: [4, 6, 40, 70] },
+  { id: 'pano', minLevel: 14, name: 'Panorama-schuifraam', slide: 3, floor: [38, 46], d: [18, 2, 33, 40], m: [2, 6, 48, 58] },
+  { id: 'glas', minLevel: 20, name: 'Glazen schuifwand', slide: 4, floor: [50, 46], d: [10, 2, 43, 40], m: [2, 6, 76, 70] },
 ];
+const winRatio = t => t.floor ? t.floor[0] / t.floor[1] : t.d[2] / t.d[3];
 const WIN_CURTAINS = [
   { id: 'zij', minLevel: 1, name: 'Opzij gebonden' },
   { id: 'geen', minLevel: 1, name: 'Geen gordijn' },
@@ -11004,9 +11010,9 @@ let WIN_SVG_N = 0;
 /* one window with its curtain, drawn for a box of width:height = ratio */
 function winSvg(cfg, ratio){
   const w = winClean(cfg), H = 200, W = Math.round(H * ratio), id = 'rwin' + (++WIN_SVG_N);
-  const col = WIN_COLORS.find(x => x.id === w.c), xmas = xmasActive();
+  const col = WIN_COLORS.find(x => x.id === w.c), xmas = xmasActive(), mod = WIN_TYPES.find(x => x.id === w.t).slide || 0;
   const shape = w.t === 'rond' ? `<ellipse cx="${W / 2}" cy="${H / 2}" rx="${W / 2 - 4}" ry="${H / 2 - 4}"` : w.t === 'boog'
-    ? `<path d="M4 ${H - 4}V${W / 2}A${W / 2 - 4} ${W / 2 - 4} 0 0 1 ${W - 4} ${W / 2}V${H - 4}Z"` : `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="${w.t === 'klein' ? 20 : 10}"`;
+    ? `<path d="M4 ${H - 4}V${W / 2}A${W / 2 - 4} ${W / 2 - 4} 0 0 1 ${W - 4} ${W / 2}V${H - 4}Z"` : `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="${mod ? 2 : w.t === 'klein' ? 20 : 10}"`;
   let o = `<defs><clipPath id="${id}g">${shape}/></clipPath>${col.art ? `<pattern id="${id}p" patternUnits="userSpaceOnUse" width="26" height="26"><rect width="26" height="26" fill="${col.c}"/><g transform="scale(1.3)">${col.art}</g></pattern>` : ''}</defs>`;
   /* the view outside */
   o += `<g clip-path="url(#${id}g)"><rect width="${W}" height="${H}" fill="${xmas ? '#26356e' : '#bfe6ff'}"/><rect width="${W}" height="${H * .45}" fill="${xmas ? '#17224c' : '#9fd6fa'}"/>`;
@@ -11031,9 +11037,21 @@ function winSvg(cfg, ratio){
     const sash = (x, wd, extra) => `<rect x="${x}" y="10" width="${wd}" height="${H - 24}" rx="3" fill="${extra}" stroke="#8a5a35" stroke-width="8"/><rect x="${x}" y="10" width="${wd}" height="${H - 24}" rx="3" fill="none" stroke="#2b2320" stroke-width="1.5"/>`;
     mull = sash(8, W * .5, 'rgba(255,255,255,.08)') + sash(W * .36, W * .5, 'rgba(255,255,255,.2)') + `<rect x="${W * .38}" y="${H * .44}" width="6" height="28" rx="3" fill="#ffd24a" stroke="#2b2320" stroke-width="2"/><rect x="${W * .44}" y="${H * .44}" width="6" height="28" rx="3" fill="#ffd24a" stroke="#2b2320" stroke-width="2"/>` + bar(0, H - 9, W, H - 9, 4).replace('#8a5a35', '#5e3a1d') + `<path d="M${W * .9} ${H * .5}h-14m5-5l-5 5 5 5" stroke="#fff" stroke-width="2.5" fill="none" opacity=".85"/>`;
   }
+  if (mod){  // modern sliding panes in a slim black frame (the tall ones reach down to the floor): some of them slid in front of the others
+    const n = mod, pw = (W - 8) / n, ov = 7, dark = '#2a2e35';
+    mull = '';
+    for (let i = 0; i < n; i++){
+      const x0 = Math.max(4, 4 + i * pw - ov / 2), x1 = Math.min(W - 4, 4 + (i + 1) * pw + ov / 2), front = i % 2 === 1;
+      mull += `<rect x="${x0}" y="6" width="${x1 - x0}" height="${H - 14}" fill="rgba(255,255,255,${front ? .2 : .07})" stroke="${dark}" stroke-width="5"/>`;
+      if (front) mull += `<rect x="${x0 + 5}" y="${H * .42}" width="5" height="34" rx="2.5" fill="#d4d8de" stroke="${dark}" stroke-width="1.6"/>`;
+      else if (i < n - 1) mull += `<rect x="${x1 - 10}" y="${H * .42}" width="5" height="34" rx="2.5" fill="#d4d8de" stroke="${dark}" stroke-width="1.6"/>`;
+    }
+    mull += `<path d="M${W * .18} ${H * .5}h${-14}m5-5l-5 5 5 5" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6" transform="translate(${W * .1} 0)"/>`;
+  }
   o += `<g clip-path="url(#${id}g)">${mull}<path d="M${W * .08} ${H * .38}L${W * .3} ${H * .1}" stroke="#fff" stroke-width="5" opacity=".35" fill="none"/></g>`;
-  o += `${shape} fill="none" stroke="#8a5a35" stroke-width="9"/>${shape} fill="none" stroke="#2b2320" stroke-width="2.5"/>`;
-  if (w.t !== 'rond') o += `<rect x="-6" y="${H - 5}" width="${W + 12}" height="11" rx="3" fill="#a8733f" stroke="#2b2320" stroke-width="2.5"/>`;
+  o += mod ? `${shape} fill="none" stroke="#2a2e35" stroke-width="8"/><rect x="-3" y="${H - 7}" width="${W + 6}" height="9" rx="1.5" fill="#3a3f48" stroke="#14161a" stroke-width="2"/>`
+    : `${shape} fill="none" stroke="#8a5a35" stroke-width="9"/>${shape} fill="none" stroke="#2b2320" stroke-width="2.5"/>`;
+  if (w.t !== 'rond' && !mod) o += `<rect x="-6" y="${H - 5}" width="${W + 12}" height="11" rx="3" fill="#a8733f" stroke="#2b2320" stroke-width="2.5"/>`;
   return `<svg class="rm2-winsvg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}${winCurtain(w, W, H, col, col.art ? `url(#${id}p)` : col.c)}</svg>`;
 }
 function winCurtain(w, W, H, col, fill){
@@ -11071,7 +11089,7 @@ function winCurtain(w, W, H, col, fill){
 /* the window as it stands in a room */
 function roomWindowHtml(cfg, clickable){
   const w = winClean(cfg), t = WIN_TYPES.find(x => x.id === w.t);
-  return `<div class="rm2-f rm2-window ${clickable ? '' : 'still'}" style="${winPos(w.t)}z-index:2" ${clickable ? `onclick="openRoomDecor('raam')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"` : ''} aria-label="Raam">${winSvg(w, t.d[2] / t.d[3]).replace('rm2-winsvg', 'rm2-winsvg d')}${winSvg(w, t.m[2] / t.m[3]).replace('rm2-winsvg', 'rm2-winsvg m')}${clickable ? '<span class="rm2-tag">Raam</span>' : ''}</div>`;
+  return `<div class="rm2-f rm2-window ${clickable ? '' : 'still'}" style="${winPos(w.t)}z-index:2" ${clickable ? `onclick="openRoomDecor('raam')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"` : ''} aria-label="Raam">${winSvg(w, winRatio(t)).replace('rm2-winsvg', 'rm2-winsvg d')}${winSvg(w, t.m[2] / t.m[3]).replace('rm2-winsvg', 'rm2-winsvg m')}${clickable ? '<span class="rm2-tag">Raam</span>' : ''}</div>`;
 }
 
 /* ---- the "Inrichten" popup: wall and window ---- */
@@ -11123,12 +11141,12 @@ function roomDecorBody(){
   }
   const win = roomWin(uid);
   if (RW.part === 'raam'){
-    box.innerHTML = `${status(WIN_TYPES, 'ramen')}${error}<div class="rw-list">${WIN_TYPES.map(t => tile(t, win.t === t.id, `<span class="sw win">${winSvg({ ...win, t: t.id }, t.d[2] / t.d[3])}</span>`, `setRoomWin('t','${t.id}')`)).join('')}</div>`;
+    box.innerHTML = `${status(WIN_TYPES, 'ramen')}${error}<div class="rw-list">${WIN_TYPES.filter(t => !t.floor).map(t => tile(t, win.t === t.id, `<span class="sw win">${winSvg({ ...win, t: t.id }, winRatio(t))}</span>`, `setRoomWin('t','${t.id}')`)).join('')}</div>`;
     return;
   }
   const type = WIN_TYPES.find(t => t.id === win.t);
   box.innerHTML = `${status(WIN_CURTAINS, 'gordijnsystemen')}${error}
-    <div class="rw-list">${WIN_CURTAINS.map(g => tile(g, win.g === g.id, `<span class="sw win">${winSvg({ ...win, g: g.id }, type.d[2] / type.d[3])}</span>`, `setRoomWin('g','${g.id}')`)).join('')}</div>
+    <div class="rw-list">${WIN_CURTAINS.map(g => tile(g, win.g === g.id, `<span class="sw win">${winSvg({ ...win, g: g.id }, winRatio(type))}</span>`, `setRoomWin('g','${g.id}')`)).join('')}</div>
     ${win.g === 'geen' ? '' : `<div class="xt-row rw-stand"><p>Hoe ver dicht?</p><div>${WIN_STANDS.map(([v, t]) => `<button type="button" aria-pressed="${win.s === v}" onclick="setRoomWin('s','${v}')">${t}</button>`).join('')}</div></div>
     <h4 class="room-outfit-sets-title">Kleur</h4>${status(WIN_COLORS, 'stoffen')}
     <div class="rw-list colors">${WIN_COLORS.map(c => tile(c, win.c === c.id, `<span class="sw" style="${c.art ? `background:${c.c} url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 20 20">${c.art}</svg>`).replace(/'/g, '%27')}')` : `background:repeating-linear-gradient(90deg,${c.c} 0 14px,${c.d} 14px 18px)`}"></span>`, `setRoomWin('c','${c.id}')`)).join('')}</div>`}`;

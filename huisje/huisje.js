@@ -136,6 +136,12 @@ const KITCHEN = [   // id, naam, level, breedte in %, startplaats [x, onderkant]
   { id: 'z-monstera1', name: 'Gatenplant', level: 1, w: 13, at: [10, 92], max: 4 },
   { id: 'z-calathea1', name: 'Pauwenplant', level: 1, w: 10.5, at: [90, 92], max: 4 },
   { id: 'z-lamp1', name: 'Staande lamp', level: 1, w: 7, at: [8, 92], max: 3 },
+  { id: 'z-booglamp1', name: 'Booglamp', level: 1, w: 15, at: [90, 93], max: 3 },
+  { id: 'z-tafellamp1', name: 'Tafellamp', level: 1, w: 4.8, at: [60, 74], max: 4, small: true },       // small: it fits on a table, a cabinet or a shelf
+  { id: 'z-hanglamp1', name: 'Hanglamp', level: 1, w: 11, at: [50, 0], max: 3, ceil: true },   // hangs from the ceiling: it only slides sideways
+  { id: 'z-bollenlamp1', name: 'Bollenlamp', level: 12, w: 15, at: [50, 0], max: 2, ceil: true },       // lampen 2: level 12, 16 and 18
+  { id: 'z-biljartlamp1', name: 'Biljartlamp', level: 16, w: 20, at: [50, 0], max: 2, ceil: true },
+  { id: 'z-kroonluchter1', name: 'Kroonluchter', level: 18, w: 14, at: [50, 0], max: 2, ceil: true },
   { id: 'z-kaars1', name: 'Kaarsenschaal', level: 1, w: 9, at: [50, 80], max: 3 },
   { id: 'z-bloem1', name: 'Droogbloemen', level: 1, w: 8, at: [60, 80], max: 3 },
   { id: 'z-orchidee1', name: 'Orchidee', level: 7, w: 8, at: [30, 85], max: 3 },       // decoratie 3: level 7 to 15
@@ -189,11 +195,23 @@ const furnZ = (room, y) => { const feet = CHAR_POS[room][1] + CHAR_POS[room][2];
 const isDeco = id => id.startsWith('z-');
 const decoZ = (room, y) => y < 72 ? 19 : furnZ(room, y);
 /* you choose for yourself: 'v' = in front of everything that stands around it, 'a' = behind it (the bed, the cabinet, the sofa). Without a choice it follows its place */
-const decoLayer = (room, it) => it.o === 'v' ? 29 : it.o === 'a' ? 5 : (furnOf(it.id) || {}).wall ? 5 : decoZ(room, it.y);
+const decoLayer = (room, it) => { const k = furnOf(it.id) || {};
+  return it.o === 'v' ? 29 : it.o === 'a' ? 5 : k.wall ? 5 : k.small ? Math.min(28, decoZ(room, it.y) + 3) : decoZ(room, it.y); };   // small things (a table lamp) stand a little in front of what they stand on
 const ROBE_RATIO = [1.635, 0.694, 1.204, 1.465, 1.473, 1.576];          // height / width of the three wardrobes
 const BEDS = [[1, 'Houten bed', 1, 30], [2, 'Donzen bed', 11, 40], [3, 'Hemelbed', 36, 41], [4, '🎄 Kerstbed', 1, 42],
   [5, 'Gotisch bed', 8, 37, true], [6, 'Hotelbed', 14, 42], [7, 'Maanbed', 20, 39], [8, 'Rood gebreid bed', 8, 41]];   // nr, naam, level, breedte in %; true = een vondst uit quests (het gotische bed): het nieuwe bed 8 nam zijn plaats in de levels in
 const WIN_X = { eetkamer: 50, living: 48.5, bureau: 32.5, slaapkamer: 49.5, keuken: 45 };   // middle of the window, % of the room
+/* the window can be moved: r.wx = its middle (% of the room), r.wy = its bottom edge (cqw). The floor-to-ceiling ones always stand on the floor, so those only slide sideways */
+const FLOOR_Y = 54;                                                                           // where the floor starts (cqw): 72% of a 4:3 room
+const winDims = t => t.floor ? t.floor : [t.d[2] * 1.25, t.d[3] * 1.25];                      // width and height in cqw
+/* from level 20 a room can have a second window: r.win2 with r.wx2 / r.wy2 */
+const WIN2_LEVEL = 20;
+const WK = { 1: ['win', 'wx', 'wy'], 2: ['win2', 'wx2', 'wy2'] };
+function winSpot(r, room, k = 1){
+  const [wn, wx, wy] = WK[k], t = WIN_TYPES.find(x => x.id === winClean(r[wn]).t), [wd, ht] = winDims(t);
+  return { wd, ht, x: clamp(r[wx] === undefined ? (k === 2 ? (WIN_X[room] > 50 ? 20 : 78) : WIN_X[room]) : r[wx], wd / 2 + 1, 99 - wd / 2),
+    bottom: t.floor ? FLOOR_Y : clamp(r[wy] === undefined ? 35 : r[wy], ht + 2, FLOOR_Y - 3), floor: !!t.floor };
+}
 const CHAR_POS = { eetkamer: [85, 36, 54], living: [50, 36, 56], bureau: [51, 33, 52], slaapkamer: [37, 38, 55], keuken: [61, 33, 55] }; // x, top, height (%)
 const HAARDEN = [[1, 'Bakstenen haard', 1], [2, 'Natuurstenen haard', 18], [3, 'Witte sierhaard', 40]];   // nr, naam, level
 const fireArt = () => `<path class="flame" d="M100 180C60 178 66 140 84 122C86 140 96 140 96 130C96 112 108 104 112 92C118 112 146 130 138 156C134 174 120 180 100 180Z" fill="#ff7a1a"/>
@@ -266,7 +284,7 @@ const thingSize = id => FIND_SIZE[id] || AD_SIZE[id] || 1;
 const sofaSrc = n => n <= 6 ? FURNITURE_IMAGES['sofa' + n] : ART('sofa' + n);
 
 /* ---------- state ---------- */
-const H = { host: null, view: 'house', edit: null, sel: null, group: 'kamer', tab: 'muur', mine: true, wallTab: 'verf', locked: 0, walk: false,
+const H = { host: null, view: 'house', edit: null, sel: null, winNo: 1, group: 'kamer', tab: 'muur', mine: true, wallTab: 'verf', locked: 0, walk: false,
   told: null, draft: null, draftUser: null, dirty: false, timer: null, saving: null, where: null, drag: false, roam: {}, petOn: {} };
 const F = { rows: {}, at: 0, busy: false, broken: false };
 const me = () => STATE.activeUser;
@@ -375,11 +393,13 @@ function cleanHome(raw, uid){
     const d = startRoom(r, lvl), s = (x.rooms && x.rooms[r]) || {}, L = s.lights || {};
     const only = (list, allowed) => Array.isArray(list) ? list.filter(v => allowed.includes(v)) : null;
     home.rooms[r] = {
-      wall: oneOf(s.wall, ROOM_WALLS.map(w => w.id), d.wall), floor: oneOf(s.floor, FLOORS.map(f => f.id), d.floor), win: winClean(s.win || d.win),
+      wall: oneOf(s.wall, ROOM_WALLS.map(w => w.id), d.wall), floor: oneOf(s.floor, FLOORS.map(f => f.id), d.floor), win: winClean(s.win || d.win), ...(s.win2 ? { win2: winClean(s.win2) } : {}),
       rug: RUGS[s.rug] ? +s.rug : d.rug,
+      ...(s.wx !== undefined && s.wx !== null ? { wx: num(s.wx, 5, 95, WIN_X[r]) } : {}), ...(s.wy !== undefined && s.wy !== null ? { wy: num(s.wy, 10, 52, 35) } : {}),
+      ...(s.win2 && s.wx2 !== undefined && s.wx2 !== null ? { wx2: num(s.wx2, 5, 95, 50) } : {}), ...(s.win2 && s.wy2 !== undefined && s.wy2 !== null ? { wy2: num(s.wy2, 10, 52, 35) } : {}),
       lights: { plekken: only(L.plekken, LG_ROOMS[r]) || [], kleuren: only(L.kleuren, Object.keys(XL_COLORS)) || d.lights.kleuren, aantal: oneOf(L.aantal, LG_AMOUNT.map(a => a[0]), 'gezellig'), stijl: oneOf(L.stijl, LG_STYLES.map(a => a[0]), 'twinkel') },
       items: (Array.isArray(s.items) ? s.items : []).filter(i => i && typeof i.id === 'string' && knownItem(i.id) && !((furnOf(i.id) || {}).rooms && !furnOf(i.id).rooms.includes(r))).slice(0, 40)
-        .map(i => ({ id: i.id === 'deco' ? 'z-pilea1' : i.id, x: num(i.x, 0, 100, 50), y: num(i.y, 0, 100, 80), s: num(i.s, .4, 3, 1), f: i.f === -1 ? -1 : 1, ...(isDeco(i.id) && (i.o === 'v' || i.o === 'a') ? { o: i.o } : {}) })),
+        .map(i => ({ id: i.id === 'deco' ? 'z-pilea1' : i.id, x: num(i.x, 0, 100, 50), y: (furnOf(i.id) || {}).ceil ? 0 : num(i.y, 0, 100, 80), s: num(i.s, .4, 3, 1), f: i.f === -1 ? -1 : 1, ...(isDeco(i.id) && (i.o === 'v' || i.o === 'a') ? { o: i.o } : {}) })),
     };
   }
   const sleep = home.rooms.slaapkamer.items;                      // a house saved before the bed could move: it stands where it always stood
@@ -474,8 +494,8 @@ function shelfBox(home){
   return [it.x - w / 2, it.y - ht * .25, w, 5];
 }
 function winRect(r, room){
-  const t = WIN_TYPES.find(x => x.id === winClean(r.win).t), wd = t.d[2] * 1.25, ht = t.d[3] * 1.25;
-  return [WIN_X[room] - wd / 2, (35 - ht) / .75, wd, ht / .75];
+  const s = winSpot(r, room);
+  return [s.x - s.wd / 2, (s.bottom - s.ht) / .75, s.wd, s.ht / .75];
 }
 function lightsHtml(uid, home, room){
   if (!xmasActive()) return '';
@@ -494,8 +514,10 @@ function lightsHtml(uid, home, room){
 const live = o => !o.edit && !o.mini && !o.quiet;                             // may you tap things?
 const tap = (o, name, label) => live(o) ? `data-hs="${name}" role="button" tabindex="0" aria-label="${escapeHtml(label)}"` : '';
 function fixtures(uid, home, room, o){
-  const r = home.rooms[room], mine = uid === me(), w = winClean(r.win), t = WIN_TYPES.find(x => x.id === w.t), wd = t.d[2] * 1.25, ht = t.d[3] * 1.25;
-  let out = `<div class="hs-window ${mine && live(o) ? 'hs-clk' : ''}" ${mine ? tap(o, 'window', 'Raam') : ''} style="left:${WIN_X[room]}%;top:${(35 - ht).toFixed(1)}cqw;width:${wd.toFixed(1)}cqw;height:${ht.toFixed(1)}cqw">${winSvg(w, wd / ht)}</div>`;
+  const r = home.rooms[room], mine = uid === me();
+  const windowHtml = k => { const w = winClean(r[WK[k][0]]), sp = winSpot(r, room, k);
+    return `<div class="hs-window ${mine && live(o) ? 'hs-clk' : ''} ${o.edit ? 'hs-wmove' : ''} ${o.edit && k === H.winNo && r.win2 ? 'hs-wsel' : ''}" data-w="${k}" ${mine ? tap(o, 'window', 'Raam') : ''} style="left:${sp.x.toFixed(1)}%;top:${(sp.bottom - sp.ht).toFixed(1)}cqw;width:${sp.wd.toFixed(1)}cqw;height:${sp.ht.toFixed(1)}cqw">${winSvg(w, sp.wd / sp.ht)}</div>`; };
+  let out = windowHtml(1) + (r.win2 ? windowHtml(2) : '');
   if (room === 'living' && home.haard){
     const [l, top, fw, fh] = HAARD_FIRE[home.haard - 1];
     out += `<div class="hs-glow"></div><div class="hs-haard"><img src="${ART('haard' + home.haard)}" alt="${HAARDEN[home.haard - 1][1]}" draggable="false"><svg viewBox="52 88 98 104" preserveAspectRatio="xMidYMax meet" style="left:${l + fw * .08}%;top:${top + fh * .08}%;width:${fw * .84}%;height:${fh * .92}%">${fireArt()}</svg></div>`;
@@ -572,7 +594,7 @@ function itemHtml(uid, home, room, it, i, o){
   if (/^r-rek[123]$/.test(it.id) && mine && mailHasPost()){      // your post lies in the shelf: only you see it, and only you can open it
     return box('hs-furn hs-bookpost', style, flip(img(ART(it.id + 'v'), k.name)) + (live(o) ? `<em class="hs-btn hs-above">💌 Je post</em>${mailUnread() ? '<i class="hs-newdot"></i>' : ''}` : ''), tap(o, 'mail', 'Lees je post'), 'Je post: tik om te lezen');
   }
-  return box('hs-furn', style, pic, '', k.name);
+  return box('hs-furn' + (k.ceil ? ' hs-ceil' : ''), style, pic, '', k.name);
 }
 const visibleRug = (uid, n) => !RUGS[n][3] || F.broken || !F.at || found(uid).has('rug' + n);
 /* ---------- 🐾 the pet wanders: it strolls, naps, and now and then goes to another room (often after you) ---------- */
@@ -682,7 +704,7 @@ function roomHtml(uid, home, room){
   const mine = uid === me(), gift = mine && myLetter() && adOwned(uid).some(r => r.startsWith('gift_'));
   return `<div class="hs-frame">${sceneHtml(uid, home, room, { walk: H.walk })}</div>
     <div class="hs-nav"><button type="button" class="hs-pill" data-hs="room" data-room-id="house">🏠 Huisje</button>${Object.entries(ROOMS).map(([id, x]) => `<button type="button" class="hs-pill ${room === id ? 'hs-on' : ''}" data-hs="room" data-room-id="${id}">${x.icon} ${x.name}</button>`).join('')}</div>
-    ${mine ? `<div class="hs-tools-row"><button type="button" class="hs-pill" data-hs="edit">🎨 Inrichten</button>${xmasActive() ? '<button type="button" class="hs-pill hs-xmas" data-hs="lights">✨ Kerstlichtjes</button>' : ''}${gift ? '<button type="button" class="hs-pill" data-hs="letter">💌 Briefje bij mijn cadeau</button>' : ''}</div>` : ''}
+    ${mine ? `<div class="hs-tools-row"><button type="button" class="hs-pill" data-hs="edit">🎨 Inrichten</button><button type="button" class="hs-pill" data-hs="pet">🐾 Huisdier</button>${xmasActive() ? '<button type="button" class="hs-pill hs-xmas" data-hs="lights">✨ Kerstlichtjes</button>' : ''}${gift ? '<button type="button" class="hs-pill" data-hs="letter">💌 Briefje bij mijn cadeau</button>' : ''}</div>` : ''}
     <p class="hs-hint">${mine ? 'Je mannetje loopt vanzelf mee. Meubels met een gele gloed kun je aantikken.' : 'Bezoekers zien alles zoals de eigenaar het zette.'}</p>`;
 }
 /* the whole page (index.html calls this instead of the old Hoekje) */
@@ -749,7 +771,7 @@ const GROUPS = [['kamer', '🎨', 'Kamer'], ['meubels', '🪑', 'Meubels'], ['sp
 const ROOM_CATS = [['muur', 'Muur'], ['vloer', 'Vloer'], ['tapijt', 'Tapijt'], ['raam', 'Raam'], ['gordijn', 'Gordijn']];
 const STUFF_CATS = [['planten', 'Planten'], ['lampen', 'Lampen'], ['spiegels', 'Spiegels'], ['wandsier', 'Muurdecoratie'], ['anders', 'Andere decoratie'], ['advent', 'Advent']];
 /* what the Decoratie tabs hold: the z- pieces (any room, a few of each) and the things found in quests / the calendar */
-const DECO_TABS = { planten: ['z-pilea1', 'z-monstera1', 'z-calathea1', 'z-orchidee1', 'z-bloempot1'], lampen: ['z-lamp1'], spiegels: ['z-spiegel1', 'z-spiegel2', 'z-spiegel3'], anders: ['z-kaars1', 'z-bloem1', 'z-wereldbol1', 'z-boekenstapel1', 'z-boeket1', 'z-boekensteun1'] };
+const DECO_TABS = { planten: ['z-pilea1', 'z-monstera1', 'z-calathea1', 'z-orchidee1', 'z-bloempot1'], lampen: ['z-lamp1', 'z-booglamp1', 'z-tafellamp1', 'z-hanglamp1', 'z-bollenlamp1', 'z-biljartlamp1', 'z-kroonluchter1'], spiegels: ['z-spiegel1', 'z-spiegel2', 'z-spiegel3'], anders: ['z-kaars1', 'z-bloem1', 'z-wereldbol1', 'z-boekenstapel1', 'z-boeket1', 'z-boekensteun1'] };
 const FURN_CATS = {
   living: [['zetel', 'Zetel'], ['salon', 'Salontafel'], ['haard', 'Haard'], ['boom', 'Kerstboom'], ['rek', 'Boekenrek'], ['plank', 'Wandplank']],
   slaapkamer: [['bed', 'Bed'], ['robe', 'Kleerkast'], ['nacht', 'Nachtkastje'], ['plank', 'Wandplank']],
@@ -792,14 +814,20 @@ function catIcon(home, room, key){
   const list = furnList(room, key), placed = r.items.find(i => list.some(k => k.id === i.id));
   return img(furnPic(uid, placed ? placed.id : list[0].id));
 }
+/* which window are you busy with: the first, the second (from level 20), or add one */
+function winPicker(r, uid, wk){
+  const can = levelOf(uid) >= WIN2_LEVEL;
+  if (!r.win2) return can ? `<p><button type="button" class="hs-pill" ${act('winadd', 1)}>➕ Tweede raam erbij</button></p>` : `<p class="hs-help">🔒 Vanaf level ${WIN2_LEVEL} kun je een tweede raam in een kamer hangen.</p>`;
+  return `<div class="hs-dots" style="margin-bottom:10px">${[1, 2].map(k => `<button type="button" class="hs-tab ${wk === k ? 'hs-on' : ''}" ${act('winno', k)}>Raam ${k}</button>`).join('')}<button type="button" class="hs-tab" ${act('windel', 1)}>🗑️ Tweede raam weg</button></div>`;
+}
 function catBody(home, room){
-  const uid = me(), r = home.rooms[room], w = winClean(r.win), tab = H.tab, used = placedIds(home), help = text => `<p class="hs-help">${text}</p>`;
+  const uid = me(), r = home.rooms[room], wk = H.winNo === 2 && r.win2 ? 2 : 1, w = winClean(r[WK[wk][0]]), tab = H.tab, used = placedIds(home), help = text => `<p class="hs-help">${text}</p>`;
   const has = id => r.items.some(i => i.id === id);
   if (tab === 'muur') return `<div class="hs-dots" style="margin-bottom:10px">${[['verf', '🖌️ Verf'], ['behang', '🧻 Behang']].map(([k, n]) => `<button type="button" class="hs-tab ${H.wallTab === k ? 'hs-on' : ''}" ${act('walltab', k)}>${n}</button>`).join('')}</div>`
     + tiles(wallsOf(H.wallTab).map(x => ({ attr: act('wall', x.id), on: r.wall === x.id, art: `<i class="${x.id === 'classic' ? 'hs-classic' : ''}" style="${attrSafe(roomWallCss(x, 'px', 3))}"></i>`, name: x.name, lock: levelLock(uid, x.minLevel) })));
-  if (tab === 'raam') return tiles(WIN_TYPES.map(t => ({ attr: act('wint', t.id), on: w.t === t.id, art: `<span class="hs-pv">${winSvg({ ...w, t: t.id, g: 'geen' }, t.d[2] / t.d[3])}</span>`, name: t.name, lock: levelLock(uid, t.minLevel) })));
+  if (tab === 'raam') return winPicker(r, uid, wk) + help('Sleep het raam in de kamer om het te verplaatsen. De hoge schuiframen staan op de vloer en schuiven alleen opzij.') + `<p><button type="button" class="hs-pill" ${act('winreset', 1)}>↩️ Terug naar de standaardplek</button></p>` + tiles(WIN_TYPES.map(t => ({ attr: act('wint', t.id), on: w.t === t.id, art: `<span class="hs-pv">${winSvg({ ...w, t: t.id, g: 'geen' }, winRatio(t))}</span>`, name: t.name, lock: levelLock(uid, t.minLevel) })));
   if (tab === 'gordijn'){
-    let out = tiles(WIN_CURTAINS.map(g => ({ attr: act('wing', g.id), on: w.g === g.id, art: `<span class="hs-pv">${winSvg({ ...w, g: g.id }, .62)}</span>`, name: g.name, lock: levelLock(uid, g.minLevel) })));
+    let out = winPicker(r, uid, wk) + tiles(WIN_CURTAINS.map(g => ({ attr: act('wing', g.id), on: w.g === g.id, art: `<span class="hs-pv">${winSvg({ ...w, g: g.id }, .62)}</span>`, name: g.name, lock: levelLock(uid, g.minLevel) })));
     if (w.g !== 'geen'){
       const colors = WIN_COLORS.map(c => { const locked = !!levelLock(uid, c.minLevel) && w.c !== c.id; if (locked){ H.locked++; if (H.mine) return ''; }
         return `<button type="button" class="hs-sw ${w.c === c.id ? 'hs-on' : ''} ${locked ? 'hs-locked' : ''}" style="${c.art ? `background:${c.c} url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 20 20">${c.art}</svg>`).replace(/'/g, '%27')}')` : `background:${c.c}`}" title="${c.name}${locked ? ' (level ' + c.minLevel + ')' : ''}" aria-label="${c.name}" ${locked ? 'disabled' : act('winc', c.id)}></button>`; }).join('');
@@ -824,7 +852,7 @@ function catBody(home, room){
     return { attr: act('furn', id), on: !!n, art: pv(ART(id)), name: k.name, lock: furnLock(uid, k), note: n ? `✓ ${n}×` : '' }; });
   const thingTiles = (ids, lockText) => ids.map(id => ({ attr: act('thing', id), on: used.has(id), art: `<span class="hs-pv">${thingArt(id, uid)}</span>`, name: thingName(id), lock: AD_PHOTOS.includes(id) || found(uid).has(id) ? '' : lockText(id), note: used.has(id) ? '✓' : '' }));
   if (tab === 'planten') return help('Zet ze in elke kamer en sleep ze waar je wil: op de vloer, op een plank, op een kast of een dressoir. Je mag er een paar van elk zetten.') + tiles(furnTiles(DECO_TABS.planten));
-  if (tab === 'lampen') return help('Een lamp voor in elke kamer. Sleep hem waar je wil, ook op een kast of een plank.') + tiles(furnTiles(DECO_TABS.lampen));
+  if (tab === 'lampen') return help('Lampen voor in elke kamer. De tafellamp past op een tafel, kast of plank. De hang- en plafondlampen hangen aan het plafond en schuiven alleen opzij. Kies met Voor en Achter of een lamp voor of achter andere spullen staat.') + tiles(furnTiles(DECO_TABS.lampen));
   if (tab === 'spiegels') return help('Een spiegel voor in je slaapkamer. De passpiegel staat op de vloer, de andere twee hang je aan de muur.') + tiles(furnTiles(DECO_TABS.spiegels));
   if (tab === 'wandsier'){
     const frames = myPhotos(uid), flags = FINDS.filter(id => id.startsWith('vlag'));
@@ -959,7 +987,15 @@ function edit(name, v, el){
   const n = +v;
   if (name === 'wall') r.wall = v;
   else if (name === 'floor') r.floor = v;
-  else if (name === 'wint' || name === 'wing' || name === 'winc' || name === 'wins') r.win = winClean({ ...winClean(r.win), [name.slice(3)]: v });
+  else if (name === 'winno'){ H.winNo = +v === 2 && r.win2 ? 2 : 1; return draw(); }
+  else if (name === 'winadd'){
+    if (levelOf(uid) < WIN2_LEVEL || r.win2) return;
+    r.win2 = winClean(r.win); H.winNo = 2; delete r.wx2; delete r.wy2;
+    toast('Je hebt nu een tweede raam. Sleep het naar de plek die je wil.');
+  }
+  else if (name === 'windel'){ delete r.win2; delete r.wx2; delete r.wy2; H.winNo = 1; }
+  else if (name === 'winreset'){ const k = H.winNo === 2 && r.win2 ? 2 : 1; delete r[WK[k][1]]; delete r[WK[k][2]]; }
+  else if (name === 'wint' || name === 'wing' || name === 'winc' || name === 'wins'){ const wn = WK[H.winNo === 2 && r.win2 ? 2 : 1][0]; r[wn] = winClean({ ...winClean(r[wn]), [name.slice(3)]: v }); }
   else if (name === 'rug'){ r.rug = n; H.sel = n ? ensure(home, room, 'rug', RUG_AT[room][0], 98.5) : null; }
   else if (name === 'sofa'){ home.sofa = n; H.sel = ensure(home, room, 'sofa', SOFA.at[0], SOFA.at[1]); }
   else if (name === 'haard') home.haard = n;
@@ -1065,9 +1101,31 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.hs-page [data-hs]:not(button)')){ e.preventDefault(); action(e.target.dataset.hs, e.target); }
   if (e.key === 'Escape' && H.edit && !document.querySelector('#modal-root .modal-overlay')) closeEditor();
 });
+/* the window slides around the wall (or only along the floor, for the tall ones) */
+function dragWindow(e, el){
+  e.preventDefault();
+  const room = H.view, r = draft().rooms[room], k = +el.dataset.w === 2 && r.win2 ? 2 : 1, [, wx, wy] = WK[k], box = el.closest('.hs-scene').getBoundingClientRect(), sp = winSpot(r, room, k), sx = e.clientX, sy = e.clientY;
+  let moved = false;
+  H.sel = null; H.winNo = k; document.querySelectorAll('.hs-float').forEach(t => t.remove()); H.drag = true;
+  const move = ev => {
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+    moved = true; el.classList.add('hs-wdrag');
+    r[wx] = +clamp(sp.x + (ev.clientX - sx) / box.width * 100, sp.wd / 2 + 1, 99 - sp.wd / 2).toFixed(1);
+    if (!sp.floor) r[wy] = +clamp(sp.bottom + (ev.clientY - sy) / box.width * 100, sp.ht + 2, FLOOR_Y - 3).toFixed(1);
+    const now = winSpot(r, room, k);
+    el.style.left = now.x + '%'; el.style.top = (now.bottom - now.ht).toFixed(1) + 'cqw';
+  };
+  const up = () => {
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    setTimeout(() => { H.drag = false; if (moved) schedule(); draw(); }, 0);
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
 /* dragging with a mouse or a finger */
 document.addEventListener('pointerdown', e => {
   if (!H.edit || !e.target.closest || e.target.closest('.hs-float')) return;
+  const wEl = e.target.closest('#hs-editor .hs-editing .hs-wmove');
+  if (wEl && !e.target.closest('#hs-editor .hs-editing .hs-item')){ dragWindow(e, wEl); return; }
   const el = e.target.closest('#hs-editor .hs-editing .hs-item');
   if (!el){ if (H.sel !== null && e.target.closest('#hs-editor .hs-editing')){ H.sel = null; draw(); } return; }
   e.preventDefault();
@@ -1083,7 +1141,8 @@ document.addEventListener('pointerdown', e => {
     const rug = it.id === 'rug', wall = furn && furnOf(it.id) && furnOf(it.id).wall;
     it.x = +clamp(ox + (ev.clientX - sx) / box.width * 100, 3, 97).toFixed(2);
     const deco = isDeco(it.id);
-    it.y = +clamp(oy + (ev.clientY - sy) / box.height * 100, wall ? 20 : rug ? 82 : deco ? 14 : furn ? 72 : 4, wall ? 70 : rug ? 100 : furn ? 99 : 96).toFixed(2);
+    const ceil = !!(furnOf(it.id) || {}).ceil;
+    it.y = ceil ? 0 : +clamp(oy + (ev.clientY - sy) / box.height * 100, wall ? 20 : rug ? 82 : deco ? 14 : furn ? 72 : 4, wall ? 70 : rug ? 100 : furn ? 99 : 96).toFixed(2);
     el.style.left = it.x + '%'; el.style.top = it.y + '%';
     if (deco) el.style.zIndex = decoLayer(room, it); else if (furn && !rug && !wall) el.style.zIndex = furnZ(room, it.y);
   };
