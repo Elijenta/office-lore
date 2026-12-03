@@ -708,6 +708,15 @@ function roomHtml(uid, home, room){
     <p class="hs-hint">${mine ? 'Je mannetje loopt vanzelf mee. Meubels met een gele gloed kun je aantikken.' : 'Bezoekers zien alles zoals de eigenaar het zette.'}</p>`;
 }
 /* the whole page (index.html calls this instead of the old Hoekje) */
+/* where are you in your level: the bar, and how many XP you still need */
+function levelCardHtml(uid){
+  let lv; try { lv = getPlayerLevelInfo(computePlayerXp(uid).total); } catch (e) { return ''; }
+  const left = lv.nextTitle ? lv.xpToNext - lv.currentTierXp : 0;
+  return `<div class="room-beer-card sticker-card clickable hs-levelcard" onclick="openRoomProgressModal('${uid}')" title="📈 Voortgang">
+      <div class="room-beer-title">⭐ LEVEL ${lv.level} · ${escapeHtml(lv.title)}</div>
+      <div class="room-xp-bar hs-xpbar" style="max-width:none"><div class="room-xp-bar-fill" style="width:${Math.max(4, lv.progressPct)}%"></div></div>
+      <div class="hs-xpline">${lv.nextTitle ? `<b>${lv.currentTierXp} / ${lv.xpToNext} XP</b> · nog <b>${left} XP</b> tot level ${lv.level + 1} (${escapeHtml(lv.nextTitle)})` : 'Hoogste level bereikt 🎉'}</div></div>`;
+}
 function page(){
   const uid = hostId();
   if (H.host !== uid){ H.host = uid; H.view = 'house'; }
@@ -722,6 +731,7 @@ function page(){
   return `<div class="hs-page ${getTemporaryTitles(uid).map(t => 'room-title-' + t.key).join(' ')}">
     ${renderRoomUserSwitcher(uid)}
     <div class="hs">${inner}</div>
+    ${levelCardHtml(uid)}
     <div class="room-beer-card sticker-card clickable" onclick="openBeerMilestonesModal('${uid}')" title="🍺 Brewery Milestones">
       <div class="room-beer-title">🍻 BREWERY MILESTONES · ${beer.earnedCount}/${beer.total}</div>${renderBeerProgressBar(uid)}</div>
     ${uid !== me() ? `<p class="room-viewonly-note">👀 You're visiting ${escapeHtml(user.displayName)}'s house — only they can rearrange it.</p>` : ''}

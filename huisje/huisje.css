@@ -176,3 +176,4 @@ body.hs-lock{overflow:hidden}
 .hs-editing .hs-window{cursor:grab;touch-action:none}.hs-editing .hs-window.hs-wmove{outline:.4cqw dashed rgba(255,255,255,.85);outline-offset:.3cqw}.hs-editing .hs-window.hs-wdrag{cursor:grabbing;outline-color:#ffd36e}
 .hs-editing .hs-window.hs-wsel{outline-color:#ffd36e;outline-style:solid}
 .hs-item.hs-furn.hs-ceil{transform:translate(-50%,0)}
+.hs-levelcard{margin-bottom:8px}.hs-xpbar{margin-top:8px}.hs-xpline{margin-top:6px;font-size:13px;text-align:center;color:#5a4636}

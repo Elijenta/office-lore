@@ -5921,6 +5921,10 @@
     z-index: 20;
   }
   .profile-menu-dropdown.open{ display: flex; }
+  .profile-menu-dropdown .pm-level{ display: flex; flex-direction: column; gap: 4px; min-width: 190px; border-bottom: 2px dashed rgba(0,0,0,.15); border-radius: 10px 10px 0 0; }
+  .pm-level .pm-bar{ display: block; height: 8px; background: rgba(0,0,0,.18); border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(0,0,0,.3); }
+  .pm-level .pm-bar i{ display: block; height: 100%; background: linear-gradient(90deg, var(--yellow), var(--peach)); }
+  .pm-level small{ font-weight: 600; opacity: .75; }
   .profile-menu-dropdown button{
     text-align: left;
     padding: 9px 10px;
@@ -6561,7 +6565,7 @@
   .ad-drawer>button.sint-go{background:#ff9b8c}
   @media (prefers-reduced-motion:reduce){.xm-sint,.xm-sint .body,.xm-sint img,.xm-sint .say{animation:none!important}.xm-sint{transform:translateX(50cqw)}}
 </style>
-<link rel="stylesheet" href="huisje/huisje.css?v=8">
+<link rel="stylesheet" href="huisje/huisje.css?v=9">
 </head>
 <body>
 
@@ -6601,7 +6605,7 @@
 <!-- gevuld door JS: openDramaticOverlay()/closeDramaticOverlay() -- full-screen Abt Dynasty moments -->
 <div id="dynasty-overlay-root"></div>
 
-<script src="huisje/huisje.js?v=30"></script>
+<script src="huisje/huisje.js?v=31"></script>
 <script src="lore/lorebook.js?v=1"></script>
 <script>
 /* =============================================================
@@ -11757,7 +11761,7 @@ function openRoomProgressModal(userId){
     <div class="room-progress-level">Level ${level.level} · ${escapeHtml(level.title)}</div>
     <div class="room-xp-bar" style="margin:10px 0;"><div class="room-xp-bar-fill" style="width:${level.progressPct}%"></div></div>
     <p style="text-align:center; color:var(--muted-2, #6b5a4a); font-size:13px;">
-      ${level.nextTitle ? `${level.currentTierXp} / ${level.xpToNext} XP to ${escapeHtml(level.nextTitle)}` : 'Max level reached!'}
+      ${level.nextTitle ? `${level.currentTierXp} / ${level.xpToNext} XP · still ${level.xpToNext - level.currentTierXp} XP to level ${level.level + 1}: ${escapeHtml(level.nextTitle)}` : 'Max level reached!'}
     </p>
     <div class="room-xp-sources">
       <div class="room-xp-source-row"><span>🏷️ Nickname XP</span><span>${xp.loreXp}</span></div>
@@ -26579,6 +26583,7 @@ function renderUserSwitcher(){
         <span class="star-text">Lv ${starLevel}<br>${escapeHtml(u.displayName)}</span>
       </button>
       <div class="profile-menu-dropdown" id="profile-menu-dropdown">
+        ${(() => { try { const lv = getPlayerLevelInfo(computePlayerXp(u.id).total); return `<button type="button" class="pm-level" onclick="closeProfileMenu(); openRoomProgressModal('${u.id}');"><b>⭐ Level ${lv.level} · ${escapeHtml(lv.title)}</b><span class="pm-bar"><i style="width:${Math.max(4, lv.progressPct)}%"></i></span><small>${lv.nextTitle ? `nog ${lv.xpToNext - lv.currentTierXp} XP tot level ${lv.level + 1}` : 'Hoogste level bereikt 🎉'}</small></button>`; } catch (e) { return ''; } })()}
         <button type="button" onclick="closeProfileMenu(); goToPage('myprofile');">🙋 My Profile</button>
         <button type="button" onclick="closeProfileMenu(); logout();">🚪 Log out</button>
       </div>
