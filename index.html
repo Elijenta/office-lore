@@ -10208,12 +10208,22 @@ const PET_IMAGES = {
   'kat-chaos': 'art/pet-images/kat-chaos-440e15d7dd.webp',
   'kat-poet': 'art/pet-images/kat-poet-b24833218a.webp',
   'kat-rebellion': 'art/pet-images/kat-rebellion-893254b40c.webp',
+  'kat-wit-battle': 'art/pet-images/kat-wit-battle-5fb65f4070.webp',
+  'kat-wit-chaos': 'art/pet-images/kat-wit-chaos-53a761f407.webp',
+  'kat-wit-legendary': 'art/pet-images/kat-wit-legendary-0d3bb2522b.webp',
+  'kat-wit-poet': 'art/pet-images/kat-wit-poet-f3fea2df9e.webp',
   'koe-lore-keeper': 'art/pet-images/koe-lore-keeper-3051d6a50e.webp',
   'koe-rebellion': 'art/pet-images/koe-rebellion-f24e3119e7.webp',
+  'vos-beer-explore': 'art/pet-images/vos-beer-explore-6f16407def.webp',
+  'vos-chaos': 'art/pet-images/vos-chaos-5c09c700da.webp',
+  'vos-poet': 'art/pet-images/vos-poet-43f2c9e831.webp',
+  'vos-quiz': 'art/pet-images/vos-quiz-3be695ea85.webp',
   'dobermann-standaard': 'art/pet-images/dobermann-standaard-13903c5967.webp',
   'golden-standaard': 'art/pet-images/golden-standaard-5fb198feb7.webp',
   'kat-standaard': 'art/pet-images/kat-standaard-003fefafbb.webp',
-  'koe-standaard': 'art/pet-images/koe-standaard-a96bf04410.webp'
+  'kat-wit-standaard': 'art/pet-images/kat-wit-standaard-b4ff63af17.webp',
+  'koe-standaard': 'art/pet-images/koe-standaard-a96bf04410.webp',
+  'vos-standaard': 'art/pet-images/vos-standaard-f0ce20432e.webp'
 };
 /* PET_IMAGES:END */
 
@@ -11270,7 +11280,7 @@ function getUserPet(userId){
   return { species: l.pet, name: sp ? sp.name : l.pet, look: key, lookName: look ? look.name : 'Classic', img: PET_IMAGES[key] };
 }
 /* a cat is small, a Highland cow is not: every species has its own size next to the player (1 = the cat) */
-const PET_SCALE = { kat: 1, golden: 1.3, dobermann: 1.4, koe: 1.7 };
+const PET_SCALE = { kat: 1, 'kat-wit': 1, vos: 1, golden: 1.3, dobermann: 1.4, koe: 1.7 };
 function petScale(species){ return PET_SCALE[species] || 1; }
 function renderPetImg(userId, cls){
   const pet = getUserPet(userId);
@@ -11293,7 +11303,7 @@ function renderPetWardrobeHtml(userId, room){
   const speciesTiles = species.map(sp => {
     const has = APP_DATA.myPets.includes(sp.id);
     const look = worn === sp.id && PET_IMAGES[wornLook] ? wornLook : sp.id + '-standaard';
-    return tile(PET_IMAGES[look], sp.name, has ? '' : 'Drops from quests and Mystery Rewards.', { owned: has, equipped: worn === sp.id, onclick: has ? `setRoomPet('${sp.id}', '${worn === sp.id ? wornLook : ''}')` : '' });
+    return tile(PET_IMAGES[look], sp.name, has ? '' : (sp.rarity === 'legendary' ? '✨ Ultra rare: a tiny chance from any quest.' : 'Drops from quests and Mystery Rewards.'), { owned: has, equipped: worn === sp.id, onclick: has ? `setRoomPet('${sp.id}', '${worn === sp.id ? wornLook : ''}')` : '' });
   }).join('');
   let looksHtml = '';
   if (view){

@@ -56,7 +56,9 @@ select * from (values
   (117, 'post versturen',          to_regprocedure('public.send_my_mail(uuid[],text)') is not null),
   (118, 'one letter off: kies zelf', exists (select 1 from public.challenge_definitions where id = 'pd_letter_swap' and prompt_kind is null)),
   (119, 'letters en nickname van de dag', to_regprocedure('public._letters_apart(text,text)') is not null),
-  (120, 'meer weekly groepsquests', exists (select 1 from public.challenge_definitions where id = 'gw_storytellers' and is_active))
+  (120, 'meer weekly groepsquests', exists (select 1 from public.challenge_definitions where id = 'gw_storytellers' and is_active)),
+  (121, 'witte kat', exists (select 1 from public.pet_species where id = 'kat-wit' and rarity = 'legendary')),
+  (122, 'vos', exists (select 1 from public.pet_species where id = 'vos' and is_active))
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)
