@@ -2025,6 +2025,13 @@
   .ot-plate{position:absolute;left:14px;right:14px;bottom:0;z-index:3;text-align:center;padding:4px 8px 5px;border:2.5px solid var(--wood-deep);border-radius:8px;background:linear-gradient(#fff3e0,#f1d9ad);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.3)}
   .ot-plate b{display:block;font-family:var(--font-display);font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ot-plate small{display:block;font-size:10.5px;font-weight:800;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ot-tent{position:absolute;left:50%;top:-30px;margin-left:-24px;z-index:5;width:48px;height:46px;padding:5px 0 0;border:2.5px solid var(--wood-deep);border-radius:6px 6px 3px 3px;background:linear-gradient(#fffaf0 0 62%,#f1d9ad 62%);color:var(--ink);text-align:center;cursor:pointer;
+    box-shadow:0 5px 0 rgba(0,0,0,.35);transform:rotate(-3deg);transition:transform .15s}
+  .ot-tent::before{content:"";position:absolute;left:50%;bottom:6px;width:2px;height:12px;background:rgba(122,75,37,.35)}
+  .ot-tent:hover{transform:rotate(2deg) translateY(-4px)}
+  .ot-tent i{display:block;font:normal 400 19px/1 var(--font-display);color:#a8362b}.ot-tent small{display:block;font-size:9px;font-weight:900;letter-spacing:.06em;opacity:.7}
+  .ot-tent.wait{animation:ot-tentwait 2.2s ease-in-out infinite}@keyframes ot-tentwait{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+  @media (prefers-reduced-motion:reduce){.ot-tent,.ot-tent.wait{animation:none;transition:none}}
   .ot-no{position:absolute;left:6px;top:4px;z-index:4;padding:1px 8px;border-radius:5px;background:var(--brass,#cfa53d);border:2px solid var(--wood-deep);color:var(--wood-deep);font-size:10px;font-weight:900;letter-spacing:.06em;transform:rotate(-4deg)}
   .ot-tbl.live .ot-top{box-shadow:0 8px 0 #7a4b25,0 14px 0 rgba(0,0,0,.28),0 0 26px 6px rgba(255,150,70,.65)}
   .ot-live{position:absolute;right:6px;top:4px;z-index:4;padding:1px 8px;border-radius:999px;background:#ff6b45;border:2px solid var(--wood-deep);color:#fff;font-size:10px;font-weight:900;letter-spacing:.06em;transform:rotate(4deg)}
@@ -6545,6 +6552,99 @@
   .ad-stuff.noted{pointer-events:auto;cursor:pointer}.ad-stuff.noted:after{content:"💌";position:absolute;right:-18%;top:-16%;font-size:2.4cqw;filter:drop-shadow(0 0 .6cqw #ffe27a)}
   @container (max-width:640px){.ad-stuff.noted:after{font-size:4.4cqw}}
   .ad-box button.ad-note{display:block;margin:0 0 8px;padding:6px 13px;border:3px solid #2b2320;border-radius:99px;background:#fff1c9;color:#2b2320;font-weight:700;font-size:13px}
+  /* ---- the terrace detail page: a table on a terrace, with cards and pints ---- */
+  .td-scene{position:relative;padding:62px 12px 26px;border:3px solid #2b2320;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 rgba(43,35,32,.3);
+    background:linear-gradient(#bfe3ff 0,#e6f4ff 130px,#f1e2b8 130px,#e6d09a)}
+  .td-scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(122,75,37,.08) 58px 60px),repeating-linear-gradient(0deg,transparent 0 58px,rgba(122,75,37,.08) 58px 60px);mask:linear-gradient(transparent 130px,#000 131px)}
+  .td-awning{position:absolute;left:0;right:0;top:0;height:46px;z-index:3;background:repeating-linear-gradient(90deg,#c8423a 0 36px,#fff4dc 36px 72px);border-bottom:3px solid #2b2320;box-shadow:0 4px 0 rgba(43,35,32,.25)}
+  .td-awning::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;margin-top:2px;background:repeating-linear-gradient(90deg,#c8423a 0 36px,#fff4dc 36px 72px);
+    -webkit-mask:radial-gradient(circle at 18px 0,#000 17px,transparent 18px) 0 0/36px 18px repeat-x;mask:radial-gradient(circle at 18px 0,#000 17px,transparent 18px) 0 0/36px 18px repeat-x}
+  .td-sun{position:absolute;right:16px;top:70px;font-size:34px;z-index:1;animation:td-sun 6s ease-in-out infinite alternate}@keyframes td-sun{from{transform:rotate(-8deg)}to{transform:rotate(8deg) scale(1.08)}}
+  .td-back{position:relative;z-index:4;margin-bottom:12px}
+  .td-table{position:relative;z-index:2;padding:22px 14px 26px;border:5px solid #7a4b25;border-radius:22px;box-shadow:0 12px 0 #5a3515,0 20px 0 rgba(0,0,0,.18);
+    background:linear-gradient(90deg,rgba(200,66,58,.22) 50%,transparent 50%) 0 0/44px 44px,linear-gradient(rgba(200,66,58,.22) 50%,transparent 50%) 0 0/44px 44px,#fffaf0}
+  .td-tent{position:relative;max-width:520px;margin:0 auto 24px;padding:14px 20px 16px;text-align:center;color:#2b2320;border:3px solid #5a3515;border-radius:10px 10px 4px 4px;transform:rotate(-1deg);
+    background:linear-gradient(#fffaf0,#fdf1d6);box-shadow:0 9px 0 rgba(0,0,0,.28),inset 0 0 0 5px #fffaf0,inset 0 0 0 7px rgba(200,66,58,.55)}
+  .td-tent-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-display);font-size:13px;letter-spacing:.14em;color:#c8423a;border-bottom:2px dashed rgba(43,35,32,.35);padding-bottom:6px}
+  .td-tent h2{margin:10px 0 2px;font-family:var(--font-display);font-size:28px;line-height:1.1}
+  .td-tent-when{font:700 22px Caveat,'Comic Sans MS',cursive;color:rgba(43,35,32,.8)}.td-tent-where{font-weight:800;margin-top:2px}
+  .td-tent-guests{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 6px}.td-tent-guests span{padding:2px 12px;border-radius:999px;border:2px solid rgba(43,35,32,.35);background:rgba(255,226,150,.55);font-weight:800;font-size:13px}
+  .td-tent-by{font-size:12px;font-weight:800;opacity:.65}
+  .td-tent-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .td-tent-actions button{cursor:pointer;padding:4px 14px;border:2.5px solid #5a3515;border-radius:8px;background:#fff3e0;color:#2b2320;font-family:var(--font-display);font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .td-tent-actions button.go{background:#b9f2d9}.td-tent-actions button.danger{background:#f6d4cc;color:#8a2a1f}.td-tent-actions button:hover{transform:translateY(-1px)}
+  .td-cards{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+  .td-card{position:relative;padding:16px 16px 18px;border:2.5px solid #2b2320;border-radius:12px;background:#fffdf6;color:#2b2320;box-shadow:0 6px 0 rgba(43,35,32,.22)}
+  .td-card:nth-child(odd){transform:rotate(-.7deg)}.td-card:nth-child(even){transform:rotate(.6deg)}
+  .td-card::before{content:"";position:absolute;left:50%;top:-11px;width:62px;height:20px;margin-left:-31px;background:rgba(255,226,150,.85);border:1.5px solid rgba(43,35,32,.25);transform:rotate(-2deg)}
+  .td-card h3{margin:0 0 10px;font-family:var(--font-display);font-size:21px}.td-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.td-card-head h3{margin:0}
+  .td-hint{margin:0 0 10px;font-size:13px;font-weight:700;opacity:.7}
+  .td-answers{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .td-ans{flex:1 1 90px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border:2.5px solid #2b2320;border-radius:8px;background:#fff;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .15s}
+  .td-ans i{font-style:normal;font-size:22px}.td-ans b{font-size:13px}.td-ans:hover{transform:translateY(-2px)}
+  .td-ans.on{transform:rotate(-2deg) translateY(-3px);box-shadow:0 6px 0 rgba(0,0,0,.3),0 0 0 3px #ffd24a}.td-ans.yes.on{background:#b9f2d9}.td-ans.maybe.on{background:#ffe58a}.td-ans.no.on{background:#f6c3b8}
+  .td-coasters{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .td-co{position:relative;width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:3px solid #6f4a2c;
+    background:radial-gradient(circle,#fffaf0 0 54%,#f1dcae 55% 60%,#fffaf0 61% 72%,#e8cf9a 73%);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  .td-co b{font-size:12px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td-co .td-co-av{display:flex}
+  .td-co i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:18px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff;border:2px solid #2b2320}
+  .td-co.s-yes{box-shadow:0 4px 0 rgba(0,0,0,.3),0 0 16px 3px rgba(120,220,160,.7)}.td-co.s-none{opacity:.75}.td-co.s-no{filter:grayscale(.5)}
+  .td-coasters.sm .td-co{width:70px;height:70px}.td-coasters.sm .td-co b{font-size:10px;max-width:56px}.td-coasters.sm .td-co .avatar-img,.td-coasters.sm .td-co .avatar-emoji{width:28px!important;height:28px!important}
+  .td-dates{display:grid;gap:12px}.td-date{padding:10px 12px;border:2px dashed rgba(43,35,32,.45);border-radius:10px;background:#fff8e6}.td-date.confirmed{border-style:solid;border-color:#3a9d6f;background:#e8fbf1}
+  .td-date-title{font:700 24px/1.1 Caveat,'Comic Sans MS',cursive;margin-bottom:8px}
+  .td-menu{background:linear-gradient(#fbf0d2,#f3e1b0);box-shadow:0 6px 0 rgba(43,35,32,.22),inset 0 0 0 4px #fbf0d2,inset 0 0 0 6px #b8893a;padding:22px 22px 20px}
+  .td-menu-title{text-align:center;font-family:'Cinzel Decorative','Cinzel',serif;font-weight:700;font-size:15px;letter-spacing:.12em;color:#7a4b25}.td-menu h3{text-align:center;font-family:'IM Fell English','Lora',serif;font-style:italic;font-weight:400}
+  .td-dish{display:flex;align-items:center;gap:8px;padding:5px 4px;font-family:'Lora',serif;font-weight:700}.td-dish.mine{background:rgba(255,210,74,.35);border-radius:6px}
+  .td-dots{flex:1;border-bottom:2px dotted rgba(43,35,32,.45);transform:translateY(-3px);min-width:12px}.td-dish-votes{white-space:nowrap;font-size:14px}
+  .td-vote{width:34px;height:34px;border:2.5px solid #2b2320;border-radius:50%;background:#fff;font-size:16px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25)}.td-vote.on{background:#ffd24a;transform:translateY(2px);box-shadow:none}
+  .td-glasses{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .td-glass{position:relative;padding:10px 8px 8px;text-align:center;border:3px solid #2b2320;border-radius:6px 6px 16px 16px;background:linear-gradient(#fff 0 18%,#ffe9a8 18%);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .td-glass.full{background:linear-gradient(#fff 0 18%,#f6b93b 18%)}.td-glass.empty{background:#f1ece0;opacity:.8}
+  .td-glass-av{display:flex;justify-content:center;margin-bottom:2px}.td-glass b{display:block;font-size:14px}
+  .td-glass-btns{display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:wrap}.td-glass-btns button{padding:2px 8px;border:2px solid #2b2320;border-radius:99px;background:#fff;font-weight:800;font-size:12px;cursor:pointer}.td-glass-btns button.on{background:#2b2320;color:#fff}
+  .td-chalk{background:radial-gradient(ellipse at 50% 30%,#35503f,#1f3529);color:#f6efd8;border-color:#7a4b25;border-width:5px}.td-chalk h3{color:#fff;font-family:Caveat,cursive;font-size:28px}
+  .td-chalk-line{font:600 19px/1.4 Caveat,cursive;color:#e9f0e4}.td-chalk-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .td-chalk-btns button{padding:4px 12px;border:2px dashed #f6efd8;border-radius:8px;background:transparent;color:#f6efd8;font:700 17px Caveat,cursive;cursor:pointer}.td-chalk-btns button:hover{background:rgba(255,255,255,.12)}
+  .td-pint{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .td-pint-glass{position:relative;display:block;width:66px;height:92px;border:3px solid #2b2320;border-radius:6px 6px 14px 14px;background:rgba(255,255,255,.7);overflow:hidden;transform:perspective(160px) rotateX(0)}
+  .td-pint-glass i{position:absolute;left:0;right:0;bottom:0;height:var(--f);background:linear-gradient(#ffd24a,#e5a21a);border-top:7px solid #fff;box-sizing:content-box}
+  .td-pint b{font-size:30px;line-height:1}.td-pint small{font-weight:700}
+  .td-beer .td-hint{margin-bottom:8px}
+  @media (max-width:560px){.td-scene{padding:62px 6px 20px}.td-table{padding:18px 8px 22px}.td-cards{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.td-sun,.td-ans{animation:none;transition:none}}
+  /* terrace review cards (0124) */
+  .tr-stack{text-align:left}.tr-head{margin:0 0 8px;text-align:center}
+  .tr-card{position:relative;margin:0 0 14px;padding:14px 14px 12px;border:3px solid #2b2320;border-radius:14px;background:repeating-linear-gradient(0deg,#fff6dc 0 26px,#f3e4bd 26px 27px);box-shadow:0 4px 0 #2b2320;text-align:left}
+  .tr-card h4{margin:0 40px 0 0;font-size:18px;line-height:1.25}.tr-when{display:block;margin:2px 0 10px;opacity:.75}
+  .tr-stamp{position:absolute;right:10px;top:8px;width:34px;height:40px;display:grid;place-items:center;font-size:20px;border:2px dashed #a8741c;border-radius:4px;transform:rotate(4deg);background:#fff}
+  .tr-row{margin:8px 0}.tr-lab{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.tr-lab em{font-size:11px;opacity:.65;font-style:normal;border:1px solid #2b2320;border-radius:99px;padding:0 6px}
+  .tr-nums{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+  .tr-n{padding:6px 0;border:2px solid #2b2320;border-radius:8px;background:#fff;font-weight:700;font-size:13px;cursor:pointer}
+  .tr-n[aria-pressed="true"]{background:#ffd24a;transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(0,0,0,.2)}
+  .tr-note{width:100%;margin-top:8px;resize:vertical}.tr-err{min-height:16px;margin:4px 0 0;color:#b3342f;font-weight:700;font-size:13px}
+  .tr-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+  .tr-section .tr-sum{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .tr-big{padding:10px 18px;border:3px solid #2b2320;border-radius:14px;background:#ffd24a;text-align:center;box-shadow:0 3px 0 #2b2320}.tr-big b{font-size:34px;display:block;line-height:1}.tr-big small{font-weight:700}
+  .tr-avgs{display:flex;gap:8px;flex-wrap:wrap}.tr-avgs span{padding:6px 10px;border:2px solid #2b2320;border-radius:99px;background:#fff;font-weight:600;font-size:13px}.tr-avgs i{font-style:normal;margin-right:4px}.tr-avgs b{margin-left:6px}
+  .tr-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .tr-rev{padding:10px 12px;border:2px solid #2b2320;border-radius:12px;background:#fffaf0}.tr-who{display:flex;gap:8px;align-items:center}.tr-chips{display:flex;gap:6px;margin:6px 0 0}.tr-chips span{padding:2px 9px;border:2px solid #2b2320;border-radius:99px;background:#fff;font-weight:700;font-size:13px}.tr-rev p{margin:6px 0 0;font-style:italic;text-align:left}
+  .tr-wait{margin:10px 0 0;font-size:13px;opacity:.75}
+  /* taproom review cards (0125): the menu card + the table score lying on the table */
+  .sr-who{display:flex;flex-wrap:wrap;gap:6px}.sr-w{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border:2px solid #2b2320;border-radius:99px;background:#fff;font-weight:700;font-size:13px;cursor:pointer}
+  .sr-w[aria-pressed="true"]{background:#ffd24a;transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(0,0,0,.2)}
+  .sd-ontable{display:flex;gap:26px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:0 auto 28px}
+  .sd-plate{width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3b2508;text-align:center;border:4px solid #7a5416;
+    background:radial-gradient(circle at 35% 30%,#fff0b0,#e5b44c 45%,#b9842a 75%);box-shadow:0 8px 0 rgba(0,0,0,.35),inset 0 0 0 4px rgba(255,255,255,.35),inset 0 0 0 7px rgba(122,84,22,.5);transform:rotate(-4deg)}
+  .sd-plate b{font-family:var(--font-display);font-size:42px;line-height:1}.sd-plate small{font-size:10px;font-weight:800;letter-spacing:.08em}
+  .sd-minimenu{position:relative;width:150px;padding:12px 10px 10px;border:3px solid var(--wood-deep);border-radius:6px;background:linear-gradient(#fbf0d2,#f3e1b0);text-align:center;color:var(--ink);cursor:pointer;
+    box-shadow:0 8px 0 rgba(0,0,0,.35),inset 0 0 0 3px #fbf0d2,inset 0 0 0 4px #b8893a;transform:rotate(3deg);transition:transform .15s}
+  .sd-minimenu:hover{transform:rotate(1deg) translateY(-4px)}.sd-minimenu b{display:block;font-family:'Cinzel',serif;font-size:13px;letter-spacing:.1em;color:#7a4b25}
+  .sd-minimenu span{display:block;margin:4px 0 2px;font-family:'IM Fell English','Lora',serif;font-style:italic;font-size:17px}.sd-minimenu small{display:block;font-size:11px;font-weight:700;opacity:.65}
+  .sd-minimenu.wait{width:210px;animation:sdWait 2.4s ease-in-out infinite}@keyframes sdWait{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-2deg) translateY(-3px)}}
+  @media (prefers-reduced-motion:reduce){.sd-minimenu.wait{animation:none}}
+  .sr-menu{text-align:left}.sr-menu-in{padding:18px 16px;border-radius:6px;background:linear-gradient(#fbf0d2,#f3e1b0);box-shadow:inset 0 0 0 4px #fbf0d2,inset 0 0 0 6px #b8893a}
+  .sr-menu-title{text-align:center;font-family:'Cinzel Decorative','Cinzel',serif;font-weight:700;font-size:20px;letter-spacing:.1em;color:#7a4b25}.sr-menu-sub{text-align:center;font-family:'IM Fell English','Lora',serif;font-style:italic;font-size:18px;margin:2px 0 12px}
+  .sr-best{margin:0 0 10px;font-weight:700}
   .mail-compose{text-align:left}.mail-compose h3{text-align:center}.mc-hint{margin:0 0 8px;font-size:14px;text-align:center}
   .mc-to{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px}
   .mc-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border:3px solid #2b2320;border-radius:99px;background:#fff;font:700 14px Fredoka,sans-serif;color:#2b2320;cursor:pointer;transition:.15s}
@@ -6656,6 +6756,8 @@ let APP_DATA = {
   terraceLocationVotes: [],
   terraceAttendance: [],
   terraceLocationRatings: [],
+  terraceReviews: [],
+  sessionReviews: [],
   poemComments: [],
   abtCosmeticItems: [],
   userAbtCosmetics: [],
@@ -6753,7 +6855,7 @@ async function loadAppData(){
     petSpeciesRes, petOutfitsRes, myPetsRes, myPetOutfitsRes,
     framesRes, myFramesRes, frameAssignRes, seasonalRes,
     wallNeonRes, wallFoundRes, wallCoasterRes, wallProgressRes, wallSettingsRes,
-    poemBgRes, myPoemBgRes, poemBgAssignRes, furnitureRes, myFurnitureRes, pubXpRes, sweepDoneRes, winterBeersRes, xmasPoemsRes
+    poemBgRes, myPoemBgRes, poemBgAssignRes, furnitureRes, myFurnitureRes, pubXpRes, sweepDoneRes, winterBeersRes, xmasPoemsRes, terraceReviewsRes, sessionReviewsRes
   ] = await Promise.all([
     sb.from('profiles').select('*'),
     sb.from('nicknames').select('*'),
@@ -6839,6 +6941,8 @@ async function loadAppData(){
     sb.rpc('sweep_done_today'),
     sb.from('winter_beers').select('beer_id'),   // 0099: winter beers (tolerant)
     sb.from('xmas_poems').select('poem_id, day, xmas_poem_days(nickname_text)'),   // 0099: which poems are Christmas poems (tolerant)
+    sb.from('terrace_reviews').select('*'),   // 0124: the review cards after a terrace (tolerant: the app loads without the migration)
+    sb.from('beer_session_reviews').select('*'),   // 0125: the review cards after a Taproom session (tolerant)
   ]);
 
   for (const res of [
@@ -6988,6 +7092,7 @@ async function loadAppData(){
     return {
       id: s.id,
       date: s.session_date,
+      createdAt: s.created_at,
       location: s.location,
       beerIds: Array.from(new Set(entries.map(e => e.beerId))),
       participantIds: (participantsRes.data || []).filter(p => p.session_id === s.id).map(p => p.user_id),
@@ -7364,6 +7469,12 @@ async function loadAppData(){
     publicChallengeXp: Object.fromEntries(((pubXpRes && !pubXpRes.error && pubXpRes.data) || []).map(r => [r.user_id, r.challenge_xp])),
     sweepDoneToday: (sweepDoneRes && !sweepDoneRes.error && Array.isArray(sweepDoneRes.data)) ? sweepDoneRes.data.filter(r => r.done).map(r => r.user_id) : null,
     myPoemBackgrounds: ((myPoemBgRes && myPoemBgRes.data) || []).map(b => b.background_id),
+    terraceReviews: ((terraceReviewsRes && !terraceReviewsRes.error && terraceReviewsRes.data) || []).map(r => ({
+      id: r.id, terraceEventId: r.terrace_event_id, userId: r.user_id, vibe: r.vibe_score, beer: r.beer_score, food: r.food_score, note: r.note || '', createdAt: r.created_at, updatedAt: r.updated_at,
+    })),
+    sessionReviews: ((sessionReviewsRes && !sessionReviewsRes.error && sessionReviewsRes.data) || []).map(r => ({
+      id: r.id, sessionId: r.session_id, userId: r.user_id, beer: r.beer_score, vibe: r.vibe_score, bestDrinkerId: r.best_drinker_id || null, createdAt: r.created_at,
+    })),
     xmasPoems: ((xmasPoemsRes && !xmasPoemsRes.error && xmasPoemsRes.data) || []).map(x => ({ poemId: x.poem_id, day: x.day, nickname: (x.xmas_poem_days || {}).nickname_text || '' })),
     winterBeers: (winterBeersRes && !winterBeersRes.error && winterBeersRes.data) ? winterBeersRes.data.map(r => r.beer_id) : null,   // null = 0099 not applied yet
     poemBgAssignments: ((poemBgAssignRes && poemBgAssignRes.data) || []).map(a => ({ poemId: a.poem_id, backgroundId: a.background_id, userId: a.user_id })),
@@ -7417,7 +7528,7 @@ const REALTIME_TABLES = [
   'nickname_battles', 'nickname_battle_votes',
   'poetry_prompts', 'daily_poetry_challenges',
   'terrace_locations', 'terrace_location_favorites', 'terrace_events', 'terrace_event_options',
-  'terrace_availability', 'terrace_location_votes', 'terrace_attendance', 'terrace_location_ratings',
+  'terrace_availability', 'terrace_location_votes', 'terrace_attendance', 'terrace_location_ratings', 'terrace_reviews', 'beer_session_reviews',
   'poem_comments',
   'user_abt_cosmetics', 'abt_daily_rewards', 'abt_avatar_loadouts',
   'room_profiles',
@@ -13249,6 +13360,7 @@ const CHAOS_KIND_META = {
   sentence:     { icon: '✍️', label: 'Finish the Sentence', cta: '✍️ Finish it' },
   aboutme:      { icon: '🙋', label: 'About Me',       cta: '🙋 Answer' },
   dilemma:      { icon: '🤔', label: 'Dilemma Maker',  cta: '🤔 Make a dilemma' },
+  wordplay:     { icon: '✏️', label: 'Wordplay',        cta: '✏️ Play with words' },
 };
 function chaosWordsHint(){
   const a = chaosAssignment(CHAOS_STATE.assignmentId), el = document.getElementById('chaos-text'), out = document.getElementById('chaos-words-hint');
@@ -13274,6 +13386,92 @@ function chaosSwapHint(){
   if (!o || !el || !out) return;
   const v = el.value.trim();
   out.textContent = !v || !o.value.trim() ? '' : oneLetterApart(o.value, v) ? '✅ Only a few letters. Funny?' : '❌ Change 1 to 3 letters, no more than half of the title.';
+}
+/* ✏️ Wordplay quests (0123): haiku, limerick, acronym, alliteration, pun and word smash. The server checks the rules again. */
+const wordplayLines = s => String(s || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+const wordplayEnd = l => { const m = l.replace(/[^\p{L}\p{N}]+$/u, '').match(/[\p{L}\p{N}]+$/u); return m ? m[0].toLowerCase() : ''; };
+function wordplayProblem(a, v){
+  const p = a.payload || {}, mode = p.mode, text = String(v.text || '').trim(), flat = text.replace(/\s+/g, ' ');
+  if (mode === 'haiku'){
+    const l = wordplayLines(text);
+    if (l.length !== 3) return `A haiku has exactly 3 lines (now ${l.length}).`;
+    if (l.some(x => x.length < 4 || x.length > 60)) return 'Each line needs 4 to 60 characters.';
+  } else if (mode === 'limerick'){
+    const l = wordplayLines(text);
+    if (l.length !== 5) return `A limerick has exactly 5 lines (now ${l.length}).`;
+    if (l.some(x => x.length < 8 || x.length > 80)) return 'Each line needs 8 to 80 characters.';
+    const e = l.map(wordplayEnd);
+    if (e[0] === e[1] || e[0] === e[4] || e[1] === e[4]) return 'Lines 1, 2 and 5 must rhyme: end them on different words.';
+    if (e[2] === e[3]) return 'Lines 3 and 4 must rhyme: end them on different words.';
+  } else if (mode === 'acronym'){
+    const letters = (p.text || '').replace(/[^\p{L}]/gu, '').toLowerCase(), ws = flat.split(' ').filter(Boolean);
+    if (flat.length < 8 || flat.length > 140) return 'Use 8 to 140 characters.';
+    if (ws.length !== letters.length) return `You need exactly ${letters.length} words, one for every letter (now ${ws.length}).`;
+    for (let i = 0; i < ws.length; i++) if (ws[i].replace(/^[^\p{L}\p{N}]+/u, '').charAt(0).toLowerCase() !== letters[i]) return `Word ${i + 1} must start with ${letters[i].toUpperCase()}.`;
+  } else if (mode === 'alliteration'){
+    const L = (p.text || '').charAt(0).toLowerCase(), words = (flat.toLowerCase().match(/\p{L}+/gu) || []).filter(w => w.length >= 4), hit = words.filter(w => w[0] === L).length;
+    if (flat.length < 15 || flat.length > 160 || flat.split(' ').length < 5) return 'Write a sentence of 15 to 160 characters and at least 5 words.';
+    if (words.length < 4) return 'Use at least 4 longer words (4 letters or more).';
+    if (hit * 4 < words.length * 3) return `Almost every longer word must start with ${L.toUpperCase()} (now ${hit} of ${words.length}).`;
+  } else if (mode === 'pun'){
+    if (flat.length < 15 || flat.length > 200 || flat.split(' ').length < 4) return 'A pun needs 15 to 200 characters and at least 4 words.';
+    if (!flat.toLowerCase().includes((p.text || '').toLowerCase())) return `Use the word: ${p.text}`;
+  } else if (mode === 'smash'){
+    const w = p.words || [], n = String(v.name || '').replace(/\s+/g, ''), m = String(v.meaning || '').trim();
+    if (n.length < 3 || n.length > 30 || !/^[\p{L}-]+$/u.test(n)) return 'The new word needs 3 to 30 letters, without spaces.';
+    if (n.slice(0, 2).toLowerCase() !== (w[0] || '').slice(0, 2).toLowerCase()) return `Start the new word like ${w[0]}.`;
+    if (n.slice(-2).toLowerCase() !== (w[1] || '').slice(-2).toLowerCase()) return `End the new word like ${w[1]}.`;
+    if ([w[0], w[1]].some(x => (x || '').toLowerCase() === n.toLowerCase())) return 'Make a new word.';
+    if (m.length < 10 || m.length > 140) return 'Explain the word in 10 to 140 characters.';
+  }
+  return '';
+}
+function wordplayVals(){
+  const g = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  return { text: g('chaos-text'), name: g('chaos-wn'), meaning: g('chaos-wm') };
+}
+function chaosWordplayHint(){
+  const a = chaosAssignment(CHAOS_STATE.assignmentId), out = document.getElementById('chaos-wp-hint');
+  if (!a || !out) return;
+  const v = wordplayVals();
+  if (!v.text.trim() && !v.name.trim() && !v.meaning.trim()){ out.textContent = out.dataset.base || ''; return; }
+  const prob = wordplayProblem(a, v);
+  out.textContent = prob ? '❌ ' + prob : '✅ Looks good. Send it!';
+}
+function wordplayBody(a){
+  const p = a.payload || {}, t = escapeHtml(p.text || ''), mode = p.mode;
+  const area = (rows, ph, max) => `<textarea id="chaos-text" class="input" rows="${rows}" maxlength="${max}" placeholder="${ph}" oninput="chaosWordplayHint()"></textarea>`;
+  const hint = base => `<div class="chaos-count" id="chaos-wp-hint" data-base="${escapeHtml(base)}">${escapeHtml(base)}</div>`;
+  if (mode === 'haiku') return `
+    <p class="chaos-prompt">🌸 A haiku about <b>${t}</b></p>
+    <p class="chaos-safe">Exactly 3 lines, one per line. The classic is 5-7-5 syllables: count on your fingers.</p>
+    ${area(4, 'First line&#10;Second line&#10;Third line', 200)}${hint('3 lines, each 4 to 60 characters')}`;
+  if (mode === 'limerick') return `
+    <p class="chaos-prompt">🎩 A limerick about <b>${t}</b></p>
+    <p class="chaos-safe">5 lines, one per line. Lines 1, 2 and 5 rhyme (long lines), lines 3 and 4 rhyme (short lines). Example: There once was a brolly so blue…</p>
+    ${area(6, 'There once was a…', 400)}${hint('5 lines, each 8 to 80 characters')}`;
+  if (mode === 'acronym') return `
+    <p class="chaos-prompt">🔤 Turn <b>${t.split('').join(' · ')}</b> into a sentence</p>
+    <p class="chaos-safe">One word for every letter, in order. BIER becomes: Beer Is Everyone's Remedy.</p>
+    ${area(2, 'Word one, word two…', 140)}${hint(`Exactly ${(p.text || '').replace(/[^\p{L}]/gu, '').length} words`)}`;
+  if (mode === 'alliteration') return `
+    <p class="chaos-prompt">🅰️ Every word with <b>${t}</b>: <b>${escapeHtml(p.theme || '')}</b></p>
+    <p class="chaos-safe">Write a sentence where almost every longer word starts with ${t}. Short words like “the” or “and” are free. Pirate Pete plays purple pianos.</p>
+    ${area(3, 'Your sentence…', 160)}${hint('At least 5 words, 3 out of 4 longer words start with ' + (p.text || ''))}`;
+  if (mode === 'pun') return `
+    <p class="chaos-prompt">😏 Make a pun with the word <b>${t}</b></p>
+    <p class="chaos-safe">A play on words, a double meaning, a terrible joke. The word has to be in it. The worse, the better.</p>
+    ${area(3, 'Your pun…', 200)}${hint('15 to 200 characters, at least 4 words')}`;
+  if (mode === 'smash'){
+    const w = (p.words || []).map(escapeHtml);
+    return `
+    <p class="chaos-prompt">💥 Smash <b>${w[0] || ''}</b> + <b>${w[1] || ''}</b> into one new word</p>
+    <p class="chaos-safe">Start like <b>${w[0] || ''}</b> (first two letters) and end like <b>${w[1] || ''}</b> (last two letters), then explain what your new word means. Like brunch = breakfast + lunch.</p>
+    <input type="text" id="chaos-wn" class="input" maxlength="30" placeholder="Your new word" autocomplete="off" oninput="chaosWordplayHint()">
+    <input type="text" id="chaos-wm" class="input" maxlength="140" placeholder="What does it mean?" autocomplete="off" oninput="chaosWordplayHint()">
+    ${hint('The new word has to fit both words, and needs an explanation')}`;
+  }
+  return '<p class="chaos-prompt">This wordplay is not available.</p>';
 }
 const CHAOS_REACTIONS = ['😂', '🔥', '👑', '🤯', '❤️'];
 const CHAOS_STATE = { assignmentId: null, media: null, strokes: 0, busy: false, five: null, feed: [], feedLoaded: false, feedBusy: false, feedBroken: false, mediaCache: {}, mediaLoading: {}, guessBusy: {} };
@@ -13469,6 +13667,7 @@ function renderChaosModal(){
     <p class="chaos-prompt">${escapeHtml(text)}</p>
     <textarea id="chaos-text" class="input" rows="3" maxlength="200" placeholder="Finish the sentence…"></textarea>
     <div class="chaos-count">10 to 200 characters, at least 3 words. The funniest ending wins the feed.</div>`;
+  else if (kind === 'wordplay') body = wordplayBody(a);
   else if (kind === 'aboutme') body = `
     <p class="chaos-prompt">${escapeHtml(text)}</p>
     <p class="chaos-safe">Pick your own answer. The others try to guess which one you chose.</p>
@@ -13555,6 +13754,10 @@ async function submitChaos(){
   } else if (kind === 'sentence'){
     content = { text: val('chaos-text') };
     if (content.text.length < 10 || content.text.split(/\s+/).length < 3) return setChaosError('Finish it with at least 10 characters and 3 words.');
+  } else if (kind === 'wordplay'){
+    const v = wordplayVals(), prob = wordplayProblem(a, v);
+    if (prob) return setChaosError(prob);
+    content = (a.payload || {}).mode === 'smash' ? { name: v.name.trim(), meaning: v.meaning.trim() } : { text: v.text.trim() };
   } else if (kind === 'aboutme'){
     const sel = document.querySelector('input[name="chaos-pick"]:checked');
     if (!sel) return setChaosError('Pick your answer first.');
@@ -13691,6 +13894,7 @@ function renderChaosCard(s){
   if (s.kind === 'aboutme') body = `<div class="cf-q">Which would ${whoName} answer?</div><div class="cf-opts">${opts()}</div>`;
   else if (s.kind === 'dilemma') body = `<div class="cf-q">Which would ${whoName} pick?</div><div class="cf-opts">${opts()}</div>`;
   else if (s.kind === 'decree' || s.kind === 'court' || s.kind === 'quote' || s.kind === 'words' || s.kind === 'sentence') body = `<blockquote class="cf-decree">${escapeHtml(c.text || '')}</blockquote>`;
+  else if (s.kind === 'wordplay') body = c.mode === 'smash' ? `<blockquote class="cf-decree"><b>💥 ${escapeHtml(c.name || '')}</b><br>${escapeHtml(c.meaning || '')}</blockquote>` : `<blockquote class="cf-decree">${escapeHtml(c.text || '').replace(/\n/g, '<br>')}</blockquote>`;
   else if (s.kind === 'brew') body = `<blockquote class="cf-decree"><b>🍺 ${escapeHtml(c.name || '')}</b><br>${escapeHtml(c.taste || '')}</blockquote>`;
   else if (s.kind === 'rhyme') body = `<blockquote class="cf-decree">${escapeHtml(c.line1 || '')}<br>${escapeHtml(c.line2 || '')}</blockquote>`;
   else if (s.kind === 'swap') body = `<blockquote class="cf-decree">${c.original ? `<small>${({ film: '🎬', song: '🎵', series: '📺', book: '📖', game: '🎮' })[c.what] || '✨'} ${escapeHtml(c.original)} →</small><br>` : ''}<b>${c.original ? '' : '🎬 '}${escapeHtml(c.title || '')}</b>${c.note ? `<br><small>${escapeHtml(c.note)}</small>` : ''}</blockquote>`;
@@ -17544,7 +17748,7 @@ const MAIL = { user: null, at: 0, busy: null, letter: null, until: null, notes: 
 /* the mailbox is always checked now: besides the Sint's note it can hold personal notes (0115), from the moment somebody sends one */
 const mailWindow = () => !!STATE.activeUser;
 const myNotes = () => MAIL.user === STATE.activeUser && Array.isArray(MAIL.notes) ? MAIL.notes : [];
-const mailHasPost = () => !!myLetter() || myNotes().length > 0;
+const mailHasPost = () => !!myLetter() || myNotes().length > 0 || pendingReviewCount() > 0;
 /* read = marked in the database (0116), on every device; the browser only adds what this device just opened (and covers the time before 0116 is run) */
 function notesReadSet(){
   let s;
@@ -17558,6 +17762,7 @@ function mailUnread(){
   let sint = false;
   if (myLetter()){ try { sint = localStorage.getItem('officeLoreMailRead') !== mailKey(); } catch (e){ sint = MAIL.read !== mailKey(); } }
   if (sint) return true;
+  if (trUnseenCount() > 0) return true;      // a review card nobody has looked at yet
   const seen = notesReadSet();
   return myNotes().some(n => !seen.has(n.id));
 }
@@ -17567,6 +17772,7 @@ function mailRead(only){
     MAIL.read = mailKey();
     try { localStorage.setItem('officeLoreMailRead', MAIL.read); } catch (e){}
   }
+  if (only !== 'sint') trMarkSeen();
   if (only !== 'sint' && myNotes().length){
     const seen = notesReadSet(); myNotes().forEach(n => seen.add(n.id));
     MAIL.readNotes = [...seen];
@@ -17648,7 +17854,7 @@ async function openMailbox(){
   await loadMail();
   const seen = notesReadSet();                       // what you had read before you opened it: the rest is new
   mailRead();
-  openModal(`<div class="sint-card"><h3>📬 Mijn brievenbus</h3>${letterHtml() + notesHtml(seen) || (MAIL.failed ? '<p>Je post kon nu niet geladen worden. Probeer het zo nog eens.</p>' : '<p>Geen post vandaag.</p>')}
+  openModal(`<div class="sint-card"><h3>📬 Mijn brievenbus</h3>${terraceReviewCards() + letterHtml() + notesHtml(seen) || (MAIL.failed ? '<p>Je post kon nu niet geladen worden. Probeer het zo nog eens.</p>' : '<p>Geen post vandaag.</p>')}
     <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button><button type="button" class="btn btn-primary" onclick="openMailCompose()">✍️ Post versturen</button></div></div>`);
 }
 
@@ -19923,7 +20129,7 @@ function poemHomeButton(){
 /* the mailbox on the Home chalkboard: always there, shouts "You got mail!" when something is unread, and stays as the way back to old letters */
 function mailUnreadCount(){
   const seen = notesReadSet();
-  let n = myNotes().filter(x => !seen.has(x.id)).length;
+  let n = myNotes().filter(x => !seen.has(x.id)).length + trUnseenCount();
   if (myLetter()){ try { if (localStorage.getItem('officeLoreMailRead') !== mailKey()) n++; } catch (e){ if (MAIL.read !== mailKey()) n++; } }
   return n;
 }
@@ -23221,6 +23427,14 @@ function foldAllOtMonths(fold){
   otSaveFolded(list);
 }
 
+/* the little card standing on a table in "Our Table" once somebody scored that night: tap = the menu card (or, while yours is still empty, your own card) */
+function sessionTableTent(s){
+  const st = sessionReviewStats(s.id);
+  if (!st) return '';
+  const wait = s.participantIds.includes(STATE.activeUser) && !mySessionReview(s.id);
+  const act = wait ? `openSessionReviewModal('${s.id}')` : `openSessionReviewsModal('${s.id}')`;
+  return `<button type="button" class="ot-tent ${wait ? 'wait' : ''}" onclick="event.stopPropagation();${act}" onkeydown="event.stopPropagation()" title="${wait ? 'Vul eerst je kaartje in om de scores te zien' : 'Hoe was deze tafel? Tik voor de scores'}" aria-label="${wait ? 'Jouw kaartje invullen' : 'Scores van deze tafel, gemiddeld ' + trFmt(st.overall)}"><i>${wait ? '?' : trFmt(st.overall)}</i><small>${wait ? 'tik' : '/10'}</small></button>`;
+}
 function renderOurTableTable(s, no, symbols, isLive){
   const names = s.participantIds.map(id => resolveUserLabel(id));
   const guests = s.participantIds.slice(0, 4).map(id => {
@@ -23240,6 +23454,7 @@ function renderOurTableTable(s, no, symbols, isLive){
       <div class="ot-top">
         <span class="ot-candle">🕯️</span>${s.perfectPourVotes.length ? '<span class="ot-trophy" title="Perfect Pour">🏆</span>' : ''}
         <div class="ot-mugs">${mugs || '·'}</div>
+        ${sessionTableTent(s)}
       </div>
       <div class="ot-plate"><b>${escapeHtml(s.location || 'Somewhere nice')}</b><small>${dateLabel} · ${nb} beer${nb === 1 ? '' : 's'}${names.length ? ' · ' + escapeHtml(names.join(', ')) : ''}</small></div>
     </div>`;
@@ -23360,6 +23575,8 @@ function renderSessionDetailPage(data){
           <button type="button" class="danger" onclick="confirmDeleteSession('${session.id}')">🗑️ Delete Session</button>
         </div>
       </div>
+
+      ${renderSessionTableExtras(session)}
 
       <div class="sd-coasters-wrap">
         <div class="sd-label">🏆 Perfect Pour</div>
@@ -25706,6 +25923,7 @@ function renderTerraceEventCard(event, opts = {}){
           }).join('')}
         </div>
       `}
+      ${(() => { const st = terraceReviewStats(event.id); return st ? `<div class="badge yellow" style="margin-top:8px;">⭐ ${trFmt(st.overall)}/10 · ${st.n} ${st.n === 1 ? 'review' : 'reviews'}</div>` : ''; })()}
       ${linkedSession ? `<div class="badge mint" style="margin-top:8px;">🍺 Beer Session linked</div>` : ''}
       ${pendingForMe ? `<div class="terrace-card-nudge">👉 ${resolveUserLabel(event.createdByUserId)} is waiting for your answer.</div>` : ''}
     </div>
@@ -25740,6 +25958,19 @@ function backToTerraceList(){
   renderPage();
 }
 
+/* ---- the terrace detail page: you sit at a table on a terrace, with cards and pints ---- */
+const TD_STATUS = { yes: ['✅', 'erbij'], maybe: ['🤔', 'misschien'], no: ['❌', 'kan niet'] };
+function tdCoaster(u, vote){
+  const st = vote ? TD_STATUS[vote.status] : null;
+  return `<div class="td-co ${vote ? 's-' + vote.status : 's-none'}" title="${escapeHtml(u.displayName)}: ${st ? st[1] : 'nog geen antwoord'}">
+    <span class="td-co-av">${avatarHtml(u, 40)}</span><b>${escapeHtml(u.displayName)}</b><i>${st ? st[0] : '⏳'}</i></div>`;
+}
+/* the three answer cards (same handlers as before) */
+function tdAnswerCards(eventId, optionId, myVote, labels){
+  const opt = optionId ? `'${optionId}'` : 'null';
+  return `<div class="td-answers" role="group" aria-label="Jouw antwoord">${[['yes', '🍻', labels[0]], ['maybe', '🤔', labels[1]], ['no', '❌', labels[2]]].map(([k, e, l]) =>
+    `<button type="button" class="td-ans ${k} ${myVote?.status === k ? 'on' : ''}" aria-pressed="${myVote?.status === k}" onclick="submitTerraceAvailability('${eventId}', ${opt}, '${k}')"><i>${e}</i><b>${l}</b></button>`).join('')}</div>`;
+}
 function renderTerraceEventDetailPage(data){
   const event = data.terraceEvents.find(e => e.id === TERRACE_STATE.activeEventId);
   if (!event){ TERRACE_STATE.view = 'list'; return renderTerracePage(data); }
@@ -25751,80 +25982,64 @@ function renderTerraceEventDetailPage(data){
   const isPast = isTerracePastEvent(event);
   const linkedSession = event.linkedBeerSessionId ? APP_DATA.beerSessions.find(s => s.id === event.linkedBeerSessionId) : null;
 
-  const headerSection = `
-    <section class="section">
-      <button type="button" class="btn btn-ghost btn-sm" onclick="backToTerraceList()">← Terug naar Terrace Planner</button>
-      <div class="detail-header" style="margin-top:8px;">
-        <div>
-          <h2 style="font-size:24px;">🍻 ${escapeHtml(event.title || 'Terrace Plan')}</h2>
-          <div class="detail-subline">📅 ${formatTerraceFullDate(primaryOption?.eventDate)}${primaryOption?.eventTime ? ' · ' + formatTerraceTime(primaryOption.eventTime) : ''} · 📍 ${escapeHtml(getTerraceOptionLocationLabel(primaryOption))}</div>
-        </div>
-        <div class="detail-actions">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="openTerraceEventForm('edit', '${event.id}')">✏️ Edit</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteTerraceEvent('${event.id}')">🗑️ Delete</button>
-        </div>
+  /* the table tent: what, when, where, who */
+  const tent = `
+    <div class="td-tent">
+      <div class="td-tent-top"><span>${event.status === 'confirmed' ? 'TERRAS Nº ' + (data.terraceEvents.filter(e => e.status === 'confirmed').sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).findIndex(e => e.id === event.id) + 1) : 'TERRAS'}</span><span class="badge ${status.cls}">${status.icon} ${status.label}</span></div>
+      <h2>${escapeHtml(event.title || 'Terrace Plan')}</h2>
+      <div class="td-tent-when">📅 ${formatTerraceFullDate(primaryOption?.eventDate)}${primaryOption?.eventTime ? ' · ' + formatTerraceTime(primaryOption.eventTime) : ''}</div>
+      <div class="td-tent-where">📍 ${escapeHtml(getTerraceOptionLocationLabel(primaryOption))}</div>
+      <div class="td-tent-guests">${event.invitedUserIds.map(id => { const u = findUser(id); return u ? `<span>${u.avatarEmoji} ${escapeHtml(u.displayName)}</span>` : ''; }).join('')}</div>
+      <div class="td-tent-by">Gereserveerd door ${resolveUserLabel(event.createdByUserId)}${event.note ? ` · 📝 ${escapeHtml(event.note)}` : ''}</div>
+      <div class="td-tent-actions">
+        ${event.status === 'proposed' ? `<button type="button" class="go" onclick="confirmTerraceOptionPrompt('${event.id}')">✅ Bevestigen</button><button type="button" onclick="cancelTerraceEvent('${event.id}')">❌ Annuleren</button>` : ''}
+        <button type="button" onclick="openTerraceEventForm('edit', '${event.id}')">✏️ Aanpassen</button>
+        <button type="button" class="danger" onclick="confirmDeleteTerraceEvent('${event.id}')">🗑️ Verwijderen</button>
       </div>
-      <div class="detail-meta-row">
-        <span class="badge ${status.cls}">${status.icon} ${status.label}</span>
-        <span class="badge lilac">👤 ${resolveUserLabel(event.createdByUserId)}</span>
-        ${event.note ? `<span class="badge peach">📝 ${escapeHtml(event.note)}</span>` : ''}
-      </div>
-      ${event.status === 'proposed' ? `
-        <div class="form-actions" style="justify-content:flex-start; margin-top:12px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="confirmTerraceOptionPrompt('${event.id}')">✅ Confirm Terrace</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="cancelTerraceEvent('${event.id}')">❌ Cancel</button>
-        </div>
-      ` : ''}
-    </section>
-  `;
+    </div>`;
 
   const availabilitySection = varies === 'date'
     ? renderTerraceMultiDateSection(event, options)
     : renderTerraceSimpleAvailabilitySection(event);
-
   const locationVoteSection = varies === 'location' ? renderTerraceLocationVoteSection(event, options) : '';
-
   const attendanceSection = isPast ? renderTerraceAttendanceSection(event) : '';
-
   const beerSessionSection = `
-    <section class="section">
-      <div class="section-head"><h3>🍺 Beer Club</h3></div>
+    <section class="td-card td-beer">
+      <h3>🍺 Beer Club</h3>
       ${linkedSession ? `
-        <div class="badge mint" style="margin-bottom:10px;">🍺 Beer Session linked</div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="viewLinkedBeerSession('${linkedSession.id}')">View Beer Session</button>
+        <div class="badge mint" style="margin-bottom:10px;">🍺 Beer Session gekoppeld</div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="viewLinkedBeerSession('${linkedSession.id}')">Bekijk de sessie</button>
       ` : (isPast && event.status === 'confirmed') ? `
-        <button type="button" class="btn btn-primary btn-sm" onclick="createBeerSessionFromTerrace('${event.id}')">🍺 Create Beer Session</button>
-      ` : emptyState('Wordt beschikbaar zodra dit terras bevestigd is en achter de rug is.')}
-    </section>
-  `;
-
+        <p class="td-hint">Jullie zaten hier samen? Zet er meteen een bierlijst van op.</p>
+        <button type="button" class="btn btn-primary btn-sm" onclick="createBeerSessionFromTerrace('${event.id}')">🍺 Beer Session maken</button>
+      ` : '<p class="td-hint">Komt beschikbaar zodra dit terras bevestigd is en achter de rug is.</p>'}
+    </section>`;
   const recapSection = (isPast && event.status === 'confirmed') ? renderTerraceRecapSection(event) : '';
+  const reviewSection = (event.status === 'confirmed' && terraceIsOver(event)) ? renderTerraceReviewsSection(event) : '';
 
-  return headerSection + availabilitySection + locationVoteSection + attendanceSection + recapSection + beerSessionSection;
+  return `<div class="td-scene">
+    <div class="td-awning" aria-hidden="true"></div>
+    <span class="td-sun" aria-hidden="true">☀️</span>
+    <button type="button" class="sd-back td-back" onclick="backToTerraceList()">← Terug naar de terrassen</button>
+    <div class="td-table">
+      ${tent}
+      <div class="td-cards">
+        ${availabilitySection}${locationVoteSection}${attendanceSection}${recapSection}${reviewSection}${beerSessionSection}
+      </div>
+    </div>
+  </div>`;
 }
 
 function renderTerraceSimpleAvailabilitySection(event){
   const myVote = getTerraceMyAvailability(event.id, null);
   const iAmInvited = event.invitedUserIds.includes(STATE.activeUser);
+  const votes = getTerraceEventAvailability(event.id, null);
   return `
-    <section class="section">
-      <div class="section-head"><h3>Can you make it?</h3></div>
-      ${iAmInvited ? `
-        <div class="terrace-vote-buttons">
-          <button type="button" class="btn btn-lg ${myVote?.status === 'yes' ? 'btn-primary' : 'btn-ghost'}" onclick="submitTerraceAvailability('${event.id}', null, 'yes')">✅ I'M IN</button>
-          <button type="button" class="btn btn-lg ${myVote?.status === 'maybe' ? 'btn-primary' : 'btn-ghost'}" onclick="submitTerraceAvailability('${event.id}', null, 'maybe')">🤔 MAYBE</button>
-          <button type="button" class="btn btn-lg ${myVote?.status === 'no' ? 'btn-primary' : 'btn-ghost'}" onclick="submitTerraceAvailability('${event.id}', null, 'no')">❌ CAN'T</button>
-        </div>
-        ${myVote?.needsReconfirmation ? `<div class="terrace-card-nudge">⚠️ Needs reconfirmation — details changed since you last answered.</div>` : ''}
-      ` : ''}
-      <div class="row-list" style="margin-top:14px;">
-        ${event.invitedUserIds.map(uid => {
-          const u = findUser(uid);
-          if (!u) return '';
-          const vote = getTerraceEventAvailability(event.id, null).find(a => a.userId === uid);
-          return renderTerraceAvailabilityRow(u, vote);
-        }).join('')}
-      </div>
+    <section class="td-card">
+      <h3>Kom je mee?</h3>
+      ${iAmInvited ? `${tdAnswerCards(event.id, null, myVote, ['Ik ben erbij!', 'Misschien', 'Kan niet'])}
+        ${myVote?.needsReconfirmation ? `<div class="terrace-card-nudge">⚠️ Opnieuw bevestigen: er is iets veranderd sinds je antwoord.</div>` : ''}` : ''}
+      <div class="td-coasters">${event.invitedUserIds.map(uid => { const u = findUser(uid); return u ? tdCoaster(u, votes.find(a => a.userId === uid)) : ''; }).join('')}</div>
     </section>
   `;
 }
@@ -25832,33 +26047,20 @@ function renderTerraceSimpleAvailabilitySection(event){
 function renderTerraceMultiDateSection(event, options){
   const iAmInvited = event.invitedUserIds.includes(STATE.activeUser);
   return `
-    <section class="section">
-      <div class="section-head"><h3>When works?</h3></div>
-      ${options.map(o => {
+    <section class="td-card">
+      <h3>Wanneer past het?</h3>
+      <p class="td-hint">Elke datum is een kaartje op tafel. Leg jouw antwoord erbij.</p>
+      <div class="td-dates">${options.map(o => {
         const myVote = getTerraceMyAvailability(event.id, o.id);
         const votes = getTerraceEventAvailability(event.id, o.id);
         const isConfirmed = event.confirmedOptionId === o.id;
         return `
-          <div class="sticker-card" style="margin-bottom:10px; ${isConfirmed ? 'border-color: var(--pink-deep);' : ''}">
-            <div class="lore-item-title">${formatTerraceShortDate(o.eventDate)}${o.eventTime ? ' · ' + formatTerraceTime(o.eventTime) : ''}${isConfirmed ? ' ✅ Confirmed' : ''}</div>
-            ${iAmInvited ? `
-              <div class="terrace-vote-buttons">
-                <button type="button" class="btn btn-lg ${myVote?.status === 'yes' ? 'btn-primary' : 'btn-ghost'}" onclick="submitTerraceAvailability('${event.id}', '${o.id}', 'yes')">✅ Yes</button>
-                <button type="button" class="btn btn-lg ${myVote?.status === 'maybe' ? 'btn-primary' : 'btn-ghost'}" onclick="submitTerraceAvailability('${event.id}', '${o.id}', 'maybe')">🤔 Maybe</button>
-                <button type="button" class="btn btn-lg ${myVote?.status === 'no' ? 'btn-primary' : 'btn-ghost'}" onclick="submitTerraceAvailability('${event.id}', '${o.id}', 'no')">❌ No</button>
-              </div>
-            ` : ''}
-            <div class="row-list" style="margin-top:8px;">
-              ${event.invitedUserIds.map(uid => {
-                const u = findUser(uid);
-                if (!u) return '';
-                const vote = votes.find(v => v.userId === uid);
-                return renderTerraceAvailabilityRow(u, vote);
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }).join('')}
+          <div class="td-date ${isConfirmed ? 'confirmed' : ''}">
+            <div class="td-date-title">${formatTerraceShortDate(o.eventDate)}${o.eventTime ? ' · ' + formatTerraceTime(o.eventTime) : ''}${isConfirmed ? ' ✅' : ''}</div>
+            ${iAmInvited ? tdAnswerCards(event.id, o.id, myVote, ['Ja', 'Misschien', 'Nee']) : ''}
+            <div class="td-coasters sm">${event.invitedUserIds.map(uid => { const u = findUser(uid); return u ? tdCoaster(u, votes.find(v => v.userId === uid)) : ''; }).join('')}</div>
+          </div>`;
+      }).join('')}</div>
     </section>
   `;
 }
@@ -25878,25 +26080,19 @@ function renderTerraceLocationVoteSection(event, options){
   const myVote = APP_DATA.terraceLocationVotes.find(v => v.terraceEventId === event.id && v.userId === STATE.activeUser);
   const canVote = event.status === 'proposed';
   return `
-    <section class="section">
-      <div class="section-head"><h3>Where?</h3></div>
-      <div class="row-list">
-        ${options.map(o => {
-          const count = APP_DATA.terraceLocationVotes.filter(v => v.terraceEventId === event.id && v.optionId === o.id).length;
-          const isMine = myVote && myVote.optionId === o.id;
-          const isConfirmed = event.confirmedOptionId === o.id;
-          return `
-            <div class="row-item" style="cursor:default;">
-              <div class="avatar-emoji" style="width:30px;height:30px;background:var(--mint);font-size:15px;">📍</div>
-              <div class="info">
-                <div class="name">${escapeHtml(getTerraceOptionLocationLabel(o))}${isConfirmed ? ' ✅' : ''}</div>
-                <div class="sub">${count} vote${count === 1 ? '' : 's'}</div>
-              </div>
-              ${canVote ? `<button type="button" class="btn ${isMine ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="submitTerraceLocationVote('${event.id}', '${o.id}')">👍</button>` : ''}
-            </div>
-          `;
-        }).join('')}
-      </div>
+    <section class="td-card td-menu">
+      <div class="td-menu-title">— MENUKAART —</div>
+      <h3>Waar gaan we zitten?</h3>
+      ${options.map(o => {
+        const count = APP_DATA.terraceLocationVotes.filter(v => v.terraceEventId === event.id && v.optionId === o.id).length;
+        const isMine = myVote && myVote.optionId === o.id;
+        const isConfirmed = event.confirmedOptionId === o.id;
+        return `<div class="td-dish ${isMine ? 'mine' : ''}">
+          <span class="td-dish-name">📍 ${escapeHtml(getTerraceOptionLocationLabel(o))}${isConfirmed ? ' ✅' : ''}</span><span class="td-dots"></span>
+          <span class="td-dish-votes">${'🍺'.repeat(Math.min(count, 5)) || '·'} ${count}</span>
+          ${canVote ? `<button type="button" class="td-vote ${isMine ? 'on' : ''}" onclick="submitTerraceLocationVote('${event.id}', '${o.id}')" aria-pressed="${!!isMine}" title="Stem op deze plek">👍</button>` : ''}
+        </div>`;
+      }).join('')}
     </section>
   `;
 }
@@ -25912,24 +26108,20 @@ async function submitTerraceLocationVote(eventId, optionId){
 
 function renderTerraceAttendanceSection(event){
   return `
-    <section class="section">
-      <div class="section-head"><h3>Who actually joined?</h3></div>
-      <div class="row-list">
-        ${event.invitedUserIds.map(uid => {
-          const u = findUser(uid);
-          if (!u) return '';
-          const record = APP_DATA.terraceAttendance.find(a => a.terraceEventId === event.id && a.userId === uid);
-          const attended = record ? record.attended : null;
-          return `
-            <div class="row-item" style="cursor:default;">
-              ${avatarHtml(u, 26)}
-              <div class="info"><div class="name">${escapeHtml(u.displayName)}</div></div>
-              <button type="button" class="btn ${attended === true ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="setTerraceAttendance('${event.id}','${uid}', true)">✅ Joined</button>
-              <button type="button" class="btn ${attended === false ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="setTerraceAttendance('${event.id}','${uid}', false)">✖️ No-show</button>
-            </div>
-          `;
-        }).join('')}
-      </div>
+    <section class="td-card">
+      <h3>Wie zat er echt aan tafel?</h3>
+      <div class="td-glasses">${event.invitedUserIds.map(uid => {
+        const u = findUser(uid);
+        if (!u) return '';
+        const record = APP_DATA.terraceAttendance.find(a => a.terraceEventId === event.id && a.userId === uid);
+        const attended = record ? record.attended : null;
+        return `<div class="td-glass ${attended === true ? 'full' : attended === false ? 'empty' : ''}">
+          <span class="td-glass-av">${avatarHtml(u, 34)}</span><b>${escapeHtml(u.displayName)}</b>
+          <div class="td-glass-btns">
+            <button type="button" class="${attended === true ? 'on' : ''}" aria-pressed="${attended === true}" onclick="setTerraceAttendance('${event.id}','${uid}', true)">🍺 Erbij</button>
+            <button type="button" class="${attended === false ? 'on' : ''}" aria-pressed="${attended === false}" onclick="setTerraceAttendance('${event.id}','${uid}', false)">✖️ Niet</button>
+          </div></div>`;
+      }).join('')}</div>
     </section>
   `;
 }
@@ -25951,17 +26143,14 @@ function renderTerraceRecapSection(event){
   const primaryOption = getTerracePrimaryOption(event);
 
   return `
-    <section class="section">
-      <div class="section-head"><h3>🍻 Recap</h3></div>
-      <div class="detail-meta-row">
-        <span class="badge lilac">👥 ${attendees.map(id => resolveUserLabel(id)).join(' · ')}</span>
-        <span class="badge mint">💬 ${quotesLinked.length} quote${quotesLinked.length === 1 ? '' : 's'} recorded</span>
-        <span class="badge peach">🏷️ ${nicknamesLinked.length} new nickname${nicknamesLinked.length === 1 ? '' : 's'}</span>
-      </div>
-      <div class="form-actions" style="justify-content:flex-start; margin-top:10px;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="openLoreForm('add','quote', null, null, '${event.id}')">+ Quote</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="openNicknameForm('add', null, null, '${event.id}')">+ Nickname</button>
-        ${primaryOption?.locationId ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openTerraceRatingForm('${event.id}', '${primaryOption.locationId}')">⭐ Rate this spot</button>` : ''}
+    <section class="td-card td-chalk">
+      <h3>🍻 Het krijtbord</h3>
+      <div class="td-chalk-line">👥 ${attendees.map(id => resolveUserLabel(id)).join(' · ')}</div>
+      <div class="td-chalk-line">💬 ${quotesLinked.length} quote${quotesLinked.length === 1 ? '' : 's'} genoteerd · 🏷️ ${nicknamesLinked.length} ${nicknamesLinked.length === 1 ? 'nieuwe bijnaam' : 'nieuwe bijnamen'}</div>
+      <div class="td-chalk-btns">
+        <button type="button" onclick="openLoreForm('add','quote', null, null, '${event.id}')">+ Quote</button>
+        <button type="button" onclick="openNicknameForm('add', null, null, '${event.id}')">+ Nickname</button>
+        ${primaryOption?.locationId ? `<button type="button" onclick="openTerraceRatingForm('${event.id}', '${primaryOption.locationId}')">⭐ Plek beoordelen</button>` : ''}
       </div>
     </section>
   `;
@@ -26454,6 +26643,226 @@ async function submitQuickAddTerraceLocation(optionIndex){
     TERRACE_DRAFT.options[optionIndex].manualLocation = '';
   }
   renderPage();
+}
+
+/* ---- 📝 Terras-reviews (0124) ----
+   After a terrace you were at, a review card waits in your mailbox: sfeer en gezelligheid (needed), the beers and the food (both optional)
+   and a short explanation. The card is not sent or stored: it shows up for every terrace that is over and that you have no review for.
+   Once filled in, the review lives with that terrace in the memories, with the average, for everybody to read. */
+const TR_FIELDS = [['vibe', '✨', 'Sfeer en gezelligheid', false], ['beer', '🍺', 'De biertjes', true], ['food', '🍽️', 'Het eten', true]];
+const TR_DAYS = 30;       // a card stays in the mailbox for a month after the terrace; older terraces can still be reviewed from the memories
+const trFmt = n => n == null ? '–' : (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+const terraceReviewsOf = id => (APP_DATA.terraceReviews || []).filter(r => r.terraceEventId === id);
+const myTerraceReview = id => terraceReviewsOf(id).find(r => r.userId === STATE.activeUser) || null;
+function terraceReviewStats(id){
+  const rs = terraceReviewsOf(id);
+  if (!rs.length) return null;
+  const avg = k => { const v = rs.map(r => r[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const per = { vibe: avg('vibe'), beer: avg('beer'), food: avg('food') };
+  const have = Object.values(per).filter(x => x != null);
+  return { n: rs.length, ...per, overall: have.reduce((a, b) => a + b, 0) / have.length };
+}
+/* who was there: the people ticked as "Joined", and when nobody was ticked yet, everybody who was invited */
+function terraceWhoWasThere(event){
+  const rows = (APP_DATA.terraceAttendance || []).filter(a => a.terraceEventId === event.id);
+  return rows.some(a => a.attended) ? rows.filter(a => a.attended).map(a => a.userId) : event.invitedUserIds.filter(u => !rows.some(a => a.userId === u && !a.attended));
+}
+function terraceIsOver(event){ const d = getTerraceEventPrimaryDate(event); return !!d && d <= todayISO(); }
+const trKey = k => `officeLoreTr${k}:${STATE.activeUser}`;
+const trSet = k => { try { return new Set(JSON.parse(localStorage.getItem(trKey(k)) || '[]')); } catch (e){ return new Set(); } };
+const trAdd = (k, id) => { const s = trSet(k); s.add(id); try { localStorage.setItem(trKey(k), JSON.stringify([...s])); } catch (e){} };
+function pendingTerraceReviews(){
+  if (!STATE.activeUser) return [];
+  const skipped = trSet('Skip'), limit = new Date(Date.now() - TR_DAYS * 864e5).toISOString().slice(0, 10);
+  return (APP_DATA.terraceEvents || []).filter(e => e.status === 'confirmed' && terraceIsOver(e) && getTerraceEventPrimaryDate(e) >= limit
+    && terraceWhoWasThere(e).includes(STATE.activeUser) && !myTerraceReview(e.id) && !skipped.has(e.id))
+    .sort((a, b) => getTerraceEventPrimaryDate(b).localeCompare(getTerraceEventPrimaryDate(a)));
+}
+const pendingReviewCount = () => pendingTerraceReviews().length + pendingSessionReviews().length;
+const trUnseenCount = () => { const seen = trSet('Seen'); return [...pendingTerraceReviews(), ...pendingSessionReviews()].filter(e => !seen.has(e.id)).length; };
+const trMarkSeen = () => [...pendingTerraceReviews(), ...pendingSessionReviews()].forEach(e => trAdd('Seen', e.id));
+let TR_FROM = 'mail';     // where the form was opened: the mailbox or the terrace page
+
+function terraceReviewCardHtml(event, from){
+  const mine = myTerraceReview(event.id), o = getTerracePrimaryOption(event);
+  const where = getTerraceOptionLocationLabel(o);
+  return `<div class="tr-card" data-ev="${event.id}">
+    <span class="tr-stamp" aria-hidden="true">🍻</span>
+    <h4>Hoe was het${where ? ' bij ' + escapeHtml(where) : ''}?</h4>
+    <small class="tr-when">${escapeHtml(event.title || 'Terrasje')} · ${formatTerraceShortDate(o?.eventDate)}</small>
+    ${TR_FIELDS.map(([k, icon, label, optional]) => `<div class="tr-row" data-k="${k}">
+      <div class="tr-lab"><b>${icon} ${label}</b>${optional ? '<em>optioneel</em>' : ''}</div>
+      <div class="tr-nums" role="group" aria-label="${label} op 10">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="tr-n" aria-pressed="${mine && mine[k] === i + 1}" onclick="trPick(this, ${optional})">${i + 1}</button>`).join('')}</div>
+    </div>`).join('')}
+    <textarea class="input tr-note" rows="3" maxlength="600" placeholder="Eén zin extra uitleg? (optioneel)">${escapeHtml(mine ? mine.note : '')}</textarea>
+    <p class="tr-err" role="alert"></p>
+    <div class="tr-actions">
+      ${from === 'mail' ? `<button type="button" class="btn btn-ghost btn-sm" onclick="trSkip('${event.id}')">Sla over</button>` : `<button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Annuleren</button>`}
+      <button type="button" class="btn btn-primary btn-sm" onclick="trSubmit('${event.id}')">${mine ? '💾 Opslaan' : '💌 Versturen'}</button>
+    </div>
+  </div>`;
+}
+/* the cards at the top of the mailbox */
+function terraceReviewCards(){
+  const t = pendingTerraceReviews(), q = pendingSessionReviews(), n = t.length + q.length;
+  TR_FROM = 'mail';
+  return n ? `<div class="tr-stack"><h4 class="tr-head">📝 ${n === 1 ? 'Een kaartje om in te vullen' : n + ' kaartjes om in te vullen'}</h4>${q.map(x => sessionReviewCardHtml(x, 'mail')).join('')}${t.map(e => terraceReviewCardHtml(e, 'mail')).join('')}</div>` : '';
+}
+function trPick(btn, optional){
+  const on = btn.getAttribute('aria-pressed') === 'true';
+  btn.parentElement.querySelectorAll('.tr-n').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  if (!(on && optional)) btn.setAttribute('aria-pressed', 'true');       // tap a chosen optional score again = leave it empty
+}
+async function trSubmit(eventId){
+  const card = document.querySelector(`.tr-card[data-ev="${eventId}"]`); if (!card) return;
+  const err = card.querySelector('.tr-err'), val = k => { const b = card.querySelector(`.tr-row[data-k="${k}"] .tr-n[aria-pressed="true"]`); return b ? +b.textContent : null; };
+  const vibe = val('vibe');
+  if (!vibe){ err.textContent = 'Geef eerst een score voor de sfeer en gezelligheid.'; return; }
+  const btn = card.querySelector('.tr-actions .btn-primary'); btn.disabled = true; err.textContent = '';
+  const note = card.querySelector('.tr-note').value.trim().slice(0, 600);
+  const { error } = await sb.from('terrace_reviews').upsert({ terrace_event_id: eventId, user_id: STATE.activeUser, vibe_score: vibe, beer_score: val('beer'), food_score: val('food'), note: note || null, updated_at: new Date().toISOString() }, { onConflict: 'terrace_event_id,user_id' });
+  if (error){
+    console.warn('terrace_reviews failed (migration 0124 run?):', error.message);
+    err.textContent = 'Opslaan is niet gelukt. Probeer het zo nog eens.'; btn.disabled = false; return;
+  }
+  await refreshAppData();
+  showQuestToast('<b>📝 Bedankt!</b><span>Je review staat bij het terrasje in de herinneringen.</span>');
+  if (TR_FROM === 'mail' && pendingReviewCount()){ openMailbox(); } else { closeModal(); }
+  renderNav(); mailAlert(); renderPage();
+}
+function trSkip(eventId){
+  trAdd('Skip', eventId);
+  if (pendingReviewCount() || myNotes().length || myLetter()) openMailbox(); else closeModal();
+  renderNav(); mailAlert();
+}
+function openTerraceReviewModal(eventId){
+  const event = APP_DATA.terraceEvents.find(e => e.id === eventId); if (!event) return;
+  TR_FROM = 'page';
+  openModal(`<div class="sint-card tr-modal">${terraceReviewCardHtml(event, 'page')}</div>`);
+}
+/* on the terrace page: everybody's cards, the average, and the way to fill in (or change) yours */
+function renderTerraceReviewsSection(event){
+  const rs = terraceReviewsOf(event.id).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  const st = terraceReviewStats(event.id), who = terraceWhoWasThere(event);
+  const iWasThere = who.includes(STATE.activeUser), mine = myTerraceReview(event.id);
+  const waiting = who.filter(u => !rs.some(r => r.userId === u));
+  return `<section class="td-card tr-section">
+    <div class="td-card-head"><h3>📝 Wat vonden we ervan?</h3>${iWasThere ? `<button type="button" class="btn ${mine ? 'btn-ghost' : 'btn-primary'} btn-sm" onclick="openTerraceReviewModal('${event.id}')">${mine ? '✏️ Pas mijn review aan' : '📝 Schrijf mijn review'}</button>` : ''}</div>
+    ${st ? `<div class="tr-sum">
+      <div class="td-pint" style="--f:${Math.round(st.overall * 10)}%" title="Gemiddeld ${trFmt(st.overall)} op 10"><span class="td-pint-glass"><i></i></span><b>${trFmt(st.overall)}</b><small>/10 gemiddeld</small></div>
+      <div class="tr-avgs">${TR_FIELDS.map(([k, icon, label]) => `<span><i>${icon}</i>${label}<b>${trFmt(st[k])}</b></span>`).join('')}</div>
+    </div>
+    <div class="tr-list">${rs.map(r => { const u = findUser(r.userId); return `<div class="tr-rev">
+      <div class="tr-who">${u ? avatarHtml(u, 30) : ''}<b>${escapeHtml(u ? u.displayName : 'onbekend')}</b></div>
+      <div class="tr-chips">${TR_FIELDS.map(([k, icon]) => r[k] != null ? `<span title="${TR_FIELDS.find(f => f[0] === k)[2]}">${icon} ${r[k]}</span>` : '').join('')}</div>
+      ${r.note ? `<p>“${escapeHtml(r.note)}”</p>` : ''}</div>`; }).join('')}</div>
+    ${waiting.length ? `<p class="tr-wait">Nog te wachten op: ${waiting.map(u => escapeHtml((findUser(u) || {}).displayName || '?')).join(', ')}</p>` : ''}`
+    : `<p class="muted">Nog geen reviews. ${iWasThere ? 'Wees de eerste!' : ''}</p>`}
+  </section>`;
+}
+
+/* ---- 🍺 Taproom-reviews (0125) ----
+   The same idea for a Taproom session: a card for everybody who sat at the table (the beers, sfeer en gezelligheid, the best drinker).
+   Filled in = the menu card on the table opens: everybody's scores, and the average lies on the table as the table score. */
+const SR_FIELDS = [['beer', '🍺', 'De biertjes'], ['vibe', '✨', 'Sfeer en gezelligheid']];
+const mySessionReview = id => (APP_DATA.sessionReviews || []).find(r => r.sessionId === id && r.userId === STATE.activeUser) || null;
+const sessionReviewsOf = id => (APP_DATA.sessionReviews || []).filter(r => r.sessionId === id);
+function sessionReviewStats(id){
+  const rs = sessionReviewsOf(id);
+  if (!rs.length) return null;
+  const avg = k => rs.reduce((a, r) => a + r[k], 0) / rs.length;
+  const tally = new Map(); rs.forEach(r => { if (r.bestDrinkerId) tally.set(r.bestDrinkerId, (tally.get(r.bestDrinkerId) || 0) + 1); });
+  const top = [...tally.values()].reduce((m, v) => Math.max(m, v), 0);
+  return { n: rs.length, beer: avg('beer'), vibe: avg('vibe'), overall: (avg('beer') + avg('vibe')) / 2, drinkers: [...tally.entries()].filter(([, v]) => v === top).map(([u]) => u), drinkerVotes: top };
+}
+function pendingSessionReviews(){
+  if (!STATE.activeUser) return [];
+  const skipped = trSet('Skip'), today = todayISO(), limit = new Date(Date.now() - TR_DAYS * 864e5).toISOString().slice(0, 10);
+  return (APP_DATA.beerSessions || []).filter(s => s.participantIds.includes(STATE.activeUser) && s.date <= today
+    && String(s.createdAt || s.date).slice(0, 10) >= limit && !mySessionReview(s.id) && !skipped.has(s.id))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+function sessionTableNo(s){ return [...APP_DATA.beerSessions].sort((a, b) => a.date.localeCompare(b.date)).findIndex(x => x.id === s.id) + 1; }
+function sessionReviewCardHtml(s, from){
+  const mine = mySessionReview(s.id), others = s.participantIds.filter(u => u !== STATE.activeUser && findUser(u));
+  return `<div class="tr-card sr-card" data-sr="${s.id}">
+    <span class="tr-stamp" aria-hidden="true">🍺</span>
+    <h4>Hoe was tafel Nº ${sessionTableNo(s)}?</h4>
+    <small class="tr-when">${escapeHtml(s.location || 'Taproom')} · ${formatTerraceShortDate(s.date)}</small>
+    ${SR_FIELDS.map(([k, icon, label]) => `<div class="tr-row" data-k="${k}">
+      <div class="tr-lab"><b>${icon} ${label}</b></div>
+      <div class="tr-nums" role="group" aria-label="${label} op 10">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="tr-n" aria-pressed="${mine && mine[k] === i + 1}" onclick="trPick(this, false)">${i + 1}</button>`).join('')}</div>
+    </div>`).join('')}
+    ${others.length ? `<div class="tr-row" data-k="drinker">
+      <div class="tr-lab"><b>🏆 De beste drinker van de avond</b><em>optioneel</em></div>
+      <div class="sr-who">${others.map(u => `<button type="button" class="sr-w" data-u="${u}" aria-pressed="${!!mine && mine.bestDrinkerId === u}" onclick="srPickDrinker(this)">${avatarHtml(findUser(u), 22)}<span>${escapeHtml(findUser(u).displayName)}</span></button>`).join('')}</div>
+    </div>` : ''}
+    <p class="tr-err" role="alert"></p>
+    <div class="tr-actions">
+      ${from === 'mail' ? `<button type="button" class="btn btn-ghost btn-sm" onclick="trSkip('${s.id}')">Sla over</button>` : `<button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Annuleren</button>`}
+      <button type="button" class="btn btn-primary btn-sm" onclick="srSubmit('${s.id}')">${mine ? '💾 Opslaan' : '💌 Versturen'}</button>
+    </div>
+  </div>`;
+}
+function srPickDrinker(btn){
+  const on = btn.getAttribute('aria-pressed') === 'true';
+  btn.parentElement.querySelectorAll('.sr-w').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  if (!on) btn.setAttribute('aria-pressed', 'true');
+}
+async function srSubmit(sessionId){
+  const card = document.querySelector(`.sr-card[data-sr="${sessionId}"]`); if (!card) return;
+  const err = card.querySelector('.tr-err'), val = k => { const b = card.querySelector(`.tr-row[data-k="${k}"] .tr-n[aria-pressed="true"]`); return b ? +b.textContent : null; };
+  const beer = val('beer'), vibe = val('vibe'), dr = card.querySelector('.sr-w[aria-pressed="true"]');
+  if (!beer || !vibe){ err.textContent = 'Geef een score voor de biertjes én voor de sfeer en gezelligheid.'; return; }
+  const btn = card.querySelector('.tr-actions .btn-primary'); btn.disabled = true; err.textContent = '';
+  const { error } = await sb.from('beer_session_reviews').upsert({ session_id: sessionId, user_id: STATE.activeUser, beer_score: beer, vibe_score: vibe, best_drinker_id: dr ? dr.dataset.u : null, updated_at: new Date().toISOString() }, { onConflict: 'session_id,user_id' });
+  if (error){
+    console.warn('beer_session_reviews failed (migration 0125 run?):', error.message);
+    err.textContent = 'Opslaan is niet gelukt. Probeer het zo nog eens.'; btn.disabled = false; return;
+  }
+  await refreshAppData();
+  showQuestToast('<b>🍺 Bedankt!</b><span>Het menukaartje ligt nu op de tafel.</span>');
+  if (TR_FROM === 'mail' && pendingReviewCount()){ openMailbox(); } else { closeModal(); }
+  renderNav(); mailAlert(); renderPage();
+}
+function openSessionReviewModal(sessionId){
+  const s = APP_DATA.beerSessions.find(x => x.id === sessionId); if (!s) return;
+  TR_FROM = 'page';
+  openModal(`<div class="sint-card tr-modal">${sessionReviewCardHtml(s, 'page')}</div>`);
+}
+/* the menu card: everybody's scores, once you have filled in yours */
+function openSessionReviewsModal(sessionId){
+  const s = APP_DATA.beerSessions.find(x => x.id === sessionId); if (!s) return;
+  const st = sessionReviewStats(sessionId), rs = sessionReviewsOf(sessionId), me = s.participantIds.includes(STATE.activeUser);
+  if (!st) return;
+  const names = ids => ids.map(u => escapeHtml((findUser(u) || {}).displayName || '?')).join(' en ');
+  openModal(`<div class="sint-card sr-menu">
+    <div class="sr-menu-in">
+      <div class="sr-menu-title">— MENUKAART —</div>
+      <div class="sr-menu-sub">Hoe was tafel Nº ${sessionTableNo(s)}?</div>
+      <div class="tr-sum"><div class="tr-big"><b>${trFmt(st.overall)}</b><small>/10 aan tafel</small></div>
+        <div class="tr-avgs">${SR_FIELDS.map(([k, icon, label]) => `<span><i>${icon}</i>${label}<b>${trFmt(st[k])}</b></span>`).join('')}</div></div>
+      ${st.drinkers.length ? `<p class="sr-best">🏆 Beste drinker van de avond: <b>${names(st.drinkers)}</b> <small>(${st.drinkers.length > 1 ? 'elk ' : ''}${st.drinkerVotes} ${st.drinkerVotes === 1 ? 'stem' : 'stemmen'})</small></p>` : ''}
+      <div class="tr-list">${rs.map(r => { const u = findUser(r.userId), d = r.bestDrinkerId && findUser(r.bestDrinkerId); return `<div class="tr-rev">
+        <div class="tr-who">${u ? avatarHtml(u, 30) : ''}<b>${escapeHtml(u ? u.displayName : 'onbekend')}</b></div>
+        <div class="tr-chips">${SR_FIELDS.map(([k, icon]) => `<span>${icon} ${r[k]}</span>`).join('')}</div>
+        ${d ? `<p>🏆 ${escapeHtml(d.displayName)}</p>` : ''}</div>`; }).join('')}</div>
+      <p class="tr-wait">${(() => { const w = s.participantIds.filter(u => !rs.some(r => r.userId === u)); return w.length ? 'Nog te wachten op: ' + w.map(u => escapeHtml((findUser(u) || {}).displayName || '?')).join(', ') : 'Iedereen heeft ingevuld. 🍻'; })()}</p>
+    </div>
+    <div class="modal-actions">${me ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openSessionReviewModal('${s.id}')">✏️ Pas mijn kaartje aan</button>` : ''}<button type="button" class="btn btn-secondary" onclick="closeModal()">Sluiten</button></div>
+  </div>`);
+}
+/* on the table of a session: your card waiting, or (once yours is in) the menu card and the table score */
+function renderSessionTableExtras(s){
+  const me = s.participantIds.includes(STATE.activeUser), mine = mySessionReview(s.id), st = sessionReviewStats(s.id);
+  if (me && !mine){
+    return `<div class="sd-ontable"><button type="button" class="sd-minimenu wait" onclick="openSessionReviewModal('${s.id}')"><b>— MENU —</b><span>Jouw kaartje ligt klaar</span><small>Vul het in om te zien wat de anderen vonden</small></button></div>`;
+  }
+  if (!st) return '';
+  return `<div class="sd-ontable">
+    <div class="sd-plate" title="Gemiddelde score van deze tafel"><small>TAFELSCORE</small><b>${trFmt(st.overall)}</b><small>/10 · ${st.n} ${st.n === 1 ? 'kaartje' : 'kaartjes'}</small></div>
+    <button type="button" class="sd-minimenu" onclick="openSessionReviewsModal('${s.id}')"><b>— MENU —</b><span>Hoe was het?</span><small>Tik om de scores te lezen</small></button>
+  </div>`;
 }
 
 /* ---- spot ratings ---- */
