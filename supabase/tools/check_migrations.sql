@@ -61,7 +61,8 @@ select * from (values
   (122, 'vos', exists (select 1 from public.pet_species where id = 'vos' and is_active)),
   (123, 'woordspel-quests', exists (select 1 from public.challenge_definitions where id = 'pw_wordsmith' and is_active)),
   (124, 'terras-reviews', to_regclass('public.terrace_reviews') is not null),
-  (125, 'taproom-reviews', to_regclass('public.beer_session_reviews') is not null)
+  (125, 'taproom-reviews', to_regclass('public.beer_session_reviews') is not null),
+  (126, 'who-wrote-it', to_regclass('public.wwi_rounds') is not null and exists (select 1 from pg_proc where proname = 'wwi_submit_guesses'))
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)

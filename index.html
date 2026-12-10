@@ -6628,6 +6628,43 @@
   .td-beer .td-hint{margin-bottom:8px}
   @media (max-width:560px){.td-scene{padding:62px 6px 20px}.td-table{padding:18px 8px 22px}.td-cards{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){.td-sun,.td-ans{animation:none;transition:none}}
+  /* ---- 🕵️ Who Wrote It? ---- */
+  .wwi{display:grid;gap:16px}
+  .wwi-card{position:relative;padding:18px 16px 16px;border:3px solid #2b2320;border-radius:14px;color:#2b2320;box-shadow:0 6px 0 rgba(43,35,32,.28);
+    background:repeating-linear-gradient(45deg,rgba(0,0,0,.04) 0 6px,transparent 6px 12px),linear-gradient(#c79a62,#b4844c)}
+  .wwi-card h3{margin:0 0 8px;font-family:var(--font-display);font-size:22px}
+  .wwi-note{position:relative;margin:4px 0 14px;padding:14px 16px 12px;background:#fffdf0;border:2px solid #2b2320;border-radius:4px;transform:rotate(-1deg);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+  .wwi-note h3{margin:4px 0 0;font:700 25px/1.2 Caveat,'Comic Sans MS',cursive;color:#2b2320}.wwi-note small{font-weight:800;opacity:.6;letter-spacing:.04em}
+  .wwi-pin{position:absolute;left:50%;top:-8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#c8423a;border:2px solid #2b2320;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .wwi-card>p{margin:0 0 10px;font-weight:700}.wwi-soft{font-size:13px;font-weight:700;opacity:.75;margin:6px 0}
+  .wwi-btn{cursor:pointer;padding:9px 18px;border:2.5px solid #2b2320;border-radius:10px;background:#ffd24a;color:#2b2320;font-family:var(--font-display);font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.3);transition:transform .12s}
+  .wwi-btn:hover:not(:disabled){transform:translateY(-2px)}.wwi-btn:disabled{opacity:.5;cursor:not-allowed}.wwi-btn.ghost{background:#fff4dc;font-size:13px}
+  .wwi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .wwi-lab{display:block;font-weight:800;margin:4px 0 6px}.wwi-lab small{font-weight:700;opacity:.65}
+  .wwi-text{width:100%;box-sizing:border-box;padding:10px 12px;border:2.5px solid #2b2320;border-radius:8px;background:#fffdf0;font:600 16px/1.4 inherit;resize:vertical}
+  .wwi-prog{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+  .wwi-chipper{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;opacity:.7}.wwi-chipper.ok{opacity:1}
+  .wwi-chipper i{position:absolute;right:-6px;top:-6px;font-style:normal;font-size:15px;line-height:1}
+  .wwi-mine{margin:8px 0;padding:10px 12px;background:#fff4c4;border:2px dashed #2b2320;border-radius:8px}.wwi-mine small{font-weight:800;opacity:.65}.wwi-mine p{margin:4px 0 0;font-weight:700}
+  .wwi-answers{display:grid;gap:10px;margin:8px 0}
+  .wwi-ans{position:relative;padding:12px 12px 10px 46px;background:#fffdf6;border:2px solid #2b2320;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+  .wwi-ans.mine{background:#fff2c8;border-style:dashed}.wwi-ans.right{background:#e2f8e8}.wwi-ans.wrong{background:#fde6e0}
+  .wwi-letter{position:absolute;left:10px;top:10px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#2b2320;color:#ffe6a8;font-family:var(--font-display);font-size:15px}
+  .wwi-ans p{margin:0 0 6px;font-weight:700;overflow-wrap:anywhere}.wwi-meta{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .wwi-meta .ok{color:#1f7a45}.wwi-meta .no{color:#a8321f}
+  .wwi-who{display:inline-flex;align-items:center;gap:5px;font-weight:800}
+  .wwi-picks{display:flex;flex-wrap:wrap;gap:6px}
+  .wwi-pick{display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 6px;border:2px solid #2b2320;border-radius:999px;background:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .wwi-pick.on{background:#ffd24a;transform:translateY(1px);box-shadow:none}
+  .wwi-score{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 6px;padding:10px 14px;background:#ffd24a;border:2.5px solid #2b2320;border-radius:10px;font-family:var(--font-display);font-size:20px}.wwi-score span{font-size:16px}
+  .wwi-gs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wwi-g{padding:1px 9px;border-radius:999px;font-size:12px;font-weight:800;border:1.5px solid #2b2320;background:#fde6e0}.wwi-g.ok{background:#d7f6e0}
+  .wwi-res.small{padding:12px;background:#d9b98a;box-shadow:0 4px 0 rgba(43,35,32,.2)}.wwi-res.small .wwi-note h3{font-size:20px}
+  .wwi-board{padding:12px 14px;border:3px solid #2b2320;border-radius:14px;background:#fff7dc;box-shadow:0 5px 0 rgba(43,35,32,.25)}.wwi-board h4{margin:0 0 8px;font-family:var(--font-display);font-size:18px}
+  .wwi-brow{display:flex;align-items:center;gap:8px;padding:3px 0;font-weight:800}.wwi-brow>span:last-child{margin-left:auto;font-size:13px;opacity:.75}
+  .wwi-older{border:2px dashed rgba(43,35,32,.5);border-radius:12px;padding:10px 12px}.wwi-older summary{cursor:pointer;font-weight:800}.wwi-older .wwi-card{margin-top:12px}
+  .wwi-pill{padding:2px 10px;border-radius:999px;background:#c8423a;color:#fff;font-size:12px;font-weight:900}
+  .wwi-err{margin:0;padding:8px 12px;border-radius:8px;background:#fde6e0;border:2px solid #a8321f;color:#7a1f10;font-weight:800}
+  .wwi-refresh{cursor:pointer;border:0;background:none;text-decoration:underline;font:inherit;color:inherit;font-weight:800}
   /* terrace review cards (0124) */
   .tr-stack{text-align:left}.tr-head{margin:0 0 8px;text-align:center}
   .tr-card{position:relative;margin:0 0 14px;padding:14px 14px 12px;border:3px solid #2b2320;border-radius:14px;background:repeating-linear-gradient(0deg,#fff6dc 0 26px,#f3e4bd 26px 27px);box-shadow:0 4px 0 #2b2320;text-align:left}
@@ -6773,6 +6810,7 @@ let APP_DATA = {
   terraceAttendance: [],
   terraceLocationRatings: [],
   terraceReviews: [],
+  wwi: { ready: false, rounds: [], answers: [], authors: [], guesses: [], progress: [] },
   sessionReviews: [],
   poemComments: [],
   abtCosmeticItems: [],
@@ -6871,7 +6909,7 @@ async function loadAppData(){
     petSpeciesRes, petOutfitsRes, myPetsRes, myPetOutfitsRes,
     framesRes, myFramesRes, frameAssignRes, seasonalRes,
     wallNeonRes, wallFoundRes, wallCoasterRes, wallProgressRes, wallSettingsRes,
-    poemBgRes, myPoemBgRes, poemBgAssignRes, furnitureRes, myFurnitureRes, pubXpRes, sweepDoneRes, winterBeersRes, xmasPoemsRes, terraceReviewsRes, sessionReviewsRes
+    poemBgRes, myPoemBgRes, poemBgAssignRes, furnitureRes, myFurnitureRes, pubXpRes, sweepDoneRes, winterBeersRes, xmasPoemsRes, terraceReviewsRes, sessionReviewsRes, wwiRoundsRes, wwiAnswersRes, wwiAuthorsRes, wwiGuessesRes, wwiProgressRes
   ] = await Promise.all([
     sb.from('profiles').select('*'),
     sb.from('nicknames').select('*'),
@@ -6959,6 +6997,11 @@ async function loadAppData(){
     sb.from('xmas_poems').select('poem_id, day, xmas_poem_days(nickname_text)'),   // 0099: which poems are Christmas poems (tolerant)
     sb.from('terrace_reviews').select('*'),   // 0124: the review cards after a terrace (tolerant: the app loads without the migration)
     sb.from('beer_session_reviews').select('*'),   // 0125: the review cards after a Taproom session (tolerant)
+    sb.from('wwi_rounds').select('*'),             // 0126: Who Wrote It? (all five tolerant: the app loads without the migration)
+    sb.from('wwi_answers').select('*'),
+    sb.from('wwi_authors').select('*'),
+    sb.from('wwi_guesses').select('*'),
+    sb.rpc('wwi_progress'),
   ]);
 
   for (const res of [
@@ -7485,6 +7528,14 @@ async function loadAppData(){
     publicChallengeXp: Object.fromEntries(((pubXpRes && !pubXpRes.error && pubXpRes.data) || []).map(r => [r.user_id, r.challenge_xp])),
     sweepDoneToday: (sweepDoneRes && !sweepDoneRes.error && Array.isArray(sweepDoneRes.data)) ? sweepDoneRes.data.filter(r => r.done).map(r => r.user_id) : null,
     myPoemBackgrounds: ((myPoemBgRes && myPoemBgRes.data) || []).map(b => b.background_id),
+    wwi: (wwiRoundsRes && !wwiRoundsRes.error && Array.isArray(wwiRoundsRes.data)) ? {
+      ready: true,
+      rounds: wwiRoundsRes.data.map(r => ({ id: r.id, question: r.question, status: r.status, createdBy: r.created_by, day: r.day, createdAt: r.created_at, guessingAt: r.guessing_at, doneAt: r.done_at })),
+      answers: ((wwiAnswersRes && wwiAnswersRes.data) || []).map(a => ({ id: a.id, roundId: a.round_id, body: a.body, createdAt: a.created_at })),
+      authors: ((wwiAuthorsRes && wwiAuthorsRes.data) || []).map(a => ({ answerId: a.answer_id, roundId: a.round_id, userId: a.user_id })),
+      guesses: ((wwiGuessesRes && wwiGuessesRes.data) || []).map(g => ({ id: g.id, roundId: g.round_id, answerId: g.answer_id, guesserId: g.guesser_id, guessedUserId: g.guessed_user_id, correct: g.correct })),
+      progress: (wwiProgressRes && !wwiProgressRes.error && Array.isArray(wwiProgressRes.data)) ? wwiProgressRes.data.map(x => ({ roundId: x.round_id, userId: x.user_id, stage: x.stage })) : [],
+    } : { ready: false, rounds: [], answers: [], authors: [], guesses: [], progress: [] },
     terraceReviews: ((terraceReviewsRes && !terraceReviewsRes.error && terraceReviewsRes.data) || []).map(r => ({
       id: r.id, terraceEventId: r.terrace_event_id, userId: r.user_id, vibe: r.vibe_score, beer: r.beer_score, food: r.food_score, note: r.note || '', createdAt: r.created_at, updatedAt: r.updated_at,
     })),
@@ -7544,7 +7595,7 @@ const REALTIME_TABLES = [
   'nickname_battles', 'nickname_battle_votes',
   'poetry_prompts', 'daily_poetry_challenges',
   'terrace_locations', 'terrace_location_favorites', 'terrace_events', 'terrace_event_options',
-  'terrace_availability', 'terrace_location_votes', 'terrace_attendance', 'terrace_location_ratings', 'terrace_reviews', 'beer_session_reviews',
+  'terrace_availability', 'terrace_location_votes', 'terrace_attendance', 'terrace_location_ratings', 'terrace_reviews', 'beer_session_reviews', 'wwi_rounds', 'wwi_answers', 'wwi_authors', 'wwi_guesses',
   'poem_comments',
   'user_abt_cosmetics', 'abt_daily_rewards', 'abt_avatar_loadouts',
   'room_profiles',
@@ -14480,7 +14531,7 @@ function renderChallengesPage(){
   const toClaim = all.filter(iCanClaim).length;
 
   const chips = [
-    ['qb-today', '☀️', 'Today'], ['qb-group', '🌟', 'Group'], ['qb-weekly', '📅', 'Weekly'], ['qb-gquest', '🤝', 'Quest'],
+    ['qb-today', '☀️', 'Today'], ['qb-group', '🌟', 'Group'], ...(wwiReady() ? [['qb-wwi', '🕵️', 'Who?']] : []), ['qb-weekly', '📅', 'Weekly'], ['qb-gquest', '🤝', 'Quest'],
     ...(showRebel ? [['qb-rebel', '⚔️', 'Rebellion']] : []),
   ];
   const nav = `<nav class="qb-nav" aria-label="Quest Board sections">
@@ -14521,6 +14572,11 @@ function renderChallengesPage(){
         ${renderGroupDailyCard()}${renderGroupPrevious()}
       </section>
 
+      ${wwiReady() ? `<section id="qb-wwi" class="qb-section">
+        ${qbSign('🕵️', 'WHO WROTE IT?', wwiPendingCount() ? '<span class="wwi-pill">jij bent aan de beurt</span>' : '')}
+        ${renderWwi()}
+      </section>` : ''}
+
       <section id="qb-weekly" class="qb-section">
         ${qbSign('📅', 'WEEKLY QUESTS')}
         ${weeklies.length || getWeeklyLeftovers().length ? renderWeeklyPanel() : emptyState(challengeEnsureBroken ? 'Weeklies are not available yet. Run the latest database migration.' : 'Your weeklies for this week are on their way…')}
@@ -14538,6 +14594,168 @@ function renderChallengesPage(){
       </section>` : ''}
       ${qbEnd}
     </div>`;
+}
+
+/* ---- 🕵️ WHO WROTE IT? (0126) ----
+   A funny question; everybody sends in an answer anonymously; then everybody guesses who wrote which answer. 10 XP per right guess.
+   The server holds the secret: the authors live in their own table that you can only read once you have guessed yourself. */
+const WWI_XP = 10;
+const WWI_STATE = { text: '', picks: {}, busy: false, err: '' };
+const wwiReady = () => !!(APP_DATA.wwi && APP_DATA.wwi.ready);
+const wwiRounds = () => [...APP_DATA.wwi.rounds].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+const wwiActive = () => wwiRounds().find(r => r.status === 'answering' || r.status === 'guessing') || null;
+const wwiAnswersOf = id => APP_DATA.wwi.answers.filter(a => a.roundId === id).sort((a, b) => a.id.localeCompare(b.id));
+const wwiAuthorOf = answerId => { const a = APP_DATA.wwi.authors.find(x => x.answerId === answerId); return a ? a.userId : null; };
+const wwiMyAnswer = roundId => wwiAnswersOf(roundId).find(a => wwiAuthorOf(a.id) === STATE.activeUser) || null;
+const wwiGuessesOf = roundId => APP_DATA.wwi.guesses.filter(g => g.roundId === roundId);
+const wwiIGuessed = roundId => wwiGuessesOf(roundId).some(g => g.guesserId === STATE.activeUser);
+const wwiProgressOf = roundId => APP_DATA.wwi.progress.filter(p => p.roundId === roundId);
+const wwiLetter = i => String.fromCharCode(65 + i);
+function wwiPendingCount(){
+  if (!wwiReady() || !STATE.activeUser) return 0;
+  const r = wwiActive(); if (!r) return 0;
+  if (r.status === 'answering') return wwiMyAnswer(r.id) ? 0 : 1;
+  return wwiMyAnswer(r.id) && !wwiIGuessed(r.id) ? 1 : 0;
+}
+function wwiWho(userId, extra){
+  const u = findUser(userId); if (!u) return '';
+  return `<span class="wwi-who ${extra || ''}">${avatarHtml(u, 26)}<b>${escapeHtml(u.displayName)}</b></span>`;
+}
+function wwiProgressRow(r){
+  const prog = wwiProgressOf(r.id);
+  const done = u => { const p = prog.find(x => x.userId === u.id); return r.status === 'answering' ? !!p : !!p && p.stage === 'guessed'; };
+  return `<div class="wwi-prog" aria-label="${r.status === 'answering' ? 'Wie heeft geantwoord' : 'Wie heeft geraden'}">${APP_DATA.users.map(u =>
+    `<span class="wwi-chipper ${done(u) ? 'ok' : ''}" title="${escapeHtml(u.displayName)}: ${done(u) ? (r.status === 'answering' ? 'heeft geantwoord' : 'heeft geraden') : 'nog niet'}">${avatarHtml(u, 30)}<i>${done(u) ? '✅' : '⏳'}</i><b>${escapeHtml(u.displayName)}</b></span>`).join('')}</div>`;
+}
+function wwiQuestionNote(r){
+  return `<div class="wwi-note"><span class="wwi-pin"></span><small>🕵️ Ronde van ${formatTerraceShortDate(r.day)}</small><h3>${escapeHtml(r.question)}</h3></div>`;
+}
+function renderWwi(){
+  if (!wwiReady()) return '';
+  const act = wwiActive();
+  const done = wwiRounds().filter(r => r.status === 'done');
+  return `<div class="wwi">
+    ${act ? (act.status === 'answering' ? wwiAnsweringHtml(act) : wwiGuessingHtml(act)) : wwiIdleHtml()}
+    ${WWI_STATE.err ? `<p class="wwi-err" role="alert">${escapeHtml(WWI_STATE.err)}</p>` : ''}
+    ${done.length ? wwiBoardHtml(done) + wwiResultsHtml(done[0], true) : ''}
+    ${done.length > 1 ? `<details class="wwi-older"><summary>Eerdere rondes (${done.length - 1})</summary>${done.slice(1).map(r => wwiResultsHtml(r, false)).join('')}</details>` : ''}
+    <p class="qb-foot">Eén nieuwe vraag per dag. Elk juist geraden antwoord is ${WWI_XP} XP waard. <button type="button" class="wwi-refresh" onclick="wwiRefresh()">↻ ververs</button></p>
+  </div>`;
+}
+function wwiIdleHtml(){
+  const today = rounds => rounds.some(r => r.day === todayISO() && r.status !== 'expired');
+  const used = today(APP_DATA.wwi.rounds);
+  return `<div class="wwi-card">
+    <h3>🕵️ Wie schreef dit?</h3>
+    <p>Iedereen beantwoordt anoniem dezelfde vraag. Daarna raad je wie welk antwoord schreef. Elk juist antwoord levert <b>${WWI_XP} XP</b> op.</p>
+    ${used ? '<p class="wwi-soft">Vandaag was er al een ronde. Morgen komt er een nieuwe vraag.</p>'
+      : `<button type="button" class="wwi-btn" ${WWI_STATE.busy ? 'disabled' : ''} onclick="wwiStart()">🎲 Trek een vraag</button>`}
+  </div>`;
+}
+function wwiAnsweringHtml(r){
+  const mine = wwiMyAnswer(r.id);
+  const prog = wwiProgressOf(r.id), n = prog.length, total = APP_DATA.users.length;
+  const waiting = APP_DATA.users.filter(u => !prog.some(p => p.userId === u.id));
+  return `<div class="wwi-card">
+    ${wwiQuestionNote(r)}
+    ${wwiProgressRow(r)}
+    ${mine ? `
+      <div class="wwi-mine"><small>Jouw antwoord (enkel jij ziet dit)</small><p>${escapeHtml(mine.body)}</p></div>
+      <p class="wwi-soft">${waiting.length ? `Nog wachten op ${waiting.map(u => escapeHtml(u.displayName)).join(' en ')}. Zodra iedereen geantwoord heeft, begint het raden.` : 'Het raden start zo meteen.'}</p>
+      ${n >= 3 && waiting.length ? `<button type="button" class="wwi-btn ghost" ${WWI_STATE.busy ? 'disabled' : ''} onclick="wwiStartGuessing('${r.id}')">Niet langer wachten: start het raden (${n}/${total})</button>` : ''}`
+    : `
+      <label class="wwi-lab" for="wwi-text">Jouw antwoord <small>(anoniem, tot 300 tekens)</small></label>
+      <textarea id="wwi-text" class="wwi-text" maxlength="300" rows="3" placeholder="Wees creatief. Of vooral eerlijk." oninput="WWI_STATE.text=this.value;document.getElementById('wwi-count').textContent=this.value.length">${escapeHtml(WWI_STATE.text)}</textarea>
+      <div class="wwi-row"><span class="wwi-soft"><span id="wwi-count">${WWI_STATE.text.length}</span>/300</span>
+        <button type="button" class="wwi-btn" ${WWI_STATE.busy ? 'disabled' : ''} onclick="wwiSendAnswer('${r.id}')">🕵️ Anoniem insturen</button></div>`}
+  </div>`;
+}
+function wwiGuessingHtml(r){
+  const mine = wwiMyAnswer(r.id), answers = wwiAnswersOf(r.id), me = STATE.activeUser;
+  if (!mine) return `<div class="wwi-card">${wwiQuestionNote(r)}${wwiProgressRow(r)}<p class="wwi-soft">Je deed niet mee aan deze ronde. De anderen zijn aan het raden. Volgende keer beantwoord je de vraag op tijd.</p></div>`;
+  if (wwiIGuessed(r.id)) {
+    const mineGuesses = wwiGuessesOf(r.id).filter(g => g.guesserId === me);
+    const ok = mineGuesses.filter(g => g.correct).length;
+    return `<div class="wwi-card">${wwiQuestionNote(r)}
+      <div class="wwi-score"><b>${ok} van ${mineGuesses.length} juist</b><span>+${ok * WWI_XP} XP</span></div>
+      <div class="wwi-answers">${answers.map((a, i) => {
+        const g = mineGuesses.find(x => x.answerId === a.id), author = wwiAuthorOf(a.id);
+        return `<div class="wwi-ans ${g ? (g.correct ? 'right' : 'wrong') : 'mine'}"><span class="wwi-letter">${wwiLetter(i)}</span><p>${escapeHtml(a.body)}</p>
+          <div class="wwi-meta">${author ? `Geschreven door ${wwiWho(author)}` : ''}${g ? (g.correct ? ' <b class="ok">✓ juist</b>' : ` <b class="no">✗ jij dacht ${escapeHtml((findUser(g.guessedUserId) || {}).displayName || '?')}</b>`) : ' <i>(jouw antwoord)</i>'}</div></div>`;
+      }).join('')}</div>
+      <p class="wwi-soft">Wachten tot de anderen ook geraden hebben, dan zie je wie wat raadde.</p>
+      ${wwiProgressRow(r)}
+    </div>`;
+  }
+  const others = APP_DATA.users.filter(u => u.id !== me);
+  const picks = WWI_STATE.picks;
+  const need = answers.filter(a => wwiAuthorOf(a.id) !== me);
+  return `<div class="wwi-card">${wwiQuestionNote(r)}
+    <p class="wwi-soft">Wie schreef welk antwoord? Je raadt de antwoorden van de anderen. Jouw eigen antwoord is gemarkeerd.</p>
+    <div class="wwi-answers">${answers.map((a, i) => {
+      const own = wwiAuthorOf(a.id) === me;
+      return `<div class="wwi-ans ${own ? 'mine' : ''}" data-wa="${a.id}"><span class="wwi-letter">${wwiLetter(i)}</span><p>${escapeHtml(a.body)}</p>
+        ${own ? '<div class="wwi-meta"><i>Dit is jouw antwoord</i></div>'
+          : `<div class="wwi-picks" role="group" aria-label="Wie schreef antwoord ${wwiLetter(i)}?">${others.map(u => `<button type="button" class="wwi-pick ${picks[a.id] === u.id ? 'on' : ''}" aria-pressed="${picks[a.id] === u.id}" onclick="wwiPick('${a.id}','${u.id}')">${avatarHtml(u, 22)}${escapeHtml(u.displayName)}</button>`).join('')}</div>`}</div>`;
+    }).join('')}</div>
+    <div class="wwi-row"><span class="wwi-soft" id="wwi-pickcount">${need.filter(a => picks[a.id]).length}/${need.length} gekozen</span>
+      <button type="button" id="wwi-go" class="wwi-btn" ${need.every(a => picks[a.id]) && !WWI_STATE.busy ? '' : 'disabled'} onclick="wwiSubmitGuesses('${r.id}')">🔍 Dit zijn mijn gokken</button></div>
+    ${wwiProgressRow(r)}
+  </div>`;
+}
+function wwiResultsHtml(r, open){
+  const answers = wwiAnswersOf(r.id), guesses = wwiGuessesOf(r.id);
+  const body = `${answers.map((a, i) => {
+    const author = wwiAuthorOf(a.id), gs = guesses.filter(g => g.answerId === a.id);
+    return `<div class="wwi-ans"><span class="wwi-letter">${wwiLetter(i)}</span><p>${escapeHtml(a.body)}</p>
+      <div class="wwi-meta">Geschreven door ${author ? wwiWho(author) : '?'}</div>
+      <div class="wwi-gs">${gs.map(g => `<span class="wwi-g ${g.correct ? 'ok' : 'no'}" title="${escapeHtml((findUser(g.guesserId) || {}).displayName || '')} dacht ${escapeHtml((findUser(g.guessedUserId) || {}).displayName || '?')}">${g.correct ? '✓' : '✗'} ${escapeHtml((findUser(g.guesserId) || {}).displayName || '?')}${g.correct ? '' : ' → ' + escapeHtml((findUser(g.guessedUserId) || {}).displayName || '?')}</span>`).join('')}</div></div>`;
+  }).join('')}`;
+  return `<div class="wwi-card wwi-res ${open ? '' : 'small'}"><div class="wwi-note"><span class="wwi-pin"></span><small>${open ? '📜 Vorige ronde' : '📜'} · ${formatTerraceShortDate(r.day)}</small><h3>${escapeHtml(r.question)}</h3></div><div class="wwi-answers">${body}</div></div>`;
+}
+function wwiBoardHtml(done){
+  const tally = new Map(APP_DATA.users.map(u => [u.id, { right: 0, total: 0 }]));
+  done.forEach(r => wwiGuessesOf(r.id).forEach(g => { const t = tally.get(g.guesserId); if (t){ t.total++; if (g.correct) t.right++; } }));
+  const rows = [...tally.entries()].filter(([, t]) => t.total).sort((a, b) => (b[1].right / b[1].total) - (a[1].right / a[1].total) || b[1].right - a[1].right);
+  if (!rows.length) return '';
+  return `<div class="wwi-board"><h4>🏆 De beste detective</h4>${rows.map(([id, t], i) => `<div class="wwi-brow">${['🥇', '🥈', '🥉'][i] || '·'} ${wwiWho(id)}<span>${t.right}/${t.total} juist · ${Math.round(100 * t.right / t.total)}%</span></div>`).join('')}</div>`;
+}
+async function wwiRefresh(){ await refreshAppData(); renderPage(); renderNav(); }
+async function wwiCall(name, args, okMsg){
+  if (WWI_STATE.busy) return null;
+  WWI_STATE.busy = true; WWI_STATE.err = ''; renderPage();
+  const { data, error } = await sb.rpc(name, args || {});
+  WWI_STATE.busy = false;
+  if (error){ console.warn(name + ' failed (migration 0126 run?):', error.message); WWI_STATE.err = (error.message || 'Het lukte niet.').replace(/^.*?:\s*(?=[A-Z])/, ''); renderPage(); return null; }
+  await refreshAppData();
+  if (okMsg) showQuestToast(okMsg(data));
+  renderNav(); renderPage();
+  return data || true;
+}
+const wwiStart = () => wwiCall('wwi_start_round', {}, () => '<b>🕵️ Nieuwe ronde!</b><span>Beantwoord de vraag anoniem.</span>');
+function wwiSendAnswer(roundId){
+  const body = (WWI_STATE.text || '').trim();
+  if (body.length < 2){ WWI_STATE.err = 'Schrijf eerst een antwoord.'; return renderPage(); }
+  wwiCall('wwi_submit_answer', { p_round: roundId, p_body: body }, () => { WWI_STATE.text = ''; return '<b>🕵️ Verstuurd!</b><span>Niemand weet van wie het is.</span>'; });
+}
+const wwiStartGuessing = roundId => wwiCall('wwi_start_guessing', { p_round: roundId }, () => '<b>🔍 Het raden is begonnen</b><span>Wie schreef wat?</span>');
+function wwiPick(answerId, userId){
+  WWI_STATE.picks[answerId] = userId;
+  const card = document.querySelector(`[data-wa="${answerId}"]`);
+  if (card) card.querySelectorAll('.wwi-pick').forEach(b => { const on = b.getAttribute('onclick').includes(`'${userId}'`); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const r = wwiActive(); if (!r) return;
+  const need = wwiAnswersOf(r.id).filter(a => wwiAuthorOf(a.id) !== STATE.activeUser), n = need.filter(a => WWI_STATE.picks[a.id]).length;
+  const c = document.getElementById('wwi-pickcount'); if (c) c.textContent = `${n}/${need.length} gekozen`;
+  const go = document.getElementById('wwi-go'); if (go) go.disabled = n < need.length;
+}
+function wwiSubmitGuesses(roundId){
+  const need = wwiAnswersOf(roundId).filter(a => wwiAuthorOf(a.id) !== STATE.activeUser);
+  const guesses = need.map(a => ({ answer_id: a.id, user_id: WWI_STATE.picks[a.id] }));
+  if (guesses.some(g => !g.user_id)) return;
+  wwiCall('wwi_submit_guesses', { p_round: roundId, p_guesses: guesses }, d => {
+    WWI_STATE.picks = {};
+    return d && d.total != null ? `<b>🕵️ ${d.correct} van ${d.total} juist!</b><span>${d.xp ? '+' + d.xp + ' XP' : 'Volgende keer beter.'}</span>` : '<b>🕵️ Gokken verstuurd</b>';
+  });
 }
 
 /* ---- ⚔️ ROYAL GAUNTLET x CHALLENGES (0054): fragments, the cap, the Lord rule, the forging ---- */
@@ -27225,7 +27443,8 @@ function renderNav(){
   try { loreNewCount = loreNewItems().length; } catch (e) { loreNewCount = 0; }
   mount.innerHTML = NAV_GROUPS.map((g, i) => {
     const seal = g.id === 'challenges' && quests > 0 ? `<span class="nav-seal" title="${quests} to claim">${quests}</span>` : '';
-    const dot = g.id === 'beerclub' && terracePending > 0 ? '<span class="nav-dot" title="Terrace: your vote is needed"></span>' : '';
+    const dot = g.id === 'beerclub' && terracePending > 0 ? '<span class="nav-dot" title="Terrace: your vote is needed"></span>'
+      : g.id === 'challenges' && wwiPendingCount() > 0 ? '<span class="nav-dot" title="Who Wrote It?: jij bent aan de beurt"></span>' : '';
     const post = g.pages.includes('room') && mailUnread() ? '<span class="nav-seal mail" title="Er zit post in je brievenbus">✉</span>' : '';
     const kroniek = g.id === 'lore' && loreNewCount > 0 ? `<span class="nav-seal new" title="${loreNewCount} nieuw in de Kroniek">${loreNewCount}</span>` : '';
     return `<div class="nav-hang nw${i + 1}"><span class="nav-rope l"></span><span class="nav-rope r"></span>
