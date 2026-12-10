@@ -6771,6 +6771,7 @@
   .ss-sparkle{ position: absolute; width: 8px; height: 8px; background: #ffd98a; border-radius: 50%; box-shadow: 0 0 10px 3px rgba(255,217,138,.8); animation: ss-tw 2.4s infinite ease-in-out; pointer-events: none; }
   @keyframes ss-tw{ 0%,100%{ opacity: .15; transform: scale(.6); } 50%{ opacity: 1; transform: scale(1.2); } }
   .ss-banner{ display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; margin: 0 0 12px; border: 3px solid #e8b84a; border-radius: 14px; background: linear-gradient(#7b1d2b, #4d1019); color: #fff3d6; cursor: pointer; text-align: left; font: inherit; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+  .ss-banner.todo{ animation: ss-pulse 2.2s ease-in-out infinite; } @keyframes ss-pulse{ 0%,100%{ box-shadow: 0 0 0 0 rgba(232,184,74,.0); } 50%{ box-shadow: 0 0 0 6px rgba(232,184,74,.35); } }
   .ss-banner b{ font-family: 'Baloo 2', sans-serif; display: block; } .ss-banner small{ opacity: .85; font-weight: 700; }
   /* kaartjes */
   .ss-cards{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0; perspective: 900px; }
@@ -6838,7 +6839,7 @@
   .ss-pkg .wp-snow, .hs-sspk .wp-snow{ background: radial-gradient(circle at 20% 30%, #fff 3px, transparent 4px) 0 0/28px 28px, #5d8cc4; } .ss-pkg .wp-stripe, .hs-sspk .wp-stripe{ background: repeating-linear-gradient(90deg, #fff 0 12px, #c93a4c 12px 24px); }
   .ss-pkg .rb-gold, .hs-sspk .rb-gold{ background: #e8b84a; } .ss-pkg .rb-red, .hs-sspk .rb-red{ background: #c93a4c; } .ss-pkg .rb-white, .hs-sspk .rb-white{ background: #fff; } .ss-pkg .rb-green, .hs-sspk .rb-green{ background: #2e8c4f; }
   .ss-sealing .ss-pkg{ animation: ss-drop 1.6s ease-in forwards; } @keyframes ss-drop{ 0%{ transform: scale(1); } 60%{ transform: scale(1.12) rotate(-3deg); } 100%{ transform: translateY(40px) scale(.8); opacity: .7; } }
-  @media (prefers-reduced-motion: reduce){ .ss-openbox .items span, .ss-sealing .ss-pkg{ animation: none; } }
+  @media (prefers-reduced-motion: reduce){ .ss-openbox .items span, .ss-sealing .ss-pkg, .ss-banner.todo{ animation: none; } }
   .ss-tabs{ display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .ss-tab{ padding: 8px 14px; border: 3px solid #2b2320; border-radius: 99px; background: #2b4a3b; color: #f6e7c3; font: 800 14px 'Baloo 2', sans-serif; cursor: pointer; }
   .ss-tab.on{ background: #e8b84a; color: #2b2320; } .ss-dot{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff5a5f; margin-left: 4px; box-shadow: 0 0 6px #ff5a5f; }
@@ -15185,8 +15186,14 @@ function ssCountdownHtml(){
 setInterval(() => { document.querySelectorAll('[data-ss-count]').forEach(el => { el.outerHTML = ssCountdownHtml(); }); }, 30000);
 
 /* ---- de announcement bij het openen van de app (sluitbaar, en altijd terug te vinden via de banner op het Quest Board) ---- */
-function ssAnnounceKind(){ return !ssOn() ? null : !ssDrawn() ? 'start' : (ssRevealed() && ssIncoming() === 'ready') ? 'reveal' : null; }
-function ssAnnounceKey(kind){ return 'ol_ss_' + kind + '_' + STATE.activeUser + '_' + (ssEvent() ? ssEvent().id : ''); }
+function ssAnnounceKind(){
+  if (!ssOn()) return null;
+  if (ssRevealed() && ssIncoming() === 'ready') return 'reveal';
+  if (!ssDrawn()) return 'start';
+  return !ssSealed() && !ssReadOnly() ? 'todo' : null;     // kaartje getrokken maar pakket nog niet klaar: elke dag een herinnering
+}
+const ssToday = () => { try { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' }); } catch (e){ return new Date().toISOString().slice(0, 10); } };
+function ssAnnounceKey(kind){ return 'ol_ss_' + kind + '_' + STATE.activeUser + '_' + (ssEvent() ? ssEvent().id : '') + '_' + ssToday(); }   // "later" geldt enkel voor vandaag: morgen komt hij terug zolang je niets deed
 function ssMaybeAnnounce(){
   const kind = ssAnnounceKind();
   if (!STATE.activeUser || !kind || SS_UI.announced === kind || document.getElementById('ss-ov')) return;
@@ -15202,10 +15209,12 @@ function ssShowAnnouncement(kind){
     ${Array.from({ length: 14 }, (_, i) => `<span class="ss-sparkle" style="left:${(i * 37) % 92 + 3}%;top:${(i * 53) % 80 + 4}%;animation-delay:${(i % 6) * .4}s"></span>`).join('')}
     <div class="ss-lights" aria-hidden="true"></div>
     <div class="art" aria-hidden="true">🎄</div>
-    ${kind === 'reveal' ? `<h1>Santa is aangekomen!</h1><p class="sub">Je kerstpakket wacht op je.</p>
+    ${kind === 'todo' ? `<h1>Je kerstpakket wacht op je</h1><p class="sub">Je bent de Secret Santa van <b>${escapeHtml((ssReceiver() || {}).displayName || '…')}</b>. Je pakket is ${((ssPkg() || {}).summary || {}).done || 0}/5 klaar en moet af zijn voor ${escapeHtml(ssWhen(ev.deadline_at))}.</p>
+    <button type="button" class="ss-btn red big" onclick="ssCloseAnnouncement(true,'todo')">🛠️ Verder met mijn pakket</button>
+    <div style="margin-top:14px"><button type="button" class="ss-btn ghost" onclick="ssCloseAnnouncement(false,'todo')">Later vandaag</button></div></div>` : kind === 'reveal' ? `<h1>Santa is aangekomen!</h1><p class="sub">Je kerstpakket wacht op je.</p>
     <button type="button" class="ss-btn red big" onclick="ssCloseAnnouncement(true,'reveal')">🎁 Open je pakket</button>
     <div style="margin-top:14px"><button type="button" class="ss-btn ghost" onclick="ssCloseAnnouncement(false,'reveal')">Later bekijken</button></div></div>` : `<h1>${escapeHtml(ev.name)} ${ev.year}</h1>
-    <p class="sub">De sneeuw valt, de haard knispert en in de werkplaats van de Kerstman is iets magisch gaande. Elk van jullie is stiekem de Secret Santa van iemand anders. Trek je kaartje, maak een persoonlijk kerstpakket en verras elkaar op kerstavond.</p>
+    <p class="sub">De sneeuw valt, de haard knispert en in de werkplaats van de Kerstman is iets magisch gaande. Elk van jullie is stiekem de Secret Santa van iemand anders. Trek je kaartje, maak een persoonlijk kerstpakket en verras elkaar vanaf 24 december.</p>
     <button type="button" class="ss-btn red big" onclick="ssCloseAnnouncement(true)">🎴 Trek je Secret Santa-kaartje</button>
     <div style="margin-top:14px"><button type="button" class="ss-btn ghost" onclick="ssCloseAnnouncement(false)">Later bekijken</button></div>
     <div style="margin-top:14px;font-size:13px;opacity:.8">Niet competitief · gewoon appreciatie, humor en een beetje magie</div>
@@ -15225,7 +15234,8 @@ function ssBannerHtml(){
   if (!ssOn()) return '';
   const ev = ssEvent(), u = ssReceiver(), sum = (ssPkg() || {}).summary;
   const sub = ssRevealed() && ssIncoming() === 'ready' ? 'Santa is aangekomen! Open je pakket' : !ssDrawn() ? 'Trek je kaartje en ontdek voor wie je Secret Santa bent' : `Jouw pakket voor ${u ? escapeHtml(u.displayName) : '…'}: ${sum ? sum.done : 0}/5 klaar`;
-  return `<button type="button" class="ss-banner" onclick="ssGo()"><span style="font-size:30px" aria-hidden="true">🎅</span><span><b>${escapeHtml(ev.name)} ${ev.year}</b><small>${sub} →</small></span></button>`;
+  const todo = !ssDrawn() || (ssRevealed() && ssIncoming() === 'ready') || (!ssSealed() && !ssReadOnly());
+  return `<button type="button" class="ss-banner ${todo ? 'todo' : ''}" onclick="ssGo()"><span style="font-size:30px" aria-hidden="true">🎅</span><span><b>${escapeHtml(ev.name)} ${ev.year}</b><small>${sub} →</small></span></button>`;
 }
 
 /* ---- de pagina ---- */
@@ -19558,7 +19568,7 @@ const MODULES = {
         </section>
       `;
 
-      return sceneSection + `<div class="hc">${challengesSection + latestSection}</div>`;
+      return ssBannerHtml() + sceneSection + `<div class="hc">${challengesSection + latestSection}</div>`;
     }
   },
 
