@@ -263,9 +263,10 @@ function lgHtml(cfg, room, win, winBox, boxes){
 }
 const HAARD_FIRE = [[26.8, 35.8, 46.5, 50.1], [25.8, 36.5, 47.8, 49.5], [25.5, 34.2, 48.7, 53.2]];
 const SOFAS = [[1, 'Fauteuil', 1], [2, 'Tweezitter', 5], [3, 'Corduroy', 10], [4, 'Wolkenzetel', 16], [5, 'Hoekbank', 20], [6, 'Wolkenbank', 26], [7, 'Saliegroene hoekbank', 30], [8, 'Kussenbank', 33], [9, 'Koraalbank', 38]];
-const FINDS = ['koffie1', 'koffie2', 'koffie3', 'vlag1'];                                       // things that only come out of quests
-const FIND_NAMES = { koffie1: 'Espressomachine', koffie2: 'Filterkoffiezet', koffie3: 'Volautomaat', vlag1: 'Rebellievlag' };
-const FIND_SIZE = { koffie1: 1.15, koffie2: 1.1, koffie3: 1.3, vlag1: 1.7 };
+const SANTA_THINGS = ['vaas1', 'vaas2', 'vaas3', 'bier1', 'bier2', 'bier3', 'sdecor1', 'sdecor2', 'sdecor3', 'slamp1', 'slamp2', 'slamp3', 'ssnow1', 'ssnow2', 'ssnow3'];             // 🎅 only out of a Secret Santa package (0133)
+const FINDS = ['koffie1', 'koffie2', 'koffie3', 'vlag1', ...SANTA_THINGS];                                       // things that only come out of quests
+const FIND_NAMES = { koffie1: 'Espressomachine', koffie2: 'Filterkoffiezet', koffie3: 'Volautomaat', vlag1: 'Rebellievlag', vaas1: 'Zomerboeket', vaas2: 'Herfstboeket', vaas3: 'Lenteboeket', bier1: 'Cornet Oaked Blond', bier2: 'Chimay Blauw', bier3: 'St. Bernardus Abt 12', sdecor1: 'Eucalyptuskaarsen', sdecor2: 'Bronzen sculptuur', sdecor3: 'Judaspenningen in vaas', slamp1: 'Gouden booglamp', slamp2: 'Houten tafellamp', slamp3: 'Varenlamp', ssnow1: 'Sneeuwbol: Proost!', ssnow2: 'Sneeuwbol: Gezellig thuis', ssnow3: 'Sneeuwbol: Armpje drukken' };
+const FIND_SIZE = { koffie1: 1.15, koffie2: 1.1, koffie3: 1.3, vlag1: 1.7, vaas1: 1, vaas2: 1, vaas3: .9, bier1: 1, bier2: 1.1, bier3: 1.05, sdecor1: 1.1, sdecor2: .9, sdecor3: .9, slamp1: .95, slamp2: .95, slamp3: .95, ssnow1: 1, ssnow2: 1, ssnow3: 1 };
 /* photos never come out of quests (0108): the calendar hands them out. Somebody who found one early sees it alone until the others have it too. */
 const hasPhoto = (uid, id) => adOwned(uid).includes(id) || (uid === me() && found(uid).has(id));
 const myPhotos = uid => AD_PHOTOS.filter(id => hasPhoto(uid, id));
@@ -572,7 +573,7 @@ function itemHtml(uid, home, room, it, i, o){
   const z = y => `z-index:${furnZ(room, y)};`, width = w => `width:${(w * it.s).toFixed(1)}%;`;
   if (it.id === 'boom'){
     if (!xmasActive()) return '';
-    return box('hs-furn hs-boom', width(TREE.w) + z(it.y), `<span class="hs-flip">${xtSvg(xtSaved(uid))}</span>${btn(treeBadge(uid))}`, tap(o, 'tree', 'Kerstboom'), 'Kerstboom');
+    return box('hs-furn hs-boom', width(TREE.w) + z(it.y), `<span class="hs-flip">${xtSvg(xtSaved(uid))}</span>${btn(treeBadge(uid))}${typeof ssRoomGifts === 'function' ? ssRoomGifts(uid, o) : ''}`, tap(o, 'tree', 'Kerstboom'), 'Kerstboom');
   }
   if (it.id === 'rug'){ const n = home.rooms[room].rug; return n && visibleRug(uid, n) ? box('hs-furn hs-rug', width(RUG_AT[room][1]) + 'z-index:4;', flip(img(ART('rug' + n), RUGS[n][1])), '', RUGS[n][1]) : ''; }
   if (it.id === 'sofa') return box('hs-furn', width(SOFA_W[home.sofa - 1]) + z(it.y), flip(img(sofaSrc(home.sofa), 'Zetel')), '', 'Zetel');
@@ -871,7 +872,8 @@ function catBody(home, room){
       + `<h5 class="hs-sub">🚩 Vlag</h5>` + tiles(thingTiles(flags, () => '🚩 zeldzaam, uit Rebellion'));
   }
   if (tab === 'anders') return help('Kaarsen, droogbloemen en wat je nog vindt: zet ze waar je wil, ook op een plank of een kast.') + tiles(furnTiles(DECO_TABS.anders))
-    + `<h5 class="hs-sub">☕ Koffiezets (uit quests)</h5>` + tiles(thingTiles(FINDS.filter(id => id.startsWith('koffie')), () => '🎁 uit quests'));
+    + `<h5 class="hs-sub">☕ Koffiezets (uit quests)</h5>` + tiles(thingTiles(FINDS.filter(id => id.startsWith('koffie')), () => '🎁 uit quests'))
+    + (SANTA_THINGS.some(id => found(uid).has(id)) ? `<h5 class="hs-sub">🎅 Van je Secret Santa</h5>` + tiles(thingTiles(SANTA_THINGS.filter(id => found(uid).has(id)), () => '')) : '');
   if (tab === 'advent'){
     const things = boxThings(uid, home);
     return help('Tik op iets om het te zetten en sleep het waar je wil.') + `<div class="hs-box">${things.map(ref => `<button type="button" class="hs-boxthing" ${act('add', ref)} title="${escapeHtml(thingName(ref))}" aria-label="${escapeHtml(thingName(ref))} plaatsen">${thingArt(ref, uid)}</button>`).join('') || `<span class="hs-empty">${adOwned(uid).length ? 'Alles staat ergens in huis.' : 'Open deurtjes in de adventskalender en je doos vult zich.'}</span>`}</div>`
@@ -1090,6 +1092,7 @@ function action(name, el){
   if (name === 'mail') return mine ? openMailbox() : toast('🔒 Post is privé');
   if (name === 'letter') return openGiftLetter();
   if (name === 'tree') return openXmasTree(uid);
+  if (name === 'ssgift') return typeof ssGiftClick === 'function' ? ssGiftClick() : undefined;
   if (name === 'wardrobe') return openRoomWardrobeModal(uid);
   if (name === 'desk') return openRoomDeskModal('title');
   if (name === 'progress') return openRoomProgressModal(uid);

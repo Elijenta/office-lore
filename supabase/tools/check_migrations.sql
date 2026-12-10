@@ -65,7 +65,12 @@ select * from (values
   (126, 'who-wrote-it', to_regclass('public.wwi_rounds') is not null and exists (select 1 from pg_proc where proname = 'wwi_submit_guesses')),
   (127, 'kerst-liedjes', exists (select 1 from pg_proc where proname = 'get_song_streak')),
   (128, 'neverending-story', to_regclass('public.ns_stories') is not null and exists (select 1 from pg_proc where proname = 'ns_write')),
-  (129, 'most-likely-to', to_regclass('public.mlt_statements') is not null and exists (select 1 from pg_proc where proname = 'submit_group_mostlikely'))
+  (129, 'most-likely-to', to_regclass('public.mlt_statements') is not null and exists (select 1 from pg_proc where proname = 'submit_group_mostlikely')),
+  (130, 'secret-santa', to_regclass('public.ss_events') is not null and exists (select 1 from pg_proc where proname = 'ss_draw_card')),
+  (131, 'secret-santa cadeaus', to_regclass('public.ss_gifts') is not null and exists (select 1 from pg_proc where proname = 'ss_seal_package')),
+  (132, 'secret-santa onthulling', to_regclass('public.ss_gift_grants') is not null and exists (select 1 from pg_proc where proname = 'ss_open_package')),
+  (133, 'secret-santa eerste cadeaus', exists (select 1 from public.house_items where id = 'vaas1') and exists (select 1 from public.ss_gifts where id = 'ss26_bier1')),
+  (134, 'secret-santa outfits', exists (select 1 from information_schema.columns where table_name = 'ss_gifts' and column_name = 'for_body') and exists (select 1 from public.character_outfit_sets where id = 'sm1'))
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)
