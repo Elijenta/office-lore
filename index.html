@@ -2287,6 +2287,8 @@
     box-shadow:inset 0 5px 14px rgba(0,0,0,.45),var(--shadow-pop-sm)}
   .taproom-nav.bar .taproom-nav-card{--hc:#e0a43a;position:relative;min-width:82px;max-width:96px;height:92px;padding:9px 6px 6px;gap:3px;justify-content:space-between;border:2.5px solid #1c120a;border-radius:24px 24px 9px 9px;box-shadow:0 4px 0 rgba(0,0,0,.4);color:#fff;
     background:linear-gradient(90deg,rgba(255,255,255,.3) 0 13%,transparent 13% 68%,rgba(0,0,0,.2) 68%),linear-gradient(var(--hc),var(--hc));transition:transform .18s,filter .18s}
+  .taproom-nav.bar .taproom-nav-card.tn-terrace.tn-terrace{--hc:#e8833a}
+  .taproom-nav.bar .taproom-nav-card .tn-dot{position:absolute;right:4px;top:4px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;display:grid;place-items:center;background:#c8423a;color:#fff;font:900 11px/1 var(--font-display,inherit);font-style:normal;border:2px solid #1c120a}
   .taproom-nav.bar .taproom-nav-card:nth-child(6n+2){--hc:#c8483c}
   .taproom-nav.bar .taproom-nav-card:nth-child(6n+3){--hc:#3f9a8f}
   .taproom-nav.bar .taproom-nav-card:nth-child(6n+4){--hc:#7a5bb0}
@@ -5675,6 +5677,20 @@
   .tpc-plaque small{display:block;font-weight:700;letter-spacing:0;opacity:.8}
   .tpc-plaque:hover{filter:brightness(1.08)}
   .tpc-plaque.pl-l{left:3.2cqw;bottom:14cqw}.tpc-plaque.pl-r{right:3.2cqw;bottom:14cqw}
+  /* the terrace door at the end of the back bar; the Abt Dynasty plaque makes room for it */
+  .tpc-plaque.pl-r{right:17.8cqw}
+  .tpc-door{position:absolute;z-index:1;right:3.2cqw;bottom:6cqw;width:13.5cqw;padding:0;border:0;background:none;cursor:pointer}
+  .tpc-door-frame{display:block;padding:.6cqw .6cqw 0;border:.45cqw solid var(--ink);border-bottom:0;border-radius:6.5cqw 6.5cqw 0 0;background:#d9b87a;box-shadow:.4cqw .5cqw 0 rgba(0,0,0,.4)}
+  .tpc-door-leaf{position:relative;display:block;height:18cqw;border-radius:5.8cqw 5.8cqw 0 0;border:.3cqw solid #2b2320;border-bottom:0;text-align:center;
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 .3cqw,transparent .3cqw 3cqw),linear-gradient(180deg,#a8743f,#7d5129);transform-origin:0 50%;transition:transform .35s ease,box-shadow .35s}
+  .tpc-door-win{display:grid;place-items:center;width:6.4cqw;height:6.4cqw;margin:2.2cqw auto 0;font-style:normal;font-size:3.6cqw;border-radius:50%;border:.35cqw solid #2b2320;background:linear-gradient(#bfe3ff,#fff4c4);box-shadow:inset 0 0 1cqw rgba(255,214,90,.9)}
+  .tpc-door-leaf b{display:block;margin:1.4cqw auto 0;width:84%;padding:.3cqw 0;font-family:var(--font-display,'Baloo 2',cursive);font-size:max(8px,1.9cqw);letter-spacing:.08em;line-height:1.1;color:#fff4dc;background:#2e7d46;border:.3cqw solid #2b2320;border-radius:.6cqw}
+  .tpc-door-knob{position:absolute;right:1.3cqw;top:12.6cqw;width:1.4cqw;height:1.4cqw;border-radius:50%;background:#ffd24a;border:.25cqw solid #2b2320}
+  .tpc-door:hover .tpc-door-leaf,.tpc-door:focus-visible .tpc-door-leaf{transform:perspective(50cqw) rotateY(-28deg);box-shadow:inset 0 0 0 .4cqw rgba(255,226,150,.55)}
+  .tpc-door:focus-visible{outline:3px solid #ffd24a;outline-offset:3px;border-radius:1cqw}
+  .tpc-door-dot{position:absolute;right:-1.2cqw;top:-1.8cqw;min-width:4.4cqw;height:4.4cqw;padding:0 .8cqw;border-radius:999px;display:grid;place-items:center;background:#c8423a;color:#fff;font-weight:900;font-size:max(10px,2.6cqw);border:.35cqw solid var(--ink);z-index:2}
+  .tpc-door.ping .tpc-door-win{animation:tpc-glow 1.6s ease-in-out infinite alternate}@keyframes tpc-glow{to{box-shadow:inset 0 0 1cqw rgba(255,214,90,.9),0 0 2.2cqw .9cqw rgba(255,214,90,.8)}}
+  @media (prefers-reduced-motion:reduce){.tpc-door-leaf{transition:none}.tpc-door.ping .tpc-door-win{animation:none}}
   .tpc-lordwrap{position:absolute;left:50%;bottom:-4cqw;width:34cqw;transform:translateX(-50%);z-index:2;cursor:pointer;background:none;border:0;padding:0;filter:drop-shadow(0 1cqw 1.4cqw rgba(0,0,0,.5))}
   .tpc-lordwrap svg{width:100%;height:auto;display:block}
   .tpc-lordempty{position:absolute;left:50%;bottom:6cqw;transform:translateX(-50%);z-index:2;font-size:20cqw;opacity:.35;filter:grayscale(1)}
@@ -20992,6 +21008,7 @@ function renderAbtLordThrone(){
 function renderTaproomNavHtml(){
   const items = [
     { view: 'taproom', label: 'Taproom', emoji: '🏠' },
+    { view: 'terrace', label: 'Terras', emoji: '☀️', page: 'terrace', cls: 'tn-terrace' },
     { view: 'sessions', label: 'Our Table', emoji: '🍻' },
     { view: 'database', label: 'Beer Fridge', emoji: '🍺' },
     { view: 'leaderboards', label: 'Abt Dynasty', emoji: '👑', scrollTarget: 'dynasty' },
@@ -21001,11 +21018,11 @@ function renderTaproomNavHtml(){
   return `
     <div class="taproom-nav bar" role="tablist" aria-label="Taproom">
       ${items.map(item => {
-        const isActive = BEER_STATE.view === item.view
+        const isActive = !item.page && BEER_STATE.view === item.view
           && (item.view === 'leaderboards' ? BEER_STATE.leaderboardsScrollTarget === (item.scrollTarget || null) : true);
         return `
-          <button type="button" role="tab" aria-selected="${isActive}" class="taproom-nav-card ${isActive ? 'active' : ''}" onclick="switchBeerTab('${item.view}'${item.scrollTarget ? `,'${item.scrollTarget}'` : ''})">
-            <span class="taproom-nav-emoji">${item.emoji}</span>
+          <button type="button" role="tab" aria-selected="${isActive}" class="taproom-nav-card ${item.cls || ''} ${isActive ? 'active' : ''}" onclick="${item.page ? `goToPage('${item.page}')` : `switchBeerTab('${item.view}'${item.scrollTarget ? `,'${item.scrollTarget}'` : ''})`}">
+            <span class="taproom-nav-emoji">${item.emoji}</span>${item.page === 'terrace' && getTerracePendingVoteCount() > 0 ? `<i class="tn-dot" title="Er wacht een stem op je">${getTerracePendingVoteCount()}</i>` : ''}
             <span>${item.label}</span>
           </button>
         `;
@@ -21811,6 +21828,16 @@ function taproomSceneBottle(b){
     <i class="cap"></i><i class="neck"></i><span class="body"><i class="lab" ${safe ? `style="--ph:url('${safe}')"` : ''}></i></span></button>`;
 }
 
+/* the little door at the end of the back bar: leads out to the terrace (the Terrace planner) */
+function taproomTerraceDoor(){
+  const pending = getTerracePendingVoteCount();
+  const next = getUpcomingTerraceEvents().find(e => e.status === 'confirmed');
+  const tip = pending > 0 ? `Naar het terras: ${pending} ${pending === 1 ? 'terrasje wacht' : 'terrasjes wachten'} op je stem` : next ? `Naar het terras: volgend terrasje ${formatTerraceShortDate(getTerracePrimaryOption(next)?.eventDate)}` : 'Naar het terras';
+  return `<button type="button" class="tpc-door ${pending > 0 ? 'ping' : ''}" onclick="goToPage('terrace')" aria-label="${escapeHtml(tip)}" title="${escapeHtml(tip)}">
+    <span class="tpc-door-frame"><span class="tpc-door-leaf"><i class="tpc-door-win">☀️</i><b>TERRAS</b><i class="tpc-door-knob"></i></span></span>
+    ${pending > 0 ? `<span class="tpc-door-dot">${pending}</span>` : ''}
+  </button>`;
+}
 function taproomSceneBackBar(){
   const rated = APP_DATA.beers.map(b => ({ b, avg: getBeerAverageScore(b.id) })).filter(r => r.avg !== null).sort((a, b) => b.avg - a.avg);
   const onTap = rated.slice(0, 4).map(r => r.b);
@@ -21838,7 +21865,8 @@ function taproomSceneBackBar(){
       ${bubble}
       ${lordHtml}
       <button type="button" class="tpc-plaque pl-l" onclick="switchBeerTab('database')">🍺 BEER FRIDGE<small>${APP_DATA.beers.length} bieren →</small></button>
-      <button type="button" class="tpc-plaque pl-r" onclick="switchBeerTab('leaderboards','dynasty')">👑 ABT DYNASTY<small>de hele geschiedenis →</small></button>
+      <button type="button" class="tpc-plaque pl-r" onclick="switchBeerTab('leaderboards','dynasty')">👑 ABT DYNASTY<small>geschiedenis →</small></button>
+      ${taproomTerraceDoor()}
     </div>` };
 }
 
