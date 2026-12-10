@@ -26650,6 +26650,7 @@ async function submitQuickAddTerraceLocation(optionIndex){
    and a short explanation. The card is not sent or stored: it shows up for every terrace that is over and that you have no review for.
    Once filled in, the review lives with that terrace in the memories, with the average, for everybody to read. */
 const TR_FIELDS = [['vibe', '✨', 'Sfeer en gezelligheid', false], ['beer', '🍺', 'De biertjes', true], ['food', '🍽️', 'Het eten', true]];
+const TR_SINCE = '2026-12-04'; // no cards for terraces/sessions before this day (the backlog from before the review feature stays quiet)
 const TR_DAYS = 30;       // a card stays in the mailbox for a month after the terrace; older terraces can still be reviewed from the memories
 const trFmt = n => n == null ? '–' : (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
 const terraceReviewsOf = id => (APP_DATA.terraceReviews || []).filter(r => r.terraceEventId === id);
@@ -26673,7 +26674,7 @@ const trSet = k => { try { return new Set(JSON.parse(localStorage.getItem(trKey(
 const trAdd = (k, id) => { const s = trSet(k); s.add(id); try { localStorage.setItem(trKey(k), JSON.stringify([...s])); } catch (e){} };
 function pendingTerraceReviews(){
   if (!STATE.activeUser) return [];
-  const skipped = trSet('Skip'), limit = new Date(Date.now() - TR_DAYS * 864e5).toISOString().slice(0, 10);
+  const skipped = trSet('Skip'), limit = [TR_SINCE, new Date(Date.now() - TR_DAYS * 864e5).toISOString().slice(0, 10)].sort().pop();
   return (APP_DATA.terraceEvents || []).filter(e => e.status === 'confirmed' && terraceIsOver(e) && getTerraceEventPrimaryDate(e) >= limit
     && terraceWhoWasThere(e).includes(STATE.activeUser) && !myTerraceReview(e.id) && !skipped.has(e.id))
     .sort((a, b) => getTerraceEventPrimaryDate(b).localeCompare(getTerraceEventPrimaryDate(a)));
@@ -26777,9 +26778,9 @@ function sessionReviewStats(id){
 }
 function pendingSessionReviews(){
   if (!STATE.activeUser) return [];
-  const skipped = trSet('Skip'), today = todayISO(), limit = new Date(Date.now() - TR_DAYS * 864e5).toISOString().slice(0, 10);
+  const skipped = trSet('Skip'), today = todayISO(), limit = [TR_SINCE, new Date(Date.now() - TR_DAYS * 864e5).toISOString().slice(0, 10)].sort().pop();
   return (APP_DATA.beerSessions || []).filter(s => s.participantIds.includes(STATE.activeUser) && s.date <= today
-    && String(s.createdAt || s.date).slice(0, 10) >= limit && !mySessionReview(s.id) && !skipped.has(s.id))
+    && s.date >= limit && !mySessionReview(s.id) && !skipped.has(s.id))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 function sessionTableNo(s){ return [...APP_DATA.beerSessions].sort((a, b) => a.date.localeCompare(b.date)).findIndex(x => x.id === s.id) + 1; }
