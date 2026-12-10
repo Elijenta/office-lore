@@ -321,7 +321,7 @@ grant execute on function public.wwi_submit_guesses(uuid, jsonb) to authenticate
 -- ---- de Group Challenge zelf ------------------------------------------------------------------------------------------
 alter table public.group_daily_rounds drop constraint if exists group_daily_rounds_kind_check;
 alter table public.group_daily_rounds add constraint group_daily_rounds_kind_check
-  check (kind in ('nickname', 'poetry', 'emoji', 'chaos', 'quiz', 'dilemma', 'whowrote'));
+  check (kind in ('nickname', 'poetry', 'emoji', 'chaos', 'quiz', 'dilemma', 'whowrote', 'mostlikely'));
 
 -- de opdracht van de dag (kopie van de versie uit 0119, met één extra tak: Who Wrote It?)
 create or replace function public._group_payload(d public.challenge_definitions, p_key text)

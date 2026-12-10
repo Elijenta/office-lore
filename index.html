@@ -2981,6 +2981,9 @@
   .gd-rank{ display:flex; align-items:center; gap: 8px; font-size: 14px; } .gd-rank small{ margin-left:auto; opacity:.7; font-weight: 800; }
   .gd-result{ background: linear-gradient(135deg, #eef1ff, #dfe6ff); }
   .gd-q{ margin: 10px 0; } .gd-q-text{ font-weight: 900; margin-bottom: 4px; }
+  .gd-mlt{ display:grid; gap: 10px; margin-top: 10px; } .gd-mlt-q{ padding: 8px 10px; border: 2px solid var(--ink, #2b2320); border-radius: 10px; background: rgba(255,255,255,.55); display:grid; gap:6px; }
+  .gd-mlt-p{ display:flex; flex-wrap:wrap; gap:6px; } .gd-mlt-b{ display:inline-flex; align-items:center; gap:5px; padding:4px 12px 4px 6px; border:2px solid #2b2320; border-radius:999px; background:#fff; font-weight:800; cursor:pointer; color:#2b2320 } .gd-mlt-b.on{ background:#ffd24a; transform:translateY(1px) }
+  .gd-mlt-r{ display:grid; grid-template-columns: minmax(150px, 1.5fr) 2fr 24px; align-items:center; gap:8px; font-weight:700; font-size:14px } .gd-mlt-r span{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap } .gd-mlt-r i{ display:block; height:10px; border:2px solid #2b2320; border-radius:99px; background:#fff; overflow:hidden } .gd-mlt-r i s{ display:block; height:100%; background:#d8a62a } .gd-mlt-r.top i s{ background:#2e8c4f } .gd-mlt-r em{ font-style:normal; text-align:right; font-weight:900 }
   .gd-dil{ display:grid; gap: 8px; margin-top: 10px; } .gd-dil-q{ padding: 8px; border: 2px solid var(--ink, #2b2320); border-radius: 12px; background: var(--card); color: var(--ink, #2b2320); }
   .gd-dil-q small{ font-weight: 600; opacity: .7; } .gd-dil-o{ display:flex; justify-content: space-between; align-items:center; gap: 8px; margin-top: 6px; padding: 6px 10px; border: 2px solid var(--ink, #2b2320); border-radius: 10px; background: #fff; }
   .gd-dil-o.me{ background: #ffe9a8; } .gd-dil-o small{ font-weight: 800; opacity: 1; text-align: right; }
@@ -6672,6 +6675,7 @@
   .wwi-board{padding:12px 14px;border:3px solid #2b2320;border-radius:14px;background:#fff7dc;box-shadow:0 5px 0 rgba(43,35,32,.25)}.wwi-board h4{margin:0 0 8px;font-family:var(--font-display);font-size:18px}
   .wwi-brow{display:flex;align-items:center;gap:8px;padding:3px 0;font-weight:800}.wwi-brow>span:last-child{margin-left:auto;font-size:13px;opacity:.75}
   .wwi-older{border:2px dashed rgba(43,35,32,.5);border-radius:12px;padding:10px 12px}.wwi-older summary{cursor:pointer;font-weight:800}.wwi-older .wwi-card{margin-top:12px}
+  .ns-page .ns-s{margin:0 0 10px;padding-left:34px;position:relative;font:600 17px/1.5 Caveat,'Comic Sans MS',cursive;font-size:21px}.ns-page .ns-n{position:absolute;left:0;top:3px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#2b2320;color:#ffe6a8;font:800 12px sans-serif}.ns-page em{font-style:normal;margin-left:6px;opacity:.85;font-size:13px;font-family:sans-serif;white-space:nowrap}
   .wwi-pill{padding:2px 10px;border-radius:999px;background:#c8423a;color:#fff;font-size:12px;font-weight:900}
   .wwi-err{margin:0;padding:8px 12px;border-radius:8px;background:#fde6e0;border:2px solid #a8321f;color:#7a1f10;font-weight:800}
   .wwi-refresh{cursor:pointer;border:0;background:none;text-decoration:underline;font:inherit;color:inherit;font-weight:800}
@@ -6821,6 +6825,7 @@ let APP_DATA = {
   terraceLocationRatings: [],
   terraceReviews: [],
   wwi: { ready: false, rounds: [], answers: [], authors: [], guesses: [], progress: [] },
+  ns: { ready: false, stories: [] },
   sessionReviews: [],
   poemComments: [],
   abtCosmeticItems: [],
@@ -6919,7 +6924,7 @@ async function loadAppData(){
     petSpeciesRes, petOutfitsRes, myPetsRes, myPetOutfitsRes,
     framesRes, myFramesRes, frameAssignRes, seasonalRes,
     wallNeonRes, wallFoundRes, wallCoasterRes, wallProgressRes, wallSettingsRes,
-    poemBgRes, myPoemBgRes, poemBgAssignRes, furnitureRes, myFurnitureRes, pubXpRes, sweepDoneRes, winterBeersRes, xmasPoemsRes, terraceReviewsRes, sessionReviewsRes, wwiRoundsRes, wwiAnswersRes, wwiAuthorsRes, wwiGuessesRes, wwiProgressRes
+    poemBgRes, myPoemBgRes, poemBgAssignRes, furnitureRes, myFurnitureRes, pubXpRes, sweepDoneRes, winterBeersRes, xmasPoemsRes, terraceReviewsRes, sessionReviewsRes, wwiRoundsRes, wwiAnswersRes, wwiAuthorsRes, wwiGuessesRes, wwiProgressRes, nsStateRes
   ] = await Promise.all([
     sb.from('profiles').select('*'),
     sb.from('nicknames').select('*'),
@@ -7012,6 +7017,7 @@ async function loadAppData(){
     sb.from('wwi_authors').select('*'),
     sb.from('wwi_guesses').select('*'),
     sb.rpc('wwi_progress'),
+    sb.rpc('ns_state'),                            // 0128: The Neverending Story (tolerant)
   ]);
 
   for (const res of [
@@ -7546,6 +7552,10 @@ async function loadAppData(){
       guesses: ((wwiGuessesRes && wwiGuessesRes.data) || []).map(g => ({ id: g.id, roundId: g.round_id, answerId: g.answer_id, guesserId: g.guesser_id, guessedUserId: g.guessed_user_id, correct: g.correct })),
       progress: (wwiProgressRes && !wwiProgressRes.error && Array.isArray(wwiProgressRes.data)) ? wwiProgressRes.data.map(x => ({ roundId: x.round_id, userId: x.user_id, stage: x.stage })) : [],
     } : { ready: false, rounds: [], answers: [], authors: [], guesses: [], progress: [] },
+    ns: (nsStateRes && !nsStateRes.error && nsStateRes.data && Array.isArray(nsStateRes.data.stories)) ? {
+      ready: true,
+      stories: nsStateRes.data.stories.map(x => ({ id: x.id, status: x.status, createdBy: x.created_by, createdAt: x.created_at, doneAt: x.done_at, turnStartedAt: x.turn_started_at, order: x.order || [], turn: x.turn || 0, written: x.written || [], myTurn: !!x.my_turn, previous: x.previous || null, mine: x.mine || null, sentences: x.sentences || null })),
+    } : { ready: false, stories: [] },
     terraceReviews: ((terraceReviewsRes && !terraceReviewsRes.error && terraceReviewsRes.data) || []).map(r => ({
       id: r.id, terraceEventId: r.terrace_event_id, userId: r.user_id, vibe: r.vibe_score, beer: r.beer_score, food: r.food_score, note: r.note || '', createdAt: r.created_at, updatedAt: r.updated_at,
     })),
@@ -7605,7 +7615,7 @@ const REALTIME_TABLES = [
   'nickname_battles', 'nickname_battle_votes',
   'poetry_prompts', 'daily_poetry_challenges',
   'terrace_locations', 'terrace_location_favorites', 'terrace_events', 'terrace_event_options',
-  'terrace_availability', 'terrace_location_votes', 'terrace_attendance', 'terrace_location_ratings', 'terrace_reviews', 'beer_session_reviews', 'wwi_rounds', 'wwi_answers', 'wwi_authors', 'wwi_guesses',
+  'terrace_availability', 'terrace_location_votes', 'terrace_attendance', 'terrace_location_ratings', 'terrace_reviews', 'beer_session_reviews', 'wwi_rounds', 'wwi_answers', 'wwi_authors', 'wwi_guesses', 'ns_stories',
   'poem_comments',
   'user_abt_cosmetics', 'abt_daily_rewards', 'abt_avatar_loadouts',
   'room_profiles',
@@ -14016,6 +14026,7 @@ const GROUP_KIND_META = {
   quiz:     { icon: '🧠', title: 'Daily Lore Quiz', cta: '🧠 Start the quiz', voting: false },
   dilemma:  { icon: '🤔', title: 'Would You Rather', cta: '🤔 Pick your side', voting: false },
   whowrote: { icon: '🕵️', title: 'Who Wrote It?', cta: '🕵️ Play the game', voting: false },
+  mostlikely: { icon: '🗳️', title: 'Most Likely To', cta: '', voting: false },
 };
 /* Would You Rather: who chose what, and who thinks alike (you only see it after you chose yourself) */
 function gdDilemmaResult(r){
@@ -14029,6 +14040,64 @@ function gdDilemmaResult(r){
     const same = qs.filter((_, i) => ((e.content || {}).picks || [])[i] === ((mineE.content || {}).picks || [])[i]).length;
     return `<span class="gd-person in">${names([e.user_id])}: ${same} of ${qs.length} the same</span>`; }).join('') : '';
   return `<div class="gd-dil">${rows}${alike ? `<div class="gd-people">${alike}</div>` : ''}</div>`;
+}
+/* 🗳️ Most Likely To (0129): five "who is most likely to ..." questions, everyone votes, the results show once everybody voted */
+const GDM = { picks: {}, busy: false, err: '' };
+function gdMltPlayers(r){ return (r.participants || []).map(p => findUser(p.user_id)).filter(Boolean); }
+function gdMltHtml(r){
+  const qs = r.questions || [], me = STATE.activeUser, entries = r.entries || [];
+  if (!qs.length) return '';
+  const people = gdMltPlayers(r), open = r.status === 'open' && Date.parse(r.ends_at) > Date.now();
+  const lead = (q, i) => `<b>${i + 1}. Wie is het meest waarschijnlijk om ${escapeHtml(q)}?</b>`;
+  if (!r.my_entry){
+    if (!open) return entries.length ? gdMltResults(r) : '<div class="ch-note">Je stemde niet mee deze keer.</div>';
+    const done = qs.every((_, i) => GDM.picks[i]);
+    return `<div class="gd-mlt">
+      <div class="gd-vote-head">🗳️ Stem bij elke vraag op een speler <small>(jezelf mag ook, de uitslag blijft geheim tot iedereen gestemd heeft)</small></div>
+      ${qs.map((q, i) => `<div class="gd-mlt-q">${lead(q, i)}
+        <div class="gd-mlt-p">${people.map(u => `<button type="button" class="gd-mlt-b ${GDM.picks[i] === u.id ? 'on' : ''}" onclick="gdMltPick(${i}, '${u.id}')">${avatarHtml(u, 24)} ${escapeHtml(u.displayName)}</button>`).join('')}</div></div>`).join('')}
+      ${GDM.err ? `<div class="ch-flash bad">${escapeHtml(GDM.err)}</div>` : ''}
+      <button type="button" class="btn btn-primary" ${!done || GDM.busy ? 'disabled' : ''} onclick="gdMltSubmit('${r.id}')">${GDM.busy ? 'Versturen…' : done ? '🗳️ Stemmen insturen' : `Nog ${qs.filter((_, i) => !GDM.picks[i]).length} te gaan`}</button>
+    </div>`;
+  }
+  if (!entries.length){
+    const total = (r.participants || []).length, voted = (r.participants || []).filter(p => p.entered).length;
+    return `<div class="gd-mlt"><div class="ch-note">🗳️ Jouw stemmen zijn binnen. De uitslag komt zodra iedereen gestemd heeft (${voted}/${total}).</div></div>`;
+  }
+  return gdMltResults(r);
+}
+function gdMltResults(r){
+  const qs = r.questions || [], entries = r.entries || [], me = STATE.activeUser;
+  const mine = ((entries.find(e => e.user_id === me) || {}).content || {}).votes || [];
+  const people = gdMltPlayers(r);
+  return `<div class="gd-mlt"><div class="gd-vote-head">🗳️ De uitslag</div>
+    ${qs.map((q, i) => {
+      const counts = people.map(u => ({ u, n: entries.filter(e => (((e.content || {}).votes || [])[i]) === u.id).length })).sort((a, b) => b.n - a.n);
+      const top = counts[0] && counts[0].n;
+      return `<div class="gd-mlt-q"><b>${i + 1}. Wie is het meest waarschijnlijk om ${escapeHtml(q)}?</b>
+        ${counts.map(c => `<div class="gd-mlt-r ${c.n && c.n === top ? 'top' : ''}"><span>${c.n && c.n === top ? '🏆 ' : ''}${avatarHtml(c.u, 22)} ${escapeHtml(c.u.displayName)}${mine[i] === c.u.id ? ' <small>(jouw stem)</small>' : ''}</span><i><s style="width:${entries.length ? Math.round(c.n / entries.length * 100) : 0}%"></s></i><em>${c.n}</em></div>`).join('')}</div>`;
+    }).join('')}
+    ${gdMltSummary(r, people, entries)}</div>`;
+}
+function gdMltSummary(r, people, entries){
+  const tally = people.map(u => ({ u, n: entries.reduce((sum, e) => sum + (((e.content || {}).votes || []).filter(v => v === u.id).length), 0) })).sort((a, b) => b.n - a.n);
+  if (!tally.length || !tally[0].n) return '';
+  return `<div class="ch-note">👑 Meeste stemmen vandaag: <b>${escapeHtml(tally[0].u.displayName)}</b> (${tally[0].n}${tally[1] && tally[1].n === tally[0].n ? ', samen met ' + escapeHtml(tally[1].u.displayName) : ''}).</div>`;
+}
+function gdMltPick(i, userId){ GDM.picks[i] = userId; GDM.err = ''; renderPage(); }
+async function gdMltSubmit(roundId){
+  const r = GROUP_STATE.data && GROUP_STATE.data.current;
+  if (!r || GDM.busy) return;
+  const votes = (r.questions || []).map((_, i) => GDM.picks[i]);
+  if (votes.some(v => !v)){ GDM.err = 'Stem eerst bij elke vraag.'; return renderPage(); }
+  GDM.busy = true; GDM.err = ''; renderPage();
+  const { error } = await sb.rpc('submit_group_mostlikely', { p_round_id: roundId, p_votes: votes });
+  GDM.busy = false;
+  if (error){ console.warn('submit_group_mostlikely failed (migration 0129 run?):', error.message); GDM.err = (error.message || 'Het lukte niet.').replace(/^.*?:\s*(?=[A-Z])/, ''); return renderPage(); }
+  GDM.picks = {};
+  await refreshAppData(); await loadGroupDaily();
+  showQuestToast('<b>🗳️ Gestemd!</b><span>De uitslag komt zodra iedereen gestemd heeft.</span>');
+  renderNav(); renderPage();
 }
 /* since 0110 the group Chaos round is always a decree (older rounds could still ask for a photo) */
 const groupMeta = r => r.kind === 'chaos' && (r.prompt || {}).sub === 'draw' ? { icon: '🎨', title: 'Draw Showdown', cta: '🎨 Start drawing', voting: true } : r.kind === 'chaos' && (r.prompt || {}).sub === 'decree' ? { icon: '👑', title: 'Decree Showdown', cta: '👑 Write your decree', voting: true } : GROUP_KIND_META[r.kind];
@@ -14108,7 +14177,7 @@ function renderGroupDailyCard(compact){
   const prompt = r.kind === 'quiz' ? 'The same 5 questions for everyone. Highest score wins; the fastest run breaks a tie.'
     : (r.prompt && r.prompt.text) || '';
   let action = '';
-  if (open && !mine){
+  if (open && !mine && r.kind !== 'mostlikely'){
     const resume = r.kind === 'quiz' && r.quiz_started_at;
     action = `<button type="button" class="btn btn-primary gd-go" onclick="${compact ? "STATE.activePage='challenges'; renderNav(); renderPage(); window.scrollTo({top:0});" : (r.kind === 'quiz' ? 'startGroupQuiz()' : r.kind === 'whowrote' ? "qbJump('qb-wwi')" : 'openGroupEntry()')}">${compact ? 'Open the challenge' : (resume ? '🧠 Resume the quiz' : meta.cta)}</button>`;
   } else if (mine){
@@ -14137,10 +14206,11 @@ function renderGroupDailyCard(compact){
       <div class="gd-title">${meta.icon} ${escapeHtml(a ? a.title : meta.title)}</div>
       <div class="gd-prompt">${escapeHtml(prompt)}</div>
       ${gdParticipants(r)}
-      <div class="gd-rewards"><div><small>Everyone who joins</small>${gdRewardLine(r.reward.participation)}</div>${['dilemma', 'whowrote'].includes(r.kind) ? '' : `<div><small>🏆 The winner</small>${gdRewardLine(r.reward.winner)}</div>`}</div>
+      <div class="gd-rewards"><div><small>Everyone who joins</small>${gdRewardLine(r.reward.participation)}</div>${['dilemma', 'whowrote', 'mostlikely'].includes(r.kind) ? '' : `<div><small>🏆 The winner</small>${gdRewardLine(r.reward.winner)}</div>`}</div>
       ${action}${claimBtn}
       ${flash ? (flash.error ? `<div class="ch-flash bad">${escapeHtml(flash.error)}</div>` : `<div class="ch-flash">🎉 ${escapeHtml(flash.text)}</div>`) : ''}
       ${vote}
+      ${r.kind === 'mostlikely' ? gdMltHtml(r) : ''}
       ${r.kind === 'dilemma' ? (mine ? gdDilemmaResult(r) : '<div class="ch-note">Pick your side to see how the others chose.</div>') : ''}
       ${!open && r.status === 'open' ? '<div class="ch-note">This challenge just ended. The result is coming…</div>' : ''}
     </section>`;
@@ -14161,14 +14231,14 @@ function renderGroupPrevious(){
   return `
     <section class="gd-card gd-result">
       <div class="gd-top"><span>${meta.icon} LAST CHALLENGE · ${escapeHtml(a ? a.title : meta.title)}</span></div>
-      <div class="gd-winner">${r.kind === 'dilemma' ? '🤔 Who thinks alike' : r.kind === 'whowrote' ? '🕵️ Everyone who guessed right earned XP' : names ? `🏆 ${names}` : '🤷 No winner'}</div>
+      <div class="gd-winner">${r.kind === 'dilemma' ? '🤔 Who thinks alike' : r.kind === 'whowrote' ? '🕵️ Everyone who guessed right earned XP' : r.kind === 'mostlikely' ? '🗳️ Who got the most votes' : names ? `🏆 ${names}` : '🤷 No winner'}</div>
       ${!names && r.no_winner_reason && r.kind !== 'dilemma' ? `<div class="ch-note">${escapeHtml(r.no_winner_reason)}</div>` : ''}
       ${won && !r.winner_claimed ? `<button type="button" class="btn btn-primary ch-claim" ${claiming ? 'disabled' : ''} onclick="claimGroupWinner('${r.id}')">${claiming ? 'Claiming…' : '👑 Claim your winner reward'}</button>` : ''}
       ${won && r.winner_claimed ? '<div class="gd-in">✓ Winner reward claimed</div>' : ''}
       ${claimParticipation ? `<button type="button" class="btn btn-secondary ch-claim" onclick="claimChallenge('${r.assignment_id}')">🎁 Claim participation reward</button>` : ''}
       ${flash ? (flash.error ? `<div class="ch-flash bad">${escapeHtml(flash.error)}</div>` : `<div class="ch-flash">🎉 ${escapeHtml(flash.text)}</div>`) : ''}
       ${r.kind === 'dilemma' ? gdDilemmaResult(r) : ''}
-      <div class="gd-ranking">${['dilemma', 'whowrote'].includes(r.kind) ? '' : (r.entries || []).map((e, i) => {
+      <div class="gd-ranking">${['dilemma', 'whowrote', 'mostlikely'].includes(r.kind) ? '' : (r.entries || []).map((e, i) => {
         const u = findUser(e.user_id);
         return `<div class="gd-entry ${e.winner ? 'winner' : ''}">
           <div class="gd-rank">${e.winner ? '👑' : i + 1}<b>${u ? escapeHtml(u.displayName) : '?'}</b>${r.kind === 'quiz' ? `<small>${e.score}/5 · ${(e.duration_ms / 1000).toFixed(1)}s</small>` : `<small>${e.votes} vote${e.votes === 1 ? '' : 's'}</small>`}</div>
@@ -14542,7 +14612,7 @@ function renderChallengesPage(){
   const toClaim = all.filter(iCanClaim).length;
 
   const chips = [
-    ['qb-today', '☀️', 'Today'], ['qb-group', '🌟', 'Group'], ['qb-weekly', '📅', 'Weekly'], ['qb-gquest', '🤝', 'Quest'],
+    ['qb-today', '☀️', 'Today'], ['qb-group', '🌟', 'Group'], ['qb-weekly', '📅', 'Weekly'], ['qb-gquest', '🤝', 'Quest'], ...(nsShow() ? [['qb-ns', '📖', 'Story']] : []),
     ...(showRebel ? [['qb-rebel', '⚔️', 'Rebellion']] : []),
   ];
   const nav = `<nav class="qb-nav" aria-label="Quest Board sections">
@@ -14597,6 +14667,11 @@ function renderChallengesPage(){
         ${qbSign('🤝', 'GROUP QUEST')}
         ${gweek.length ? renderGroupWeeklyPanel() : emptyState('No shared quest this week yet.')}
       </section>
+
+      ${nsShow() ? `<section id="qb-ns" class="qb-section">
+        ${qbSign('📖', 'THE NEVERENDING STORY', nsPendingCount() ? '<span class="wwi-pill">jij bent aan de beurt</span>' : '')}
+        ${renderNs()}
+      </section>` : ''}
 
       ${showRebel ? `<section id="qb-rebel" class="qb-section qb-rebel">
         ${qbSign('⚔️', 'REBELLION')}
@@ -14771,6 +14846,99 @@ function wwiSubmitGuesses(roundId){
     WWI_STATE.picks = {};
     return d && d.total != null ? `<b>🕵️ ${d.correct} van ${d.total} juist!</b><span>${d.xp ? '+' + d.xp + ' XP' : 'Volgende keer beter.'}</span>` : '<b>🕵️ Gokken verstuurd</b>';
   });
+}
+
+/* ---------- 📖 The Neverending Story (0128): a weekly group quest. One sentence each, you only see the one before yours ---------- */
+const NS_STATE = { text: '', busy: false, err: '' };
+const nsReady = () => !!(APP_DATA.ns && APP_DATA.ns.ready);
+const nsQuest = () => (typeof getGroupWeeklies === 'function' ? getGroupWeeklies() : []).find(a => a.definitionId === 'gw_neverending') || null;
+const nsStories = () => (APP_DATA.ns && APP_DATA.ns.stories) || [];
+const nsActive = () => nsStories().find(s => s.status === 'writing') || null;
+const nsDone = () => nsStories().filter(s => s.status === 'done');
+/* on the board in the weeks the quest is in the rotation, while a story is being written, and for a few days after a story was finished (so nobody misses the reveal) */
+const nsShow = () => nsReady() && (!!nsQuest() || !!nsActive() || nsDone().some(s => Date.now() - Date.parse(s.doneAt || s.createdAt) < 4 * 864e5));
+const nsPendingCount = () => (nsReady() && nsActive() && nsActive().myTurn) ? 1 : 0;
+function nsWho(userId){
+  const u = findUser(userId); if (!u) return '';
+  return `<span class="wwi-who">${avatarHtml(u, 24)}<b>${escapeHtml(u.displayName)}</b></span>`;
+}
+function nsOrderRow(s){
+  return `<div class="wwi-prog" aria-label="De volgorde">${s.order.map((id, i) => {
+    const u = findUser(id); if (!u) return '';
+    const wrote = s.written.includes(id), turn = s.status === 'writing' && s.order[s.turn] === id;
+    return `<span class="wwi-chipper ${wrote ? 'ok' : ''}" title="${escapeHtml(u.displayName)}: ${wrote ? 'heeft geschreven' : turn ? 'is aan de beurt' : 'wacht'}">${avatarHtml(u, 30)}<i>${wrote ? '✅' : turn ? '✍️' : '⏳'}</i><b>${i + 1}. ${escapeHtml(u.displayName)}</b></span>`;
+  }).join('')}</div>`;
+}
+function nsForm(label, placeholder, button, handler){
+  return `<label class="wwi-lab" for="ns-text">${label} <small>(tot 220 tekens)</small></label>
+    <textarea id="ns-text" class="wwi-text" maxlength="220" rows="3" placeholder="${placeholder}" oninput="NS_STATE.text=this.value;document.getElementById('ns-count').textContent=this.value.length">${escapeHtml(NS_STATE.text)}</textarea>
+    <div class="wwi-row"><span class="wwi-soft"><span id="ns-count">${NS_STATE.text.length}</span>/220</span>
+      <button type="button" class="wwi-btn" ${NS_STATE.busy ? 'disabled' : ''} onclick="${handler}">${button}</button></div>`;
+}
+function nsIdleHtml(){
+  const q = nsQuest();
+  const played = !!q && nsStories().some(s => s.status !== 'expired' && Date.parse(s.createdAt) >= Date.parse(q.startsAt));
+  if (played) return nsDone().length ? '' : `<div class="wwi-card"><h3>📖 The Neverending Story</h3><p class="wwi-soft">Het verhaal van deze week is al geschreven.</p></div>`;
+  return `<div class="wwi-card">
+    <h3>📖 The Neverending Story</h3>
+    <p>Dit is de groepsquest van deze week: samen schrijven jullie één verhaal. Wie begint schrijft de openingszin, daarna volgt iedereen om de beurt met één zin. Je ziet alleen de zin vlak voor de jouwe. Op het einde wordt het hele verhaal onthuld.</p>
+    ${nsForm('Jouw openingszin', 'Het was een stormachtige avond in het kantoor…', '✍️ Begin het verhaal', 'nsStart()')}
+  </div>`;
+}
+function nsWritingHtml(s){
+  const waitingFor = s.order[s.turn];
+  const head = `<small>📖 Verhaal van ${formatTerraceShortDate((s.createdAt || '').slice(0, 10))}</small>`;
+  if (s.myTurn) return `<div class="wwi-card">
+    <div class="wwi-note"><span class="wwi-pin"></span>${head.replace('Verhaal van', 'De vorige zin, uit het verhaal van')}<h3>“${escapeHtml(s.previous || '…')}”</h3></div>
+    ${nsOrderRow(s)}
+    ${nsForm('Wat gebeurt er daarna?', 'Schrijf jouw zin. Je kan er alles van maken.', '✍️ Zin toevoegen', `nsWrite('${s.id}')`)}
+  </div>`;
+  return `<div class="wwi-card">
+    ${nsOrderRow(s)}
+    ${s.mine ? `<div class="wwi-mine"><small>Jouw zin (de rest van het verhaal blijft geheim)</small><p>${escapeHtml(s.mine)}</p></div>` : ''}
+    <p class="wwi-soft">${findUser(waitingFor) ? `${escapeHtml(findUser(waitingFor).displayName)} is aan de beurt.` : 'Wachten op de volgende schrijver.'} Je krijgt een bolletje bij Quests als jij weer moet.</p>
+  </div>`;
+}
+function nsStoryHtml(s, open){
+  const body = (s.sentences || []).map((x, i) => `<p class="ns-s"><span class="ns-n">${i + 1}</span>${escapeHtml(x.body)} <em>${nsWho(x.user_id)}</em></p>`).join('');
+  return `<div class="wwi-card ns-page">
+    <h3>📖 Het verhaal van ${formatTerraceShortDate((s.createdAt || '').slice(0, 10))}</h3>
+    ${body}
+    <p class="wwi-soft">${(s.sentences || []).length} zinnen, geschreven door ${s.order.length} spelers.</p>
+  </div>`;
+}
+function renderNs(){
+  if (!nsReady()) return '';
+  const act = nsActive(), done = nsDone();
+  return `<div class="wwi">
+    ${act ? nsWritingHtml(act) : nsQuest() ? nsIdleHtml() : ''}
+    ${NS_STATE.err ? `<p class="wwi-err" role="alert">${escapeHtml(NS_STATE.err)}</p>` : ''}
+    ${done.length ? nsStoryHtml(done[0]) : ''}
+    ${done.length > 1 ? `<details class="wwi-older"><summary>Eerdere verhalen (${done.length - 1})</summary>${done.slice(1).map(x => nsStoryHtml(x)).join('')}</details>` : ''}
+    <p class="qb-foot">De quest is klaar als iedereen een zin schreef. <button type="button" class="wwi-refresh" onclick="nsRefresh()">↻ verversen</button></p>
+  </div>`;
+}
+async function nsRefresh(){ await refreshAppData(); renderNav(); renderPage(); }
+async function nsCall(name, args, okMsg){
+  if (NS_STATE.busy) return;
+  NS_STATE.busy = true; NS_STATE.err = ''; renderPage();
+  const { data, error } = await sb.rpc(name, args);
+  NS_STATE.busy = false;
+  if (error){ console.warn(name + ' failed (migration 0128 run?):', error.message); NS_STATE.err = (error.message || 'Het lukte niet.').replace(/^.*?:\s*(?=[A-Z])/, ''); renderPage(); return; }
+  NS_STATE.text = '';
+  await refreshAppData();
+  showQuestToast(okMsg);
+  renderNav(); renderPage();
+}
+function nsStart(){
+  const body = (NS_STATE.text || '').trim();
+  if (body.length < 3){ NS_STATE.err = 'Schrijf eerst een openingszin.'; return renderPage(); }
+  nsCall('ns_start', { p_body: body }, '<b>📖 Het verhaal is begonnen!</b><span>De volgende schrijver ziet jouw zin.</span>');
+}
+function nsWrite(storyId){
+  const body = (NS_STATE.text || '').trim();
+  if (body.length < 3){ NS_STATE.err = 'Schrijf eerst een zin.'; return renderPage(); }
+  nsCall('ns_write', { p_story: storyId, p_body: body }, '<b>✍️ Zin toegevoegd!</b><span>Het verhaal wordt doorgegeven.</span>');
 }
 
 /* ---- ⚔️ ROYAL GAUNTLET x CHALLENGES (0054): fragments, the cap, the Lord rule, the forging ---- */
@@ -27634,7 +27802,7 @@ function renderNav(){
   mount.innerHTML = NAV_GROUPS.map((g, i) => {
     const seal = g.id === 'challenges' && quests > 0 ? `<span class="nav-seal" title="${quests} to claim">${quests}</span>` : '';
     const dot = g.id === 'beerclub' && terracePending > 0 ? '<span class="nav-dot" title="Terrace: your vote is needed"></span>'
-      : g.id === 'challenges' && wwiPendingCount() > 0 ? '<span class="nav-dot" title="Who Wrote It?: jij bent aan de beurt"></span>' : '';
+      : g.id === 'challenges' && (wwiPendingCount() > 0 || nsPendingCount() > 0) ? '<span class="nav-dot" title="Quests: jij bent aan de beurt"></span>' : '';
     const post = g.pages.includes('room') && mailUnread() ? '<span class="nav-seal mail" title="Er zit post in je brievenbus">✉</span>' : '';
     const kroniek = g.id === 'lore' && loreNewCount > 0 ? `<span class="nav-seal new" title="${loreNewCount} nieuw in de Kroniek">${loreNewCount}</span>` : '';
     return `<div class="nav-hang nw${i + 1}"><span class="nav-rope l"></span><span class="nav-rope r"></span>

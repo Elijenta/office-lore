@@ -63,7 +63,9 @@ select * from (values
   (124, 'terras-reviews', to_regclass('public.terrace_reviews') is not null),
   (125, 'taproom-reviews', to_regclass('public.beer_session_reviews') is not null),
   (126, 'who-wrote-it', to_regclass('public.wwi_rounds') is not null and exists (select 1 from pg_proc where proname = 'wwi_submit_guesses')),
-  (127, 'kerst-liedjes', exists (select 1 from pg_proc where proname = 'get_song_streak'))
+  (127, 'kerst-liedjes', exists (select 1 from pg_proc where proname = 'get_song_streak')),
+  (128, 'neverending-story', to_regclass('public.ns_stories') is not null and exists (select 1 from pg_proc where proname = 'ns_write')),
+  (129, 'most-likely-to', to_regclass('public.mlt_statements') is not null and exists (select 1 from pg_proc where proname = 'submit_group_mostlikely'))
 ) as t(migration, wat, toegepast) order by migration;
 -- (de outfit-sets 67 t/m 74 zie je met:  select id, name from public.character_outfit_sets order by sort_order;
 --  verwacht: be1, be2, lk1, bt1, ch1, cp1, pt1, qz1, rb1, lg1, lg2)
