@@ -1,20 +1,25 @@
 -- =================================================================
--- 0126 — 🕵️ Who Wrote It?  een groepsspel op het Quest Board
+-- 0126 — 🕵️ Who Wrote It?  een 🌟 group challenge (dagelijks, uit dezelfde pot als Nickname of the Day en Would You Rather)
 --
--- Elke dag kan iemand een ronde starten. De app trekt een grappige vraag. Daarna:
---   1. ANTWOORDEN  iedereen stuurt anoniem een antwoord in (niemand ziet van wie, ook niet na het insturen)
+-- Op de dagen dat Who Wrote It? als Group Challenge getrokken wordt, staat het spel onder het kaartje van de dag. Iedereen speelt mee:
+--   1. ANTWOORDEN  iemand trekt de vraag, iedereen stuurt anoniem een antwoord in (niemand ziet van wie, ook niet na het insturen)
 --   2. RADEN       zodra iedereen geantwoord heeft (of een deelnemer het raden start) raadt iedereen wie welk antwoord schreef
 --                  (je raadt enkel de antwoorden van de anderen, je eigen antwoord ken je)
 --   3. KLAAR       wanneer iedereen geraden heeft staan alle schrijvers en gokken open
+-- Meedoen = antwoorden: dat telt als deelname aan de Group Challenge (de gewone deelnamebeloning, zoals bij Would You Rather; er is geen winnaar).
 -- XP: 10 per juiste gok (Lore-XP, in de XP-lijst zichtbaar als 'Who Wrote It?').
 --
 -- De server beslist alles: wie de schrijver is zit in een aparte tabel (wwi_authors) die je pas kan lezen nadat je zelf geraden hebt
 -- (of als het antwoord van jou is, of als de ronde klaar is). Antwoorden en gokken schrijf je enkel via de functies onderaan.
 --
--- Regels: maximaal één actieve ronde tegelijk, maximaal één nieuwe ronde per dag (Brusselse tijd).
+-- Regels: een ronde starten kan enkel op een dag dat de Group Challenge Who Wrote It? is, één ronde per challenge (een vervallen ronde telt niet mee),
+-- en maximaal één actieve ronde tegelijk. Je antwoord telt als deelname zolang de challenge van die dag loopt.
 -- Een ronde zonder 3 antwoorden na 48 uur vervalt; met minstens 3 antwoorden gaat ze dan vanzelf over naar het raden; het raden sluit na 72 uur.
 --
--- Vereist 0015 (is_app_member / app_memberships) en 0003 (xp_cleanup_by_source). Additief + idempotent: mag opnieuw gedraaid worden.
+-- Vereist 0015 (is_app_member / app_memberships), 0003 (xp_cleanup_by_source) en 0051 + 0112 + 0119 (Group Challenge).
+-- Raakt twee bestaande functies van de Group Challenge aan (_group_payload en _finalize_group_round): die staan hieronder, met één extra tak voor Who Wrote It?.
+-- Additief + idempotent: mag opnieuw gedraaid worden (ook als je een eerdere versie van dit bestand al uitvoerde).
+-- Draai je later 0112 of 0119 opnieuw, voer dit bestand dan ook weer uit.
 -- =================================================================
 
 -- ---- de vragen ------------------------------------------------------------------------------------------------
@@ -76,9 +81,10 @@ create table if not exists public.wwi_rounds (
   guessing_at timestamptz,
   done_at timestamptz
 );
+alter table public.wwi_rounds add column if not exists group_round_id uuid references public.group_daily_rounds(id) on delete set null;
 -- nooit twee actieve rondes tegelijk (de laatste verdedigingslinie naast de controle in wwi_start_round)
 create unique index if not exists wwi_one_active on public.wwi_rounds ((true)) where status in ('answering', 'guessing');
-create unique index if not exists wwi_one_per_day on public.wwi_rounds (day) where status <> 'expired';
+drop index if exists public.wwi_one_per_day;   -- een eerdere versie liet één ronde per dag toe; nu is het één per quest-week
 
 -- het antwoord zelf (zonder schrijver) ...
 create table if not exists public.wwi_answers (
@@ -181,32 +187,36 @@ $$ language plpgsql security definer set search_path = public;
 
 create or replace function public.wwi_start_round()
 returns uuid as $$
-declare v_q text; v_id uuid;
+declare v_q text; v_id uuid; g public.group_daily_rounds;
 begin
   if not public.is_app_member('officelore') then raise exception 'Access denied'; end if;
   perform public.wwi_tidy();
   if exists (select 1 from public.wwi_rounds where status in ('answering', 'guessing')) then
     raise exception 'Er loopt al een ronde. Maak die eerst af.';
   end if;
-  if exists (select 1 from public.wwi_rounds where day = (now() at time zone 'Europe/Brussels')::date and status <> 'expired') then
-    raise exception 'Vandaag was er al een ronde. Morgen is er weer een nieuwe vraag.';
+  select * into g from public.group_daily_rounds
+   where kind = 'whowrote' and status = 'open' and starts_at <= now() and ends_at > now()
+   order by starts_at desc limit 1;
+  if g.id is null then raise exception 'Who Wrote It? is vandaag niet de Group Challenge.'; end if;
+  if exists (select 1 from public.wwi_rounds where group_round_id = g.id and status <> 'expired') then
+    raise exception 'Vandaag is de ronde al gespeeld.';
   end if;
   select text into v_q from public.wwi_questions
    where text not in (select question from public.wwi_rounds) order by random() limit 1;
   if v_q is null then select text into v_q from public.wwi_questions order by random() limit 1; end if;
   if v_q is null then raise exception 'Er zijn geen vragen.'; end if;
-  insert into public.wwi_rounds (question, created_by) values (v_q, auth.uid()) returning id into v_id;
+  insert into public.wwi_rounds (question, created_by, group_round_id) values (v_q, auth.uid(), g.id) returning id into v_id;
   return v_id;
 end;
 $$ language plpgsql security definer set search_path = public;
 
 create or replace function public.wwi_submit_answer(p_round uuid, p_body text)
 returns void as $$
-declare v_body text := btrim(coalesce(p_body, '')); v_status text; v_aid uuid;
+declare v_body text := btrim(coalesce(p_body, '')); v_status text; v_aid uuid; v_gr uuid; g public.group_daily_rounds;
 begin
   if not public.is_app_member('officelore') then raise exception 'Access denied'; end if;
   perform public.wwi_tidy();
-  select status into v_status from public.wwi_rounds where id = p_round for update;
+  select status, group_round_id into v_status, v_gr from public.wwi_rounds where id = p_round for update;
   if v_status is null then raise exception 'Onbekende ronde'; end if;
   if v_status <> 'answering' then raise exception 'Je kan niet meer antwoorden in deze ronde.'; end if;
   if char_length(v_body) < 2 then raise exception 'Schrijf iets (minstens 2 tekens).'; end if;
@@ -214,6 +224,15 @@ begin
   if exists (select 1 from public.wwi_authors where round_id = p_round and user_id = auth.uid()) then raise exception 'Je hebt al geantwoord.'; end if;
   insert into public.wwi_answers (round_id, body) values (p_round, v_body) returning id into v_aid;
   insert into public.wwi_authors (answer_id, round_id, user_id) values (v_aid, p_round, auth.uid());
+  -- je antwoord telt als deelname aan de Group Challenge van de dag (zolang die nog loopt)
+  if v_gr is not null then
+    select * into g from public.group_daily_rounds where id = v_gr for update;
+    if g.id is not null and g.status = 'open' and g.ends_at > now()
+       and not exists (select 1 from public.group_daily_entries where round_id = g.id and user_id = auth.uid()) then
+      insert into public.group_daily_entries (round_id, user_id, content) values (g.id, auth.uid(), '{}'::jsonb);
+      perform public._group_participated(g.id, auth.uid());
+    end if;
+  end if;
   -- iedereen heeft geantwoord: door naar het raden
   if (select count(*) from public.wwi_answers where round_id = p_round) >= public._wwi_member_count() then
     update public.wwi_rounds set status = 'guessing', guessing_at = now() where id = p_round;
@@ -298,6 +317,111 @@ grant execute on function public.wwi_start_round() to authenticated;
 grant execute on function public.wwi_submit_answer(uuid, text) to authenticated;
 grant execute on function public.wwi_start_guessing(uuid) to authenticated;
 grant execute on function public.wwi_submit_guesses(uuid, jsonb) to authenticated;
+
+-- ---- de Group Challenge zelf ------------------------------------------------------------------------------------------
+alter table public.group_daily_rounds drop constraint if exists group_daily_rounds_kind_check;
+alter table public.group_daily_rounds add constraint group_daily_rounds_kind_check
+  check (kind in ('nickname', 'poetry', 'emoji', 'chaos', 'quiz', 'dilemma', 'whowrote'));
+
+-- de opdracht van de dag (kopie van de versie uit 0119, met één extra tak: Who Wrote It?)
+create or replace function public._group_payload(d public.challenge_definitions, p_key text)
+returns jsonb as $$
+declare
+  v_kind text := split_part(d.completion, ':', 2);
+  v_row jsonb;
+  v_cfg jsonb := public._challenge_config('group_daily_rewards', '{}'::jsonb);
+begin
+  if v_kind = 'nickname' then
+    -- 0119: a person who is already on the Nickname Wall; everybody invents a NEW nickname for them
+    select jsonb_build_object('person', q.person, 'text', 'Invent a NEW nickname for ' || q.person || '. Already on the Wall: ' || array_to_string(q.nicks[1:6], ', '))
+      into v_row
+      from (select n.person_real_name as person, array_agg(n.nickname order by n.created_at) as nicks
+              from public.nicknames n where n.status = 'Actief' group by n.person_real_name
+              order by md5(n.person_real_name || p_key) limit 1) q;
+    if v_row is null then
+      select jsonb_build_object('text', 'Invent a nickname for: ' || p.text) into v_row
+        from public.chaos_prompts p where p.kind = 'group_nickname' and p.is_active order by md5(p.id::text || p_key) limit 1;
+    end if;
+  elsif v_kind = 'poetry' then
+    select jsonb_build_object('text', pp.prompt_text) into v_row
+      from public.poetry_prompts pp where pp.is_active and pp.is_daily_eligible order by md5(pp.id::text || p_key) limit 1;
+  elsif v_kind = 'emoji' then
+    select jsonb_build_object('nickname_id', n.id, 'text', n.nickname) into v_row
+      from public.nicknames n where n.status = 'Actief' order by md5(n.id::text || p_key) limit 1;
+  elsif v_kind = 'dilemma' then
+    v_row := jsonb_build_object('text', 'Three dilemmas. Pick one each, then see who thinks alike.');
+  elsif v_kind = 'whowrote' then
+    v_row := jsonb_build_object('text', 'Everyone answers the same funny question anonymously. Then everyone guesses who wrote which answer: 10 XP for every right guess.');
+  elsif v_kind = 'chaos' and d.prompt_kind = 'draw' then
+    select jsonb_build_object('text', 'Draw this nickname: ' || n.nickname, 'sub', 'draw') into v_row
+      from public.nicknames n where n.status = 'Actief' order by md5(n.id::text || p_key) limit 1;
+  elsif v_kind = 'chaos' then
+    select jsonb_build_object('text', p.text, 'sub', 'decree') into v_row
+      from public.chaos_prompts p where p.kind = 'decree_topic' and p.is_active
+      order by md5(p.id::text || p_key) limit 1;
+  end if;
+  return coalesce(v_row, '{}'::jsonb) || jsonb_build_object(
+    'winner', case when v_kind in ('dilemma', 'whowrote') then '[]'::jsonb else coalesce(v_cfg->'winner', '[]'::jsonb) end,
+    'min_participants', coalesce((v_cfg->>'min_participants')::int, 2));
+end;
+$$ language plpgsql stable security definer set search_path = public;
+
+-- het einde van de dag (kopie van de versie uit 0112, met één extra tak: bij Who Wrote It? valt er niets te winnen)
+create or replace function public._finalize_group_round(p_round uuid)
+returns void as $$
+declare
+  r public.group_daily_rounds;
+  v_top int; v_top_ms int;
+begin
+  select * into r from public.group_daily_rounds where id = p_round for update;
+  if r.id is null or r.status <> 'open' or r.ends_at > now() then return; end if;
+
+  if r.entry_count < r.min_participants then
+    update public.group_daily_rounds set status = 'finalized', finalized_at = now(), updated_at = now(),
+      no_winner_reason = 'Not enough entries: at least ' || r.min_participants || ' are needed for a winner.' where id = r.id;
+    return;
+  end if;
+
+  if r.kind in ('dilemma', 'whowrote') then
+    update public.group_daily_rounds set status = 'finalized', finalized_at = now(), updated_at = now(),
+      no_winner_reason = case when r.kind = 'whowrote' then 'Nothing to win here: the XP came from every right guess.' else 'Nothing to win here: this one is about who thinks alike.' end where id = r.id;
+    return;
+  end if;
+
+  if r.kind = 'quiz' then
+    select max(e.score) into v_top from public.group_daily_entries e where e.round_id = r.id;
+    if coalesce(v_top, 0) <= 0 then
+      update public.group_daily_rounds set status = 'finalized', finalized_at = now(), updated_at = now(), no_winner_reason = 'Nobody scored a point.' where id = r.id;
+      return;
+    end if;
+    select min(e.duration_ms) into v_top_ms from public.group_daily_entries e where e.round_id = r.id and e.score = v_top;
+    insert into public.group_daily_winners (round_id, user_id, entry_id)
+      select r.id, e.user_id, e.id from public.group_daily_entries e where e.round_id = r.id and e.score = v_top and e.duration_ms = v_top_ms;
+  else
+    select max(c) into v_top from (select count(*) as c from public.group_daily_votes v where v.round_id = r.id group by v.entry_id) q;
+    if coalesce(v_top, 0) < 1 then
+      update public.group_daily_rounds set status = 'finalized', finalized_at = now(), updated_at = now(), no_winner_reason = 'Nobody voted.' where id = r.id;
+      return;
+    end if;
+    insert into public.group_daily_winners (round_id, user_id, entry_id)
+      select r.id, e.user_id, e.id from public.group_daily_entries e
+      where e.round_id = r.id and (select count(*) from public.group_daily_votes v where v.entry_id = e.id) = v_top;
+  end if;
+  update public.group_daily_rounds set status = 'finalized', finalized_at = now(), updated_at = now() where id = r.id;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+-- de Group Challenge in de dagelijkse pot (pick_weight 2: net als Would You Rather een dubbele kans)
+insert into public.challenge_definitions
+  (id, type, category, title, description, difficulty, event_type, target, requirements, reward_from_difficulty, completion, icon, requires, audience, pick_weight) values
+  ('gd_whowrote', 'group_daily', 'social', 'Who Wrote It?', 'Everyone answers the same funny question anonymously. Then everyone guesses who wrote which answer.', 'normal', 'group_entry', 1, '{}', false, 'group:whowrote', '🕵️', null, 'everyone', 2)
+on conflict (id) do update set
+  title = excluded.title, description = excluded.description, event_type = excluded.event_type, completion = excluded.completion,
+  icon = excluded.icon, requires = excluded.requires, is_active = true;
+
+-- een eerdere versie van dit bestand maakte er een weekly group quest van: die is weg
+update public.challenge_definitions set is_active = false where id = 'gw_whowrote';
+update public.challenge_assignments set status = 'expired' where definition_id = 'gw_whowrote' and status = 'active' and progress = 0;
 
 -- realtime: een nieuw antwoord of een afgesloten ronde verschijnt meteen bij de anderen
 do $$ declare t text; begin

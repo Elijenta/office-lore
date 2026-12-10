@@ -5134,6 +5134,15 @@
     .xt-save{justify-content:center}.xt-msg{text-align:center}.xt-msg:empty{display:none}
     .xt-contest{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.xt-contest>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border:3px solid #2b2320;border-radius:14px;background:#fff7dc;color:#3a2713}.xt-contest>div.win{background:linear-gradient(180deg,#fff0a8,#ffd24a)}
     .xt-contest .mini{display:block;width:78px;height:101px;cursor:pointer;border-radius:10px;background:#1b2656}.xt-contest b{font:400 15px Chewy,cursive}.xt-contest em{font:700 12px Fredoka,sans-serif;font-style:normal}.xt-contest small{font:600 11px Fredoka,sans-serif;opacity:.75}.xt-contest small.given{opacity:1;color:#2e7d46}
+    .sg-wrap .sg-stage{min-height:300px;display:grid;align-content:center;gap:10px;text-align:center;padding:12px;border:3px solid #2b2320;border-radius:16px;background:linear-gradient(#fff7dc,#f6e3b1)}
+    .sg-stage[hidden]{display:none}
+    .sg-clue{font-size:54px;line-height:1.1;letter-spacing:.04em}.sg-desc{margin:0;font:600 17px Fredoka,sans-serif}
+    .sg-opts{display:grid;gap:8px;grid-template-columns:1fr 1fr}.sg-opts button{padding:10px 8px;border:3px solid #2b2320;border-radius:12px;background:#fff;font:700 15px Fredoka,sans-serif;cursor:pointer;color:#2b2320;min-height:56px}
+    .sg-opts button.good{background:#cdeccf;border-color:#1f7a3d}.sg-opts button.bad{background:#f7c9c4;border-color:#b3202c}.sg-opts button:disabled{cursor:default}
+    .sg-tipbox{display:inline-block;padding:4px 12px;border:2px dashed #2b2320;border-radius:99px;background:#fff;font:600 14px Fredoka,sans-serif}
+    .sg-next{min-height:60px}.sg-next p{margin:0 0 6px}.sg-intro .r,.sg-card .r{font:600 14px Fredoka,sans-serif;opacity:.85;margin:6px 0}.sg-streak{font:700 15px Fredoka,sans-serif;margin:6px 0}
+    .sg-card{margin-top:10px;text-align:center;background:#fff7dc;border:3px solid #2b2320;border-radius:16px;padding:12px 14px;box-shadow:0 5px 0 rgba(43,35,32,.35)}
+    @media (max-width:640px){.sg-opts{grid-template-columns:1fr}.sg-clue{font-size:44px}}
     .xm-gamelist.tree{margin-top:12px}.xm-gamelist.tree button{background:#dff3d8}.xm-gamelist em.off{opacity:.55}
     @media (max-width:640px){.xt-edit{grid-template-columns:1fr}.xt-stick{top:-16px;padding:6px 0 8px;background:var(--card)}.xt-edit:not(.view) .xt-preview{width:160px;margin:0 auto}.xt-badge{font-size:3cqw;bottom:-1cqw}.rm2.xmas .rm2-desk{margin-left:-14cqw}}
     @media (prefers-reduced-motion:reduce){.xt-bulb{animation:none}}
@@ -6629,6 +6638,7 @@
   @media (max-width:560px){.td-scene{padding:62px 6px 20px}.td-table{padding:18px 8px 22px}.td-cards{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){.td-sun,.td-ans{animation:none;transition:none}}
   /* ---- 🕵️ Who Wrote It? ---- */
+  .wwi-wrap{margin:16px 0}.wwi-head{margin:0 0 10px;padding:6px 14px;border-radius:8px;background:#2b2320;color:#ffe6a8;font-family:var(--font-display);letter-spacing:.06em;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .wwi{display:grid;gap:16px}
   .wwi-card{position:relative;padding:18px 16px 16px;border:3px solid #2b2320;border-radius:14px;color:#2b2320;box-shadow:0 6px 0 rgba(43,35,32,.28);
     background:repeating-linear-gradient(45deg,rgba(0,0,0,.04) 0 6px,transparent 6px 12px),linear-gradient(#c79a62,#b4844c)}
@@ -7530,7 +7540,7 @@ async function loadAppData(){
     myPoemBackgrounds: ((myPoemBgRes && myPoemBgRes.data) || []).map(b => b.background_id),
     wwi: (wwiRoundsRes && !wwiRoundsRes.error && Array.isArray(wwiRoundsRes.data)) ? {
       ready: true,
-      rounds: wwiRoundsRes.data.map(r => ({ id: r.id, question: r.question, status: r.status, createdBy: r.created_by, day: r.day, createdAt: r.created_at, guessingAt: r.guessing_at, doneAt: r.done_at })),
+      rounds: wwiRoundsRes.data.map(r => ({ id: r.id, question: r.question, status: r.status, createdBy: r.created_by, groupRoundId: r.group_round_id || null, day: r.day, createdAt: r.created_at, guessingAt: r.guessing_at, doneAt: r.done_at })),
       answers: ((wwiAnswersRes && wwiAnswersRes.data) || []).map(a => ({ id: a.id, roundId: a.round_id, body: a.body, createdAt: a.created_at })),
       authors: ((wwiAuthorsRes && wwiAuthorsRes.data) || []).map(a => ({ answerId: a.answer_id, roundId: a.round_id, userId: a.user_id })),
       guesses: ((wwiGuessesRes && wwiGuessesRes.data) || []).map(g => ({ id: g.id, roundId: g.round_id, answerId: g.answer_id, guesserId: g.guesser_id, guessedUserId: g.guessed_user_id, correct: g.correct })),
@@ -14005,6 +14015,7 @@ const GROUP_KIND_META = {
   chaos:    { icon: '🎭', title: 'Daily Chaos', cta: '🎭 Join the chaos', voting: true },
   quiz:     { icon: '🧠', title: 'Daily Lore Quiz', cta: '🧠 Start the quiz', voting: false },
   dilemma:  { icon: '🤔', title: 'Would You Rather', cta: '🤔 Pick your side', voting: false },
+  whowrote: { icon: '🕵️', title: 'Who Wrote It?', cta: '🕵️ Play the game', voting: false },
 };
 /* Would You Rather: who chose what, and who thinks alike (you only see it after you chose yourself) */
 function gdDilemmaResult(r){
@@ -14099,7 +14110,7 @@ function renderGroupDailyCard(compact){
   let action = '';
   if (open && !mine){
     const resume = r.kind === 'quiz' && r.quiz_started_at;
-    action = `<button type="button" class="btn btn-primary gd-go" onclick="${compact ? "STATE.activePage='challenges'; renderNav(); renderPage(); window.scrollTo({top:0});" : (r.kind === 'quiz' ? 'startGroupQuiz()' : 'openGroupEntry()')}">${compact ? 'Open the challenge' : (resume ? '🧠 Resume the quiz' : meta.cta)}</button>`;
+    action = `<button type="button" class="btn btn-primary gd-go" onclick="${compact ? "STATE.activePage='challenges'; renderNav(); renderPage(); window.scrollTo({top:0});" : (r.kind === 'quiz' ? 'startGroupQuiz()' : r.kind === 'whowrote' ? "qbJump('qb-wwi')" : 'openGroupEntry()')}">${compact ? 'Open the challenge' : (resume ? '🧠 Resume the quiz' : meta.cta)}</button>`;
   } else if (mine){
     action = `<div class="gd-in">✓ You are in${r.kind === 'quiz' ? `: ${mine.score} / 5` : ''}</div>`;
   }
@@ -14126,7 +14137,7 @@ function renderGroupDailyCard(compact){
       <div class="gd-title">${meta.icon} ${escapeHtml(a ? a.title : meta.title)}</div>
       <div class="gd-prompt">${escapeHtml(prompt)}</div>
       ${gdParticipants(r)}
-      <div class="gd-rewards"><div><small>Everyone who joins</small>${gdRewardLine(r.reward.participation)}</div>${r.kind === 'dilemma' ? '' : `<div><small>🏆 The winner</small>${gdRewardLine(r.reward.winner)}</div>`}</div>
+      <div class="gd-rewards"><div><small>Everyone who joins</small>${gdRewardLine(r.reward.participation)}</div>${['dilemma', 'whowrote'].includes(r.kind) ? '' : `<div><small>🏆 The winner</small>${gdRewardLine(r.reward.winner)}</div>`}</div>
       ${action}${claimBtn}
       ${flash ? (flash.error ? `<div class="ch-flash bad">${escapeHtml(flash.error)}</div>` : `<div class="ch-flash">🎉 ${escapeHtml(flash.text)}</div>`) : ''}
       ${vote}
@@ -14150,14 +14161,14 @@ function renderGroupPrevious(){
   return `
     <section class="gd-card gd-result">
       <div class="gd-top"><span>${meta.icon} LAST CHALLENGE · ${escapeHtml(a ? a.title : meta.title)}</span></div>
-      <div class="gd-winner">${r.kind === 'dilemma' ? '🤔 Who thinks alike' : names ? `🏆 ${names}` : '🤷 No winner'}</div>
+      <div class="gd-winner">${r.kind === 'dilemma' ? '🤔 Who thinks alike' : r.kind === 'whowrote' ? '🕵️ Everyone who guessed right earned XP' : names ? `🏆 ${names}` : '🤷 No winner'}</div>
       ${!names && r.no_winner_reason && r.kind !== 'dilemma' ? `<div class="ch-note">${escapeHtml(r.no_winner_reason)}</div>` : ''}
       ${won && !r.winner_claimed ? `<button type="button" class="btn btn-primary ch-claim" ${claiming ? 'disabled' : ''} onclick="claimGroupWinner('${r.id}')">${claiming ? 'Claiming…' : '👑 Claim your winner reward'}</button>` : ''}
       ${won && r.winner_claimed ? '<div class="gd-in">✓ Winner reward claimed</div>' : ''}
       ${claimParticipation ? `<button type="button" class="btn btn-secondary ch-claim" onclick="claimChallenge('${r.assignment_id}')">🎁 Claim participation reward</button>` : ''}
       ${flash ? (flash.error ? `<div class="ch-flash bad">${escapeHtml(flash.error)}</div>` : `<div class="ch-flash">🎉 ${escapeHtml(flash.text)}</div>`) : ''}
       ${r.kind === 'dilemma' ? gdDilemmaResult(r) : ''}
-      <div class="gd-ranking">${r.kind === 'dilemma' ? '' : (r.entries || []).map((e, i) => {
+      <div class="gd-ranking">${['dilemma', 'whowrote'].includes(r.kind) ? '' : (r.entries || []).map((e, i) => {
         const u = findUser(e.user_id);
         return `<div class="gd-entry ${e.winner ? 'winner' : ''}">
           <div class="gd-rank">${e.winner ? '👑' : i + 1}<b>${u ? escapeHtml(u.displayName) : '?'}</b>${r.kind === 'quiz' ? `<small>${e.score}/5 · ${(e.duration_ms / 1000).toFixed(1)}s</small>` : `<small>${e.votes} vote${e.votes === 1 ? '' : 's'}</small>`}</div>
@@ -14531,7 +14542,7 @@ function renderChallengesPage(){
   const toClaim = all.filter(iCanClaim).length;
 
   const chips = [
-    ['qb-today', '☀️', 'Today'], ['qb-group', '🌟', 'Group'], ...(wwiReady() ? [['qb-wwi', '🕵️', 'Who?']] : []), ['qb-weekly', '📅', 'Weekly'], ['qb-gquest', '🤝', 'Quest'],
+    ['qb-today', '☀️', 'Today'], ['qb-group', '🌟', 'Group'], ['qb-weekly', '📅', 'Weekly'], ['qb-gquest', '🤝', 'Quest'],
     ...(showRebel ? [['qb-rebel', '⚔️', 'Rebellion']] : []),
   ];
   const nav = `<nav class="qb-nav" aria-label="Quest Board sections">
@@ -14569,13 +14580,13 @@ function renderChallengesPage(){
 
       <section id="qb-group" class="qb-section">
         ${qbSign('🌟', 'GROUP CHALLENGE')}
-        ${renderGroupDailyCard()}${renderGroupPrevious()}
+        ${renderGroupDailyCard()}
+        ${wwiShow() ? `<div id="qb-wwi" class="wwi-wrap">
+          <div class="wwi-head">🕵️ WHO WROTE IT? ${wwiPendingCount() ? '<span class="wwi-pill">jij bent aan de beurt</span>' : ''}</div>
+          ${renderWwi()}
+        </div>` : ''}
+        ${renderGroupPrevious()}
       </section>
-
-      ${wwiReady() ? `<section id="qb-wwi" class="qb-section">
-        ${qbSign('🕵️', 'WHO WROTE IT?', wwiPendingCount() ? '<span class="wwi-pill">jij bent aan de beurt</span>' : '')}
-        ${renderWwi()}
-      </section>` : ''}
 
       <section id="qb-weekly" class="qb-section">
         ${qbSign('📅', 'WEEKLY QUESTS')}
@@ -14602,6 +14613,9 @@ function renderChallengesPage(){
 const WWI_XP = 10;
 const WWI_STATE = { text: '', picks: {}, busy: false, err: '' };
 const wwiReady = () => !!(APP_DATA.wwi && APP_DATA.wwi.ready);
+/* it is a Group Challenge (gd_whowrote, 0126): the game sits under today's challenge card on the days it was drawn, and while a round is still going */
+const wwiToday = () => { const r = GROUP_STATE && GROUP_STATE.data && GROUP_STATE.data.current; return r && r.kind === 'whowrote' && r.status === 'open' && Date.parse(r.ends_at) > Date.now() ? r : null; };
+const wwiShow = () => wwiReady() && (!!wwiToday() || !!wwiActive());
 const wwiRounds = () => [...APP_DATA.wwi.rounds].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 const wwiActive = () => wwiRounds().find(r => r.status === 'answering' || r.status === 'guessing') || null;
 const wwiAnswersOf = id => APP_DATA.wwi.answers.filter(a => a.roundId === id).sort((a, b) => a.id.localeCompare(b.id));
@@ -14639,16 +14653,16 @@ function renderWwi(){
     ${WWI_STATE.err ? `<p class="wwi-err" role="alert">${escapeHtml(WWI_STATE.err)}</p>` : ''}
     ${done.length ? wwiBoardHtml(done) + wwiResultsHtml(done[0], true) : ''}
     ${done.length > 1 ? `<details class="wwi-older"><summary>Eerdere rondes (${done.length - 1})</summary>${done.slice(1).map(r => wwiResultsHtml(r, false)).join('')}</details>` : ''}
-    <p class="qb-foot">Eén nieuwe vraag per dag. Elk juist geraden antwoord is ${WWI_XP} XP waard. <button type="button" class="wwi-refresh" onclick="wwiRefresh()">↻ ververs</button></p>
+    <p class="qb-foot">Elk juist geraden antwoord is ${WWI_XP} XP waard. Je antwoord telt als meedoen aan de Group Challenge. <button type="button" class="wwi-refresh" onclick="wwiRefresh()">↻ ververs</button></p>
   </div>`;
 }
 function wwiIdleHtml(){
-  const today = rounds => rounds.some(r => r.day === todayISO() && r.status !== 'expired');
-  const used = today(APP_DATA.wwi.rounds);
+  const g = wwiToday();
+  const played = !!g && APP_DATA.wwi.rounds.some(r => r.groupRoundId === g.id && r.status !== 'expired');
   return `<div class="wwi-card">
     <h3>🕵️ Wie schreef dit?</h3>
-    <p>Iedereen beantwoordt anoniem dezelfde vraag. Daarna raad je wie welk antwoord schreef. Elk juist antwoord levert <b>${WWI_XP} XP</b> op.</p>
-    ${used ? '<p class="wwi-soft">Vandaag was er al een ronde. Morgen komt er een nieuwe vraag.</p>'
+    <p>Dit is de Group Challenge van vandaag. Iedereen beantwoordt anoniem dezelfde vraag. Daarna raad je wie welk antwoord schreef. Meedoen is antwoorden, en elk juist geraden antwoord levert <b>${WWI_XP} XP</b> op.</p>
+    ${played ? '<p class="wwi-soft">De ronde van vandaag is al gespeeld.</p>'
       : `<button type="button" class="wwi-btn" ${WWI_STATE.busy ? 'disabled' : ''} onclick="wwiStart()">🎲 Trek een vraag</button>`}
   </div>`;
 }
@@ -14728,6 +14742,7 @@ async function wwiCall(name, args, okMsg){
   WWI_STATE.busy = false;
   if (error){ console.warn(name + ' failed (migration 0126 run?):', error.message); WWI_STATE.err = (error.message || 'Het lukte niet.').replace(/^.*?:\s*(?=[A-Z])/, ''); renderPage(); return null; }
   await refreshAppData();
+  try { GROUP_STATE.loaded = false; await loadGroupDaily(); } catch (e){ /* the card catches up on the next load */ }
   if (okMsg) showQuestToast(okMsg(data));
   renderNav(); renderPage();
   return data || true;
@@ -17229,6 +17244,176 @@ function stackEnd(run, falling, side, why){
   setTimeout(() => { if (run.stage.isConnected) xmGameResult('stack', 'st-card', `Toren van ${score} ${score === 1 ? 'pakje' : 'pakjes'}${record && score ? ' · nieuw record! 🏆' : ''}`, score, balls, 'Nog geen kerstbal: vanaf 6 hoog krijg je er één', 'stackStart()'); }, 1200);
 }
 
+/* ---------- 🎤 mini game: guess the song (0127) ----------
+   Five Christmas songs a day (the same five for everybody), each one an emoji puzzle plus a description in our own words.
+   Real songs only by title and artist: no lyrics. group: k = classic (up to the 60s), p = pop from the 70s on, nl = Dutch/Flemish, tr = traditional.
+   [title, artist, emoji, description, group, flag, decade (0 = unknown)] */
+const SONGS = [
+  ['White Christmas', 'Bing Crosby', '🤍🎄☃️', 'Een zachte crooner droomt van sneeuw op kerstdag.', 'k', '🇺🇸', 1940],
+  ['Rudolph the Red-Nosed Reindeer', 'Gene Autry', '🦌🔴👃🌫️', 'Een rendier met een felle neus redt de slee door de mist.', 'k', '🇺🇸', 1940],
+  ['Frosty the Snowman', 'Gene Autry', '⛄🎩🪄', 'Een sneeuwpop komt tot leven dankzij een oude hoed.', 'k', '🇺🇸', 1950],
+  ['Have Yourself a Merry Little Christmas', 'Judy Garland', '🎄✨🎞️', 'Een filmster zingt een troostrijke wens voor wie het even moeilijk heeft.', 'k', '🇺🇸', 1940],
+  ['All I Want for Christmas Is My Two Front Teeth', 'Spike Jones', '🦷🎄🙏', 'Het enige wat het kind wil: de gaten in zijn glimlach opvullen.', 'k', '🇺🇸', 1940],
+  ['I Saw Mommy Kissing Santa Claus', 'Jimmy Boyd', '🤫💋🎅', 'Een kind betrapt mama stiekem met de kerstman.', 'k', '🇺🇸', 1950],
+  ['Jingle Bell Rock', 'Bobby Helms', '🔔🪨🕺', 'Kerstklokjes die swingen op een rock-\'n-roll-ritme.', 'k', '🇺🇸', 1950],
+  ['Rockin\' Around the Christmas Tree', 'Brenda Lee', '🎄💃🎤', 'Een tiener zingt over dansen rond de boom, en elk jaar is het weer een hit.', 'k', '🇺🇸', 1950],
+  ['Blue Christmas', 'Elvis Presley', '🔵🎄💔', 'De King is bedroefd omdat jij er met kerst niet bent.', 'k', '🇺🇸', 1950],
+  ['Santa Baby', 'Eartha Kitt', '🎅👶🚗💎', 'Een lange wensenlijst voor de kerstman, met sluwe fluisterstem.', 'k', '🇺🇸', 1950],
+  ['Run Rudolph Run', 'Chuck Berry', '🏃🦌🎸', 'Een rock-\'n-roll-gitaar jaagt het rendier voort.', 'k', '🇺🇸', 1950],
+  ['The Chipmunk Song', 'The Chipmunks', '🐿️🎶⏰', 'Eekhoorntjes met superhoge stemmetjes vragen snel om hun cadeau.', 'k', '🇺🇸', 1950],
+  ['Dominick the Donkey', 'Lou Monte', '🫏🇮🇹🎁', 'Een ezel neemt het over van de rendieren en brengt de cadeaus in Italië.', 'k', '🇺🇸', 1960],
+  ['It\'s the Most Wonderful Time of the Year', 'Andy Williams', '😀📅🎄', 'Een zanger met warme stem kondigt de leukste tijd van het jaar aan.', 'k', '🇺🇸', 1960],
+  ['Christmas (Baby Please Come Home)', 'Darlene Love', '🏠🎄💔🎤', 'Een krachtige stem smeekt haar lief om terug naar huis te komen.', 'k', '🇺🇸', 1960],
+  ['Little Saint Nick', 'The Beach Boys', '🏖️🎅🚗', 'Surfharmonieën over een slee die rijdt als een hotrod.', 'k', '🇺🇸', 1960],
+  ['Sleigh Ride', 'The Ronettes', '🛷🔔🎤', 'Een girlgroep op een rit door de sneeuw, met veel belletjes.', 'k', '🇺🇸', 1960],
+  ['Merry Xmas Everybody', 'Slade', '🎸🎄📣', 'Een glamrockband brult je uit je stoel naar het feest.', 'p', '🇬🇧', 1970],
+  ['I Wish It Could Be Christmas Everyday', 'Wizzard', '🎄📆♾️', 'Een wens voor eeuwige kerst, met blazers en kinderkoor.', 'p', '🇬🇧', 1970],
+  ['Happy Xmas (War Is Over)', 'John Lennon & Yoko Ono', '☮️🎄🕊️', 'Een kerstboodschap voor vrede, met een kinderkoor.', 'p', '🇬🇧', 1970],
+  ['Wonderful Christmastime', 'Paul McCartney', '🎹🎄😊', 'Een ex-Beatle alleen met een synthesizer en veel kerstsfeer.', 'p', '🇬🇧', 1970],
+  ['Step Into Christmas', 'Elton John', '🎹👓🎄', 'Een pianoman nodigt je uit om de kerst binnen te stappen.', 'p', '🇬🇧', 1970],
+  ['Lonely This Christmas', 'Mud', '🧍🎄😢', 'Een zanger klinkt als de King terwijl hij alleen zit met kerst.', 'p', '🇬🇧', 1970],
+  ['Mary\'s Boy Child', 'Boney M.', '👶⭐🕺', 'Een discogroep zingt over de geboorte van het kindeke.', 'p', '🇩🇪', 1970],
+  ['Feliz Navidad', 'José Feliciano', '🌮🎄🎸', 'Twee talen, één eenvoudige groet, met Spaanse gitaar.', 'p', '🇺🇸', 1970],
+  ['Peace on Earth / Little Drummer Boy', 'Bing Crosby & David Bowie', '🥁👦🎄', 'Twee zangers uit verschillende werelden verrassen met een duet.', 'p', '🇺🇸', 1970],
+  ['Grandma Got Run Over by a Reindeer', 'Elmo & Patsy', '👵🦌🚗', 'Een zwartgallig, grappig ongeluk met oma tijdens de kerstavond.', 'p', '🇺🇸', 1970],
+  ['Stop the Cavalry', 'Jona Lewie', '🐴🎖️🎄', 'Een soldaat in de loopgraven wil naar huis voor kerst.', 'p', '🇬🇧', 1980],
+  ['Last Christmas', 'Wham!', '💔🎁🎄', 'Vorig jaar gaf hij zijn hart weg, en nu is het alweer weg.', 'p', '🇬🇧', 1980],
+  ['Do They Know It\'s Christmas?', 'Band Aid', '🌍🎤🤝', 'Een supergroep van popsterren zingt voor het goede doel.', 'p', '🇬🇧', 1980],
+  ['Driving Home for Christmas', 'Chris Rea', '🚗🏠🎄', 'Een lange file vol verlangen naar thuis.', 'p', '🇬🇧', 1980],
+  ['Fairytale of New York', 'The Pogues & Kirsty MacColl', '🗽🍺🧚', 'Een Iers-Brits duet van een koppel dat ruziet in New York.', 'p', '🇬🇧', 1980],
+  ['Thank God It\'s Christmas', 'Queen', '👑🙏🎄', 'Een rockband met koninklijke naam is dankbaar voor de feestdagen.', 'p', '🇬🇧', 1980],
+  ['Merry Christmas Everyone', 'Shakin\' Stevens', '🕺🎄🎉', 'Een rock-\'n-roll-zanger wil dat iedereen een vrolijke kerst heeft.', 'p', '🇬🇧', 1980],
+  ['Mistletoe and Wine', 'Cliff Richard', '🌿🍷🎄', 'Een eeuwig jonge zanger bezingt maretak en wijn.', 'p', '🇬🇧', 1980],
+  ['2000 Miles', 'The Pretenders', '🛣️❄️🥶', 'Een enorme afstand tussen twee geliefden in de winterkou.', 'p', '🇬🇧', 1980],
+  ['Walking in the Air', 'Aled Jones', '⛄✈️🌙', 'Een jongen en zijn sneeuwman vliegen over het land.', 'p', '🇬🇧', 1980],
+  ['Christmas Wrapping', 'The Waitresses', '🎁📦⏰', 'Een drukke stadsmeid heeft eigenlijk helemaal geen tijd voor kerst.', 'p', '🇺🇸', 1980],
+  ['All I Want for Christmas Is You', 'Mariah Carey', '🙏❤️🎄', 'Geen cadeaus nodig, enkel jij. Elk jaar eist het weer de eerste plaats op.', 'p', '🇺🇸', 1990],
+  ['Wonderful Dream (Holidays Are Coming)', 'Melanie Thornton', '💭🎄🌠', 'Een droomachtig popliedje over de feestdagen die eraan komen.', 'p', '🇩🇪', 2000],
+  ['Christmas Time (Don\'t Let the Bells End)', 'The Darkness', '🔔🎸🐆', 'Een glamrockband met valsetstem wil dat de klokken blijven luiden.', 'p', '🇬🇧', 2000],
+  ['Christmas Lights', 'Coldplay', '💡🎄🎹', 'Lichtjes die gaan branden, voor wie het even moeilijk heeft.', 'p', '🇬🇧', 2010],
+  ['Mistletoe', 'Justin Bieber', '🌿😘🎄', 'Een tienerster en een maretak.', 'p', '🇨🇦', 2010],
+  ['Santa Tell Me', 'Ariana Grande', '🎅🤔💕', 'Een jonge popster vraagt de kerstman of haar nieuwe liefde blijft.', 'p', '🇺🇸', 2010],
+  ['Underneath the Tree', 'Kelly Clarkson', '🎄🎁💃', 'Een talentenjachtwinnares zegt dat haar enige wens onder de boom ligt.', 'p', '🇺🇸', 2010],
+  ['Cold December Night', 'Michael Bublé', '🥶🌃🎩', 'Een gladde crooner in pak neemt je mee door de winternacht.', 'p', '🇨🇦', 2010],
+  ['Christmas Tree Farm', 'Taylor Swift', '🌲🧣🎄', 'Een popster denkt terug aan haar kindertijd op een kerstboomkwekerij.', 'p', '🇺🇸', 2010],
+  ['Merry Christmas', 'Ed Sheeran & Elton John', '🎹🎸🎄', 'Een pianolegende en een gitaarheld wensen je het allerbeste.', 'p', '🇬🇧', 2020],
+  ['Vrolijk Kerstfeest allemaal', 'Guus Meeuwis', '🇳🇱🎄🎉', 'Een Brabantse zanger wenst iedereen het beste.', 'nl', '🇳🇱', 2010],
+  ['Deze Kerst ben ik bij jou', 'André Hazes', '🇳🇱🎄🏡', 'Een Hollandse zanger belooft thuis te zijn bij zijn lief.', 'nl', '🇳🇱', 2010],
+  ['Flappie', 'Youp van \'t Hek', '🐇🎄🎭', 'Een cabaretier vertelt een zwartgallig kerstverhaal over een huisdier.', 'nl', '🇳🇱', 0],
+  ['Kerstcadeau', 'Nielson', '🎁🇳🇱🎤', 'Een Nederlandse popzanger bezingt het perfecte kerstcadeau.', 'nl', '🇳🇱', 0],
+  ['Being Alone at Christmas', 'Miss Montreal', '🧍🎄🇳🇱', 'Een Nederlandse zangeres vindt alleen zijn met kerst geen pretje.', 'nl', '🇳🇱', 0],
+  ['Best Time of the Year', 'Nick & Simon', '😊🎄🇳🇱', 'Een Nederlands duo zingt over de fijnste tijd van het jaar.', 'nl', '🇳🇱', 0],
+  ['Midden in de winternacht', 'traditioneel', '🌙❄️👼', 'Een Nederlands kerstlied dat begint in een sneeuwstille nacht.', 'nl', '🇳🇱', 0],
+  ['Er is een kindeke geboren op aard', 'traditioneel', '👶🌍🎄', 'Een oud Vlaams kerstlied over een pasgeboren kindje.', 'nl', '🇧🇪', 0],
+  ['Kling klokje klingelingeling', 'traditioneel', '🔔🔔✨', 'Een klokje dat je roept om kerst te vieren.', 'nl', '🇳🇱', 0],
+  ['Zie ginds komt de stoomboot', 'traditioneel', '🚢🎅🍊', 'Sinterklaas komt per boot aan uit Spanje.', 'nl', '🇳🇱', 0],
+  ['Sinterklaas kapoentje', 'traditioneel', '🎅🍬👢', 'Een kind zet zijn schoentje en wil er snoep in vinden.', 'nl', '🇳🇱', 0],
+  ['Komt allen tezamen', 'traditioneel', '🕯️🚶👼', 'Een Latijnse hymne die je met zijn allen komt zingen.', 'nl', '🇧🇪', 0],
+  ['O Denneboom', 'traditioneel', '🌲🎄💚', 'Een boom die zelfs in de winter groen blijft.', 'nl', '🇳🇱', 0],
+  ['Stille nacht, heilige nacht', 'traditioneel', '🌃🕯️🤫', 'Het bekendste kerstlied ter wereld, in 1818 voor het eerst gezongen met gitaar.', 'tr', '🇦🇹', 1810],
+  ['Jingle Bells', 'traditioneel', '🔔🛷🐴', 'Een paardenslee met belletjes, het eerste lied dat vanuit de ruimte werd uitgezonden.', 'tr', '🇺🇸', 1850],
+  ['Carol of the Bells', 'traditioneel', '🔔🔔🔔🔔', 'Vier noten die rondjes blijven draaien. Oorspronkelijk een Oekraïens nieuwjaarslied.', 'tr', '🇺🇦', 0],
+  ['We Wish You a Merry Christmas', 'traditioneel', '🎄🍮🎶', 'Een koor van zangers dat al vraagt naar het dessert.', 'tr', '🇬🇧', 0],
+  ['Deck the Halls', 'traditioneel', '🌿🎄🎶', 'Een oude Welshe melodie waarmee je het huis versiert.', 'tr', '🇬🇧', 0],
+  ['O Holy Night', 'traditioneel', '🌟🌙🙏', 'Een plechtig lied uit Frankrijk met een krachtig hoogtepunt.', 'tr', '🇫🇷', 1840],
+  ['Auld Lang Syne', 'traditioneel', '🥂🎆🕛', 'Het lied van de jaarwisseling, geschreven door een Schotse dichter.', 'tr', '🇬🇧', 1780],
+];
+const SONG = { run: null, best: 'officeLoreSongBest', dayKey: 'officeLoreSongDay', streak: null };
+function songSeed(str){ let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function songDayPlayed(){ try { return localStorage.getItem(SONG.dayKey) === xmasToday(); } catch (e){ return false; } }
+/* the day's five: everybody gets the same ones; once you played, extra rounds are random (just for fun) */
+function songDeck(){
+  const rnd = songDayPlayed() ? Math.random : songSeed('songs:' + xmasToday());
+  const idx = SONGS.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx.slice(0, 5);
+}
+function songOptions(i){
+  const me = SONGS[i], pick = a => a.sort(() => Math.random() - .5);
+  const same = pick(SONGS.map((_, k) => k).filter(k => k !== i && SONGS[k][0] !== me[0] && SONGS[k][4] === me[4]));
+  const rest = pick(SONGS.map((_, k) => k).filter(k => k !== i && SONGS[k][0] !== me[0] && SONGS[k][4] !== me[4]));
+  return pick([i, ...same.slice(0, 3), ...rest].slice(0, 4));
+}
+function songStreakLine(){
+  const st = SONG.streak;
+  if (!st) return '';
+  const n = st.streak;
+  const next = n < 3 ? 3 : n < 5 ? 5 : (Math.floor(n / 7) + 1) * 7;
+  const bonus = next === 3 ? 1 : next === 5 ? 2 : 3;
+  const left = next - n;
+  return `🔥 ${n} ${n === 1 ? 'dag' : 'dagen'} op rij · nog ${left} ${left === 1 ? 'dag' : 'dagen'} tot +${bonus} bonuskerstbal${bonus === 1 ? '' : 'len'}`;
+}
+async function songLoadStreak(){
+  try {
+    const { data, error } = await sb.rpc('get_song_streak');
+    if (error){ SONG.streak = null; return; }
+    SONG.streak = data;
+  } catch (e){ SONG.streak = null; }
+  const el = document.getElementById('sg-streak'); if (el) el.textContent = songStreakLine();
+}
+function openSongGame(){
+  xmGameModal('song', 'sg-wrap', '🎤 Raad het liedje',
+    `<span>Liedje <b id="sg-nr">0</b>/5</span><span>✅ <b id="sg-score">0</b></span><span>🏆 beste: <b id="sg-best">${xmBest(SONG.best)}</b></span>`,
+    `<div class="sg-stage" id="sg-stage">
+       <div class="sg-intro"><p><b>Welk kerstliedje is dit?</b><br>Je krijgt emoji en een omschrijving. Kies de juiste titel.</p>
+       <p class="r">2 juist = 🎁 1 · 4 juist = 🎁 2 · 5 juist = 🎁 3</p>
+       <p class="sg-streak" id="sg-streak">${songStreakLine()}</p>
+       <p class="r">${songDayPlayed() ? 'Je speelde de liedjes van vandaag al: dit is een extra ronde voor de lol.' : 'Vandaag hebben jullie allemaal dezelfde vijf liedjes.'}</p>
+       <button type="button" class="btn btn-primary" onclick="songStart()">Start</button></div>
+     </div>
+     <div class="sg-card" id="sg-card" hidden></div>`,
+    'Klassiekers, nieuwe hits, Nederlandstalig en traditionele kerstliedjes. Een tip is gratis.');
+  SONG.run = null;
+  songLoadStreak();
+}
+function songStart(){
+  SONG.run = { deck: songDeck(), nr: 0, score: 0, locked: false };
+  document.getElementById('sg-card').hidden = true;
+  document.getElementById('sg-stage').hidden = false;
+  songRound();
+}
+function songRound(){
+  const run = SONG.run, stage = document.getElementById('sg-stage');
+  if (!run || !stage) return;
+  const i = run.deck[run.nr], s = SONGS[i];
+  run.nr += 1; run.locked = false; run.cur = i;
+  document.getElementById('sg-nr').textContent = run.nr;
+  const opts = songOptions(i);
+  stage.innerHTML = `<div class="sg-clue">${s[2]}</div>
+    <p class="sg-desc">${escapeHtml(s[3])}</p>
+    <p class="sg-tip" id="sg-tip"><button type="button" class="btn btn-secondary" onclick="songTip()">💡 Tip</button></p>
+    <div class="sg-opts">${opts.map(k => `<button type="button" data-k="${k}" onclick="songPick(${k})">${escapeHtml(SONGS[k][0])}</button>`).join('')}</div>
+    <div class="sg-next" id="sg-next"></div>`;
+}
+/* "jaren 80", "de 19de eeuw", or nothing when we do not know */
+function songEra(y){ if (!y) return ''; if (y < 1900) return `de ${Math.floor(y / 100) + 1}de eeuw`; return `jaren ${String(y % 100).padStart(2, '0')}`; }
+function songTip(){
+  const run = SONG.run; if (!run) return;
+  const s = SONGS[run.cur], el = document.getElementById('sg-tip'); if (!el) return;
+  const who = s[1] === 'traditioneel' ? 'traditioneel lied' : `artiest begint met “${escapeHtml(s[1].replace(/^(the|de)\s+/i, '')[0].toUpperCase())}”`;
+  el.innerHTML = `<span class="sg-tipbox">${[songEra(s[6]), s[5], who].filter(Boolean).join(' · ')}</span>`;
+}
+function songPick(k){
+  const run = SONG.run; if (!run || run.locked) return;
+  run.locked = true;
+  const s = SONGS[run.cur], ok = k === run.cur;
+  if (ok) run.score += 1;
+  document.getElementById('sg-score').textContent = run.score;
+  document.querySelectorAll('.sg-opts button').forEach(b => { const v = +b.dataset.k; b.disabled = true; if (v === run.cur) b.classList.add('good'); else if (v === k) b.classList.add('bad'); });
+  const last = run.nr >= run.deck.length;
+  document.getElementById('sg-next').innerHTML = `<p>${ok ? '🎉 Juist!' : '😅 Net niet.'} <b>${escapeHtml(s[0])}</b> · ${escapeHtml(s[1])}</p>
+    <button type="button" class="btn btn-primary" onclick="${last ? 'songFinish()' : 'songRound()'}">${last ? 'Resultaat' : 'Volgend liedje'}</button>`;
+}
+function songFinish(){
+  const run = SONG.run; if (!run) return;
+  const score = run.score;
+  try { localStorage.setItem(SONG.dayKey, xmasToday()); } catch (e){}
+  if (xmSaveBest(SONG.best, score)) document.getElementById('sg-best').textContent = score;
+  const balls = xmReward([[5, 3], [4, 2], [2, 1]], score);
+  const st = document.getElementById('sg-stage'); st.innerHTML = ''; st.hidden = true;
+  xmGameResult('song', 'sg-card', `${score} van 5 juist${score === 5 ? ' 🎤 zangmeester!' : ''}`, score, balls, 'Minstens 2 juist voor een kerstbal', 'songStart()');
+}
+
 /* ---------- 🏆 the standings: everybody's best score per game (xmas_scores, 0101) ---------- */
 const XS_GAMES = [
   { id: 'snowball', icon: '❄️', name: 'Sneeuwballengevecht', local: () => sbBest(), fmt: v => v + ' punten' },
@@ -17240,6 +17425,7 @@ const XS_GAMES = [
   { id: 'ice', icon: '⛸️', name: 'Glad ijs', local: () => xmBest(ICE.best), fmt: v => v + ' punten' },
   { id: 'chimney', icon: '🏠', name: 'Door de schoorsteen', local: () => xmBest(CHIM.best), fmt: v => v + ' raak' },
   { id: 'stack', icon: '📦', name: 'Pakjes stapelen', local: () => xmBest(STACK.best), fmt: v => v + ' hoog' },
+  { id: 'song', icon: '🎤', name: 'Raad het liedje', local: () => xmBest(SONG.best), fmt: v => v + ' van 5' },
 ];
 const XS = { rows: null, busy: false, broken: false, at: 0 };
 async function loadScores(force){
@@ -17335,6 +17521,7 @@ function openXmasGames(){
       <button type="button" onclick="openSleighGame()"><span>🛷</span><b>De sleevlucht<small data-xs="sleigh">${xsLine('sleigh')}</small></b>${tag('sleigh', 3)}</button>
       <button type="button" onclick="openCatchGame()"><span>🎁</span><b>Cadeautjes vangen<small data-xs="catch">${xsLine('catch')}</small></b>${tag('catch', 3)}</button>
       <button type="button" onclick="openFindGame()"><span>🔍</span><b>Waar is ...?<small data-xs="find">${xsLine('find')}</small></b>${tag('find', FIND.rounds.length)}</button>
+      <button type="button" onclick="openSongGame()"><span>🎤</span><b>Raad het liedje<small data-xs="song">${xsLine('song')}</small></b>${tag('song', 3)}</button>
       ${adGameUnlocked('ice') ? `<button type="button" class="adv" onclick="openIceGame()"><span>⛸️</span><b>Glad ijs<small data-xs="ice">${xsLine('ice')}</small></b>${tag('ice', 3)}</button>` : ''}
       ${adGameUnlocked('chimney') ? `<button type="button" class="adv" onclick="openChimneyGame()"><span>🏠</span><b>Door de schoorsteen<small data-xs="chimney">${xsLine('chimney')}</small></b>${tag('chimney', 3)}</button>` : ''}
       ${adGameUnlocked('stack') ? `<button type="button" class="adv" onclick="openStackGame()"><span>📦</span><b>Pakjes stapelen<small data-xs="stack">${xsLine('stack')}</small></b>${tag('stack', 3)}</button>` : ''}
@@ -17377,7 +17564,10 @@ async function xmasCollect(game, score, balls, targetId){
   }
   XMAS.broken = false;
   await loadXmas();
-  if (data && data.ok) return say(`🎁 <b>+${XMAS_COUNT(data.amount)}</b> voor de kerstmarkt!`);
+  if (data && data.ok){
+    if (game === 'song'){ SONG.streak = { streak: data.streak || 0, today: true }; const el = document.getElementById('sg-streak'); if (el) el.textContent = songStreakLine(); }
+    return say(`🎁 <b>+${XMAS_COUNT(data.amount)}</b> voor de kerstmarkt!${data.bonus ? `<br>🔥 ${data.streak} dagen op rij: <b>+${XMAS_COUNT(data.bonus)}</b> bonus!` : ''}`);
+  }
   say(data && data.reason === 'already' ? 'Vandaag al verzameld: deze ronde was voor de lol.' : data && data.reason === 'limit' ? XM_LIMIT_TEXT() + ' Deze ronde was voor de lol.' : data && data.reason === 'closed' ? 'De databank staat nog niet open voor vandaag (draai 0098 opnieuw).' : 'Deze ronde telt niet mee.');
 }
 
